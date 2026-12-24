@@ -6,7 +6,7 @@ const add = (name, w, h, widths, draw, k) => (SCENES[name] = { w, h, widths, bod
 
 const EYE = "M-19 2Q-6-15 17-4Q8 14-8 12Q-16 10-19 2Z";
 // ---- Home: the cat close up, in four sheets that slide over each other when she turns to look
-const W = 1600, H = 1200, BIG = [800, 1600, 2800], HERO = [800, 1200, 1600, 2800], FX = 900, FY = 34, U1 = 1.72;
+const W = 1600, H = 1200, BIG = [800, 1600, 2800], HERO = [800, 1200, 1600, 2800], SCENE = [800, 1280, 1600, 2800], FX = 900, FY = 34, U1 = 1.72;
 const both = (one) => [1, -1].map(one).join("");
 const face = (inner) => `<g transform="translate(${FX} ${FY}) scale(${U1})">${inner}</g>`;
 const half = (d) => both((s) => `<path transform="scale(${s} 1)" d="${d}"/>`);
@@ -117,19 +117,19 @@ const things = {
   "chat-couverture": ["nuit", (m) => `<g transform="translate(0 590) scale(2.35)">${cat(m, { belt: true, eyes: false })}</g>`, 0, 1],
 };
 const shardsStrip = (s) => { let o = ""; for (let i = 0; i < 9; i++) o += `<path fill="${i % 2 ? "#ffd46e" : "#f0a63c"}" d="M${s * (14 + i * 37)} ${n(176 - 14 * Math.sin(i / 2.9))}h${s * 31}v18h${-s * 31}Z"/>`; return o; };
-for (const [name, [hue, draw, turn, scale]] of Object.entries(things)) add(name, S, S, [480, 900, 1400], (m, mood) => {
+for (const [name, [hue, draw, turn, scale]] of Object.entries(things)) add(name, S, S, [480, 640, 900, 1400], (m, mood) => {
   const body = move(500, 500, scale, turn, draw(m, mood));
   return halo(m, HUES[hue][mood]) + (name.startsWith("chat") ? `<clipPath id="round"><path d="M0 0H1000V640A500 500 0 0 1 0 640Z"/></clipPath><g clip-path="url(#round)">${body}</g>` : body);
 });
 
 // ---- The gate and the street behind it
 const G = [1080, 520];
-add("rue", W, 1000, BIG, (m) => {
+add("rue", W, 1000, SCENE, (m) => {
   const sky = glass(`<circle cx="${G[0]}" cy="${G[1]}" r="86" fill="${m.sky[1]}"/>` + rings({ x: G[0], y: G[1], radii: [94, 160, 240, 330, 430, 540, 660, 790], count: (k) => [9, 13, 18, 23, 28, 33, 37][k], stops: m.sky.slice(2).toReversed().slice(0, 6).toReversed(), gap: (r, x, y) => 8 + step(420, 780, r) * 96 + step(130, 20, y) * 130 + step(560, 330, x) * 60, s: 31 }));
   const t = town({ x0: 520, x1: 1600, y: 760, lo: 130, hi: 330, w0: 130, w1: 230, s: 8, floor: 960, tall: (x) => step(520, 800, x) });
   return sky + sheet(`<path d="${t.d}"/>`, m.town[0]) + sheet(`<path d="M900 960V560L1080 400L1260 560V960Z"/>`, m.town[1]) + glazed(m, arch([1036, 560, 88, 130]), [1036, 540, 1124, 692], { size: 44, gap: 7, rim: 12, colors: m.lamp.concat("#fff3c4"), s: 4 }) + `<path d="M1080 540V692M1036 610H1124" stroke="${m.ink}" stroke-width="9"/>`;
 });
-add("grille", W, 1000, BIG, (m) => {
+add("grille", W, 1000, SCENE, (m) => {
   let d = ""; const top = (x) => 400 - 130 * Math.sin(((x - 680) / 800) * Math.PI);
   for (let x = 690; x <= 1475; x += 46) { const y = top(x); d += `M${x - 6} 1000V${n(y)}H${x + 6}V1000ZM${x} ${n(y - 58)}L${x + 15} ${n(y - 14)}L${x} ${n(y + 4)}L${x - 15} ${n(y - 14)}Z`; }
   const bow = (o) => Array.from({ length: 21 }, (_, i) => { const x = 680 + i * 40; return `${i ? "L" : "M"}${x} ${n(top(x) + o)}`; }).join("");

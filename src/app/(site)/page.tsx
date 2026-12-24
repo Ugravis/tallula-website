@@ -54,7 +54,7 @@ export default function Home() {
       </section>
 
       <section className={css.gate}>
-        <Layers className={css.street} ratio={[8, 5]} widths={[800, 1600, 2800]} sizes="(max-aspect-ratio: 1/1) 175vw, 100vw" sheets={[
+        <Layers className={css.street} ratio={[8, 5]} widths={[800, 1280, 1600, 2800]} sizes="(max-aspect-ratio: 1/1) 175vw, 100vw" sheets={[
           { name: "rue", near: 8, far: 90, alt: "Une rue la nuit, et une seule fenêtre allumée." },
           { name: "grille", near: 34, far: -20, alt: "Une grille en fer, prise dans une glycine en fleur." },
         ]} />
