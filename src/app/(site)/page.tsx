@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Bottle } from "@/components/bottle";
 import { Folded } from "@/components/folded";
+import { Layers } from "@/components/layers";
 import { Lamp } from "@/components/lamp";
-import { RealMoon } from "@/components/real-moon";
+import { PaperMoon } from "@/components/paper-moon";
 import { Inline } from "@/components/rich";
 import { JsonLd } from "@/components/json-ld";
 import { Themed } from "@/components/themed";
 import { OBJETS } from "@/content/texts";
-import { Cat } from "@/features/home/cat";
+import { Hero } from "@/features/home/hero";
 import { Resume } from "@/features/home/resume";
 import css from "@/features/home/home.module.css";
 import { day } from "@/lib/format";
@@ -31,7 +32,7 @@ export default function Home() {
     <>
       <JsonLd data={bookLd(words, updatedAt)} />
       <section className={css.hero}>
-        <Cat />
+        <Hero />
         <div className={`wrap ${css.words}`}>
           <h1>Tallula</h1>
           <p><Inline text={t.accroche} /></p>
@@ -48,7 +49,10 @@ export default function Home() {
       </section>
 
       <section className={css.gate}>
-        <Themed name="grille" alt="Une grille en fer envahie par une glycine en fleur, le long d’une rue mouillée. Une seule fenêtre est allumée." sizes="100vw" />
+        <Layers className={css.street} ratio={[8, 5]} widths={[800, 1600, 2800]} sizes="(max-aspect-ratio: 1/1) 175vw, 100vw" sheets={[
+          { name: "rue", near: 8, far: 90, alt: "Une rue la nuit, et une seule fenêtre allumée." },
+          { name: "grille", near: 34, far: -20, alt: "Une grille en fer, prise dans une glycine en fleur." },
+        ]} />
         <div className={`wrap`}><div className={css.block}>
           <h2>{t.quartierTitre}</h2>
           <p><Inline text={t.quartierTexte} /></p>
@@ -63,7 +67,7 @@ export default function Home() {
         </div>
         <ul>
           {OBJETS.map((id) => (
-            <li key={id}><Link href={`/cabinet#${id}`}><Lamp><Themed name={id} alt="" sizes="(max-width: 640px) 76vw, 30rem" /></Lamp><span>{objets[`${id}.nom`]}</span></Link></li>
+            <li key={id}><Link href={`/cabinet#${id}`}><Lamp><Themed name={id} alt="" sizes="(max-width: 640px) 70vw, 24rem" /></Lamp><span>{objets[`${id}.nom`]}</span></Link></li>
           ))}
         </ul>
       </section>
@@ -78,13 +82,13 @@ export default function Home() {
       </section>
 
       <section className={`wrap ${css.moon}`}>
-        <figure className="rise"><RealMoon phase={moon.phase} label={`Lune de ce soir : ${moon.name}, éclairée à ${Math.round(moon.lit * 100)} %.`} /></figure>
+        <figure className="rise"><PaperMoon phase={moon.phase} label={`Lune de ce soir : ${moon.name}, éclairée à ${Math.round(moon.lit * 100)} %.`} /></figure>
         <div className={css.block}>
           <h2>{t.luneTitre}</h2>
           <p><Inline text={t.luneTexte} /></p>
           <dl>
             <div><dt>Ce soir</dt><dd>{moon.name}</dd></div>
-            <div><dt>Prochaine nuit sans lune</dt><dd>{moon.dark ? "maintenant" : day(moon.nextDark)}</dd></div>
+            <div><dt>Prochaine nuit sans lune</dt><dd>{moon.dark ? "maintenant" : day(new Date(moon.nextDark.getTime() - 1.5 * 864e5))}</dd></div>
           </dl>
         </div>
       </section>
@@ -93,7 +97,7 @@ export default function Home() {
         <div className={css.block}>
           <h2>{t.motsTitre}</h2>
           <p><Inline text={t.motsTexte} /></p>
-          <Link className="btn" href="/mots-plies">Lire et écrire</Link>
+          <Link className="btn" href="/livre-d-or">Lire et écrire</Link>
         </div>
         {notes.length > 0 && <ul>{notes.map((n) => <li key={n.id}><Folded name={n.name} body={n.body} date={day(n.at)} staff={n.staff} /></li>)}</ul>}
       </section>

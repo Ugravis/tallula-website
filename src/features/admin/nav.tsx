@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { leave } from "@/app/admin/actions";
-import { setPrefs, usePrefs } from "@/lib/prefs";
+import { usePrefs } from "@/lib/prefs";
+import { switchTheme } from "@/lib/switch-theme";
 import css from "./admin.module.css";
 
 const LINKS = [["/admin", "Fréquentation"], ["/admin/recit", "Récit"], ["/admin/textes/accueil", "Textes"], ["/admin/moderation", "Modération"], ["/admin/reglages", "Réglages"]] as const;
@@ -21,7 +22,7 @@ export function AdminNav({ attention, name }: { attention: number; name: string 
       </nav>
       <div className={css.end}>
         <Link href="/">Voir le site</Link>
-        <button type="button" onClick={() => setPrefs({ theme: theme === "nuit" ? "aube" : "nuit" })}>{theme === "nuit" ? "Thème clair" : "Thème sombre"}</button>
+        <button type="button" onClick={(e) => switchTheme(theme === "nuit" ? "aube" : "nuit", e.currentTarget)}>{theme === "nuit" ? "Thème clair" : "Thème sombre"}</button>
         <form action={leave}><button title={name}>Se déconnecter</button></form>
       </div>
     </header>

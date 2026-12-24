@@ -4,10 +4,10 @@ import type { Voice } from "./story";
 import { getPrefs, onPrefs } from "./prefs";
 
 /** Loops and their exact length in seconds: some decoders add silence at the end of a file. */
-const LOOPS = { nuit: 73.44, aube: 57.6, pluie: 23, vent: 37, ronron: 15 } as const;
+const LOOPS = { nuit: 73.44, aube: 57.6, pluie: 23, vent: 37, ronron: 15, concert: 60.952 } as const;
 type Layer = keyof typeof LOOPS;
-export type Mood = Voice | "site" | "toits";
-type Mix = { musique: number; pluie?: number; vent?: number; ronron?: number };
+export type Mood = Voice | "site" | "toits" | "concert";
+type Mix = { musique: number; pluie?: number; vent?: number; ronron?: number; concert?: number };
 
 const MIX: Record<Mood, Mix> = {
   site: { musique: 0.75, vent: 0.35 },
@@ -17,6 +17,7 @@ const MIX: Record<Mood, Mix> = {
   coureur: { musique: 0.35, pluie: 0.5, vent: 0.15 },
   nuit: { musique: 0.7, ronron: 0.35, vent: 0.2 },
   toits: { musique: 0.6, vent: 0.6, ronron: 0.3 },
+  concert: { musique: 0, concert: 0.62 },
 };
 
 let ctx: AudioContext | null = null;
@@ -52,7 +53,7 @@ function mix(): void {
   if (!ctx || !playing) return;
   const m = MIX[mood];
   const dawn = getPrefs().theme === "aube";
-  const want: Record<Layer, number> = { nuit: dawn ? 0 : m.musique, aube: dawn ? m.musique : 0, pluie: m.pluie ?? 0, vent: m.vent ?? 0, ronron: m.ronron ?? 0 };
+  const want: Record<Layer, number> = { nuit: dawn ? 0 : m.musique, aube: dawn ? m.musique : 0, pluie: m.pluie ?? 0, vent: m.vent ?? 0, ronron: m.ronron ?? 0, concert: m.concert ?? 0 };
   for (const name of Object.keys(LOOPS) as Layer[]) {
     if (!want[name] && !layers.has(name)) continue;
     // Read the mix again on arrival: the mood may have changed while the file was loading

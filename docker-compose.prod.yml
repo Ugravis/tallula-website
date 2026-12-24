@@ -17,6 +17,10 @@ services:
     environment:
       SITE_URL: ${SITE_URL:?set SITE_URL in .env}
       PRODUCTION: ${PRODUCTION:-true}
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      AUTHOR_LOGIN: ${AUTHOR_LOGIN:-}
+      AUTHOR_PASSWORD: ${AUTHOR_PASSWORD:-}
       NODE_OPTIONS: --max-old-space-size=256
     volumes:
       - data:/data

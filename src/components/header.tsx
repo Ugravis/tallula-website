@@ -3,7 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NAV } from "@/content/nav";
-import { setPrefs, usePrefs } from "@/lib/prefs";
+import { usePrefs } from "@/lib/prefs";
+import { switchTheme } from "@/lib/switch-theme";
 import { useReading } from "@/lib/reading";
 import { setMood, toggleSound, useSound } from "@/lib/sound";
 import { Comfort } from "./comfort";
@@ -31,7 +32,7 @@ export function Header({ moon }: { moon: React.ReactNode }) {
       </nav>
       <div className={css.tools}>
         <button type="button" className="icon" aria-pressed={playing} aria-label="Ambiance sonore" title="Ambiance sonore" onClick={() => void toggleSound()}>{playing ? <SoundOn /> : <SoundOff />}</button>
-        <button type="button" className="icon" aria-label={theme === "nuit" ? "Passer au thème clair" : "Passer au thème sombre"} title={theme === "nuit" ? "Aube" : "Nuit sans lune"} onClick={() => setPrefs({ theme: theme === "nuit" ? "aube" : "nuit" })}>{theme === "nuit" ? <Sun /> : <Night />}</button>
+        <button type="button" className="icon" aria-label={theme === "nuit" ? "Passer au thème clair" : "Passer au thème sombre"} title={theme === "nuit" ? "Aube" : "Nuit sans lune"} onClick={(e) => switchTheme(theme === "nuit" ? "aube" : "nuit", e.currentTarget)}>{theme === "nuit" ? <Sun /> : <Night />}</button>
         <button type="button" className="icon" aria-label="Confort de lecture" title="Confort de lecture" aria-haspopup="dialog" onClick={() => setComfort(true)}><Letters /></button>
         <button type="button" className={css.menu} aria-haspopup="dialog" onClick={() => setMenu(true)}>Menu</button>
       </div>
@@ -39,8 +40,8 @@ export function Header({ moon }: { moon: React.ReactNode }) {
       <Dialog open={menu} onClose={() => setMenu(false)} title="Menu" kind="full">
         <nav aria-label="Menu principal" className={css.pages}>
           <ul>
-            {links.map((l) => (
-              <li key={l.href}><Link href={l.href} aria-current={path === l.href ? "page" : undefined} onClick={() => setMenu(false)}><b>{l.name}</b><span>{l.hint}</span></Link></li>
+            {links.map((l, i) => (
+              <li key={l.href} style={{ "--i": i } as React.CSSProperties}><Link href={l.href} aria-current={path === l.href ? "page" : undefined} onClick={() => setMenu(false)}><b>{l.name}</b><span>{l.hint}</span></Link></li>
             ))}
           </ul>
         </nav>

@@ -13,7 +13,7 @@ import { getTexts } from "@/server/texts";
 export const metadata = pageMeta("Le cabinet, objets du récit", "Une barrette en forme de vague, un médaillon de laiton, un miroir doré : les objets de Tallula à éclairer du bout du doigt.", "/cabinet");
 
 const ALT: Record<(typeof OBJETS)[number], string> = {
-  barrette: "Une barrette argentée en forme de vague, sertie de strass.",
+  barrette: "Une barrette argentée en forme de vague, sertie de strass, devant un vitrail bleu.",
   medaillon: "Un pendentif en laiton en forme de cœur, surmonté de flammes, entrouvert.",
   miroir: "Un petit miroir rectangulaire au cadre fait de feuilles dorées superposées.",
   cookies: "Une assiette en faïence à liseré bleu, avec six cookies dont un croqué.",
@@ -33,7 +33,7 @@ export default function Page() {
           const at = quote && blocks.find((b) => plainText(b.text).includes(quote));
           return (
             <section key={id} id={id} className={css.case}>
-              <Lamp className={css.view}><Themed name={id} alt={ALT[id]} sizes="100vw" /></Lamp>
+              <Lamp className={`${css.view} drift`}><Themed name={id} alt={ALT[id]} sizes="(min-width: 900px) 38rem, 92vw" /></Lamp>
               <div className={css.card}>
                 <h2>{t[`${id}.nom`]}</h2>
                 <p className={css.label}>{t[`${id}.cartel`]}</p>

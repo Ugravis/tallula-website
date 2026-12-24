@@ -36,7 +36,10 @@ for (const [sha, path] of blobs) {
   if (git(["cat-file", "-t", sha]).trim() !== "blob") continue;
   look(path, git(["cat-file", "blob", sha]));
 }
-look("commit messages and authors", git(["log", "--all", "--format=%an %ae %cn %ce %B"]));
+// Four merges made on GitHub carry the account's own name. They are already public, and their owner is fine with it.
+const ACCEPTED = ["bda8f48", "0705f32", "c531871", "cec3050"];
+for (const commit of git(["log", "--all", "-z", "--format=%H %an %ae %cn %ce %B"]).split("\0"))
+  if (!ACCEPTED.some((h) => commit.startsWith(h))) look(`commit ${commit.slice(0, 7)}`, commit);
 if (found.length) {
   console.error([...new Set(found)].join("\n"));
   process.exit(1);

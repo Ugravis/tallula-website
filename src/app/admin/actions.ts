@@ -4,18 +4,17 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { PageKey } from "@/content/texts";
-import { SITE_URL } from "@/lib/site";
 import { StoryError, storyToSource } from "@/lib/story";
-import { acceptInvite, changePassword, invite, listAccess, login, MIN_PASSWORD, removeAccess, setSignature } from "@/server/auth";
+import { listAccess, login, setSignature } from "@/server/auth";
 import { addComment, ban, CommentError, deleteComment, setStatus, unban } from "@/server/comments";
 import { deletePerfume, setPerfumeHidden } from "@/server/perfumes";
-import { requireUser, signIn, signOut } from "@/server/session";
+import { fromKnownDevice, requireUser, signIn, signOut } from "@/server/session";
 import { saveSettings, Settings } from "@/server/settings";
 import { getVersion, saveStory, StaleVersionError } from "@/server/story-repo";
 import { isPage, saveTexts, textPast } from "@/server/texts";
-import { addressOf, allow, visitorOf } from "@/server/visitor";
+import { allow, visitorOf } from "@/server/visitor";
 
-export type Result = { ok: boolean; message: string; link?: string; version?: number };
+export type Result = { ok: boolean; message: string; version?: number };
 const yes = (message: string, more: Partial<Result> = {}): Result => ({ ok: true, message, ...more });
 const no = (message: string): Result => ({ ok: false, message });
 const Id = z.number().int().positive();
@@ -26,19 +25,9 @@ const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 export async function enter(_: Result | null, form: FormData): Promise<Result> {
   const h = await headers();
   const name = text(form, "nom").slice(0, 80);
-  if (!allow(`login:${visitorOf(h)}`, 8, 9e5) || !allow(`login-name:${name.toLowerCase()}`, 20, 9e5)) return no("Trop d’essais. Réessayez dans un quart d’heure.");
-  const user = await login(name, text(form, "motdepasse").slice(0, 200));
+  if (!allow(`login:${visitorOf(h)}`, 8, 9e5) || (!(await fromKnownDevice(name)) && !allow(`login-name:${name.trim().toLowerCase()}`, 20, 9e5))) return no("Trop d’essais. Réessayez dans un quart d’heure.");
+  const user = login(name, text(form, "motdepasse").slice(0, 200));
   if (!user) return no("Nom ou mot de passe incorrect.");
-  await signIn(user);
-  redirect("/admin");
-}
-export async function accept(token: string, _: Result | null, form: FormData): Promise<Result> {
-  if (!allow(`invite:${addressOf(await headers())}`, 20, 9e5)) return no("Trop d’essais. Réessayez dans un quart d’heure.");
-  const password = text(form, "motdepasse").slice(0, 200);
-  if (password.length < MIN_PASSWORD) return no(`Il faut au moins ${MIN_PASSWORD} caractères.`);
-  if (password !== text(form, "encore")) return no("Les deux saisies sont différentes.");
-  const user = await acceptInvite(String(token), password);
-  if (!user) return no("Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.");
   await signIn(user);
   redirect("/admin");
 }
@@ -46,34 +35,10 @@ export async function leave(): Promise<void> {
   await signOut();
   redirect("/admin/connexion");
 }
-export async function newPassword(_: Result | null, form: FormData): Promise<Result> {
-  const user = await requireUser();
-  if (!allow(`password:${user.id}`, 8, 9e5)) return no("Trop d’essais. Réessayez dans un quart d’heure.");
-  const next = text(form, "nouveau").slice(0, 200);
-  if (next.length < MIN_PASSWORD) return no(`Il faut au moins ${MIN_PASSWORD} caractères.`);
-  if (!(await changePassword(user, text(form, "actuel").slice(0, 200), next))) return no("Le mot de passe actuel est incorrect.");
-  await signIn(user);
-  return yes("Mot de passe changé. Les autres appareils sont déconnectés.");
-}
-export async function sendInvite(_: Result | null, form: FormData): Promise<Result> {
-  await requireUser();
-  const name = text(form, "nom").replace(/\s+/g, " ").trim();
-  if (name.length < 2 || name.length > 40) return no("Donnez un nom de 2 à 40 caractères.");
-  const link = `${SITE_URL}/admin/invitation/${invite(name)}`;
-  revalidatePath("/admin/reglages");
-  return yes(`Lien pour ${name}, valable sept jours et une seule fois. Il ne sera plus affiché.`, { link });
-}
-export async function dropAccess(id: number): Promise<Result> {
-  const user = await requireUser();
-  if (Id.parse(id) === user.id) return no("Vous ne pouvez pas retirer votre propre accès.");
-  removeAccess(id);
-  revalidatePath("/admin/reglages");
-  return yes("Accès retiré.");
-}
 export async function sign(_: Result | null, form: FormData): Promise<Result> {
   const user = await requireUser();
   const signature = text(form, "signature").trim();
-  if (signature && listAccess().some((a) => a.id !== user.id && a.signature.toLowerCase() === signature.toLowerCase())) return no("Cette signature est déjà prise.");
+  if (signature && listAccess().some((a) => a.name.toLowerCase() !== user.name.toLowerCase() && a.signature.toLowerCase() === signature.toLowerCase())) return no("Cette signature est déjà prise.");
   setSignature(user.id, signature);
   revalidatePath("/admin", "layout");
   return yes("Signature enregistrée. Aucun lecteur ne pourra la prendre comme pseudo.");

@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { acceptInvite, closeSession, invite, invited, login, openSession, userOf } from "@/server/auth";
+import { z } from "zod";
+import { hashPassword } from "@/lib/password";
+import { closeSession, deviceMark, isKnownDevice, login, openSession, userOf } from "@/server/auth";
 import { dashboard, record, sourceOf } from "@/server/audience";
-import { addComment, ban, bookComments, moderationList, passageThreads, report, setStatus, suspicion } from "@/server/comments";
+import { addComment, ban, bookComments, moderationList, NewComment, passageThreads, report, setStatus, suspicion } from "@/server/comments";
 import { db } from "@/server/db";
 import { addPerfume, latestPerfumes, NewPerfume } from "@/server/perfumes";
 import { getSettings, saveSettings } from "@/server/settings";
 import { currentStory, listVersions, saveStory, StaleVersionError } from "@/server/story-repo";
-import { allow, sameOrigin, visitorOf } from "@/server/visitor";
+import { readJson } from "@/server/http";
+import { allow, network, sameOrigin, visitorOf } from "@/server/visitor";
 
 const TEXT = "@elle\n\nLa rue dort et je marche sans bruit vers la grille.\n\n---\n\n@coureur\n\nJe rentre tard, il pleut encore.";
 const headers = (ip = "1.2.3.4", more = {}) => new Headers({ "x-forwarded-for": ip, "user-agent": "Mozilla/5.0 Firefox", host: "site.test", ...more });
@@ -16,22 +19,41 @@ beforeEach(() => {
 });
 
 describe("access", () => {
-  it("lets an invited person choose a password, once", async () => {
-    const t = invite("Ada");
-    expect(invited(t)?.name).toBe("Ada");
-    expect(await acceptInvite(t, "court")).toBeNull();
-    expect((await acceptInvite(t, "une phrase assez longue"))?.name).toBe("Ada");
-    expect(await acceptInvite(t, "une phrase assez longue")).toBeNull();
-    expect(await login("ada", "une phrase assez longue")).not.toBeNull();
-    expect(await login("ada", "une autre phrase longue")).toBeNull();
-    expect(await login("inconnue", "une phrase assez longue")).toBeNull();
+  beforeEach(() => {
+    Object.assign(process.env, { ADMIN_LOGIN: "Ada", ADMIN_PASSWORD: "une phrase assez longue", AUTHOR_LOGIN: "Bea", AUTHOR_PASSWORD: "court" });
   });
-  it("opens and closes sessions without storing the token", async () => {
-    const user = (await acceptInvite(invite("Ada"), "une phrase assez longue"))!;
+  it("knows only the accounts of the environment", () => {
+    expect(login("ada", "une phrase assez longue")?.name).toBe("Ada");
+    expect(login("ada", "une autre phrase longue")).toBeNull();
+    expect(login("inconnue", "une phrase assez longue")).toBeNull();
+    expect(login("", "")).toBeNull();
+    expect(login("Bea", "court")).toBeNull();
+    expect(JSON.stringify(db().all("SELECT * FROM users"))).not.toContain("phrase");
+  });
+  it("opens and closes sessions without storing the token", () => {
+    const user = login("Ada", "une phrase assez longue")!;
     const t = openSession(user.id);
     expect(userOf(t)?.id).toBe(user.id);
     expect(JSON.stringify(db().all("SELECT * FROM sessions"))).not.toContain(t);
     closeSession(t);
+    expect(userOf(t)).toBeNull();
+  });
+  it("accepts a hash in place of the password, and refuses a broken one", () => {
+    process.env.ADMIN_PASSWORD = hashPassword("une phrase assez longue");
+    const user = login("Ada", "une phrase assez longue")!;
+    expect(userOf(openSession(user.id))?.name).toBe("Ada");
+    expect(login("Ada", process.env.ADMIN_PASSWORD)).toBeNull();
+    process.env.ADMIN_PASSWORD = "scrypt:abc:def";
+    expect(login("Ada", "scrypt:abc:def")).toBeNull();
+  });
+  it("recognises a browser that signed in before", () => {
+    expect(isKnownDevice(" ada", deviceMark("Ada"))).toBe(true);
+    expect(isKnownDevice("Bea", deviceMark("Ada"))).toBe(false);
+    expect(isKnownDevice("Ada", undefined)).toBe(false);
+  });
+  it("closes the sessions of a password that changed", () => {
+    const t = openSession(login("Ada", "une phrase assez longue")!.id);
+    process.env.ADMIN_PASSWORD = "une phrase toute neuve";
     expect(userOf(t)).toBeNull();
   });
 });
@@ -79,6 +101,19 @@ describe("comments", () => {
     expect(() => say("Bonjour")).toThrow(/déjà/);
     expect(() => addComment({ name: "L’Autrice", body: "coucou" }, "v9")).toThrow(/réservé/);
     expect(bookComments()).toHaveLength(1);
+  });
+  it("removes hidden characters and sees through look-alike names", () => {
+    const { name, body } = NewComment.parse({ name: "Lou\u202E\u200B", body: "Zalgo e\u0301\u0302\u0303\u0304\u0305 👩\u200D💻" });
+    expect(name).toBe("Lou");
+    expect(body).toContain("👩\u200D💻");
+    expect(body.match(/\p{M}/gu)?.length).toBeLessThan(3);
+    expect(() => addComment({ name: "L’аutriсe", body: "coucou" }, "v9")).toThrow(/réservé/);
+    expect(() => addComment({ name: "Ａｄｍｉｎ", body: "coucou" }, "v9")).toThrow(/réservé/);
+  });
+  it("holds a wave of messages for a look", () => {
+    for (let i = 0; i < 60; i++) expect(say(`message ${i}`, `w${i}`).held).toBe(false);
+    expect(say("un de trop", "w99").held).toBe(true);
+    expect(moderationList("attention")[0]?.reason).toBe("afflux de messages");
   });
   it("hides a message reported by several readers, until someone restores it", () => {
     const { id } = say("Discutable").comment;
@@ -144,6 +179,17 @@ describe("requests", () => {
     expect(allow("k", 2, 1000, 7000)).toBe(true);
   });
   it("trusts only the address added last", () => expect(visitorOf(headers("6.6.6.6, 1.2.3.4"))).toBe(visitorOf(headers())));
+  it("counts a whole IPv6 network as one caller", () => {
+    expect(network("2001:db8::1")).toBe(network("2001:0db8:0:0:9:8:7:6"));
+    expect(network("2001:db8:1::1")).not.toBe(network("2001:db8:2::1"));
+    expect(network("::ffff:1.2.3.4")).toBe("1.2.3.4");
+  });
+  it("stops reading a body that is too long, even when its length is not announced", async () => {
+    const send = (body: string) => readJson(new Request("https://site.test/", { method: "POST", headers: headers("1", { origin: "https://site.test" }), body: new Blob([body]).stream(), duplex: "half" } as RequestInit), z.object({ a: z.string() }), 50);
+    expect(await send('{"a":"é"}')).toEqual({ data: { a: "é" } });
+    const long = await send(`{"a":"${"x".repeat(100)}"}`);
+    expect("refusal" in long && long.refusal.status).toBe(413);
+  });
   it("refuses other sites", () => {
     expect(sameOrigin(headers("1", { origin: "https://site.test" }))).toBe(true);
     expect(sameOrigin(headers("1", { origin: "https://evil.test" }))).toBe(false);

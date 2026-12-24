@@ -6,6 +6,7 @@ import { NOTES } from "@/lib/perfume";
 import { attentionCount, listBans, moderationList, type ModerationFilter } from "@/server/comments";
 import { allPerfumes } from "@/server/perfumes";
 import { requireUser } from "@/server/session";
+import { Field } from "@/components/field";
 import { block, erase, erasePerfume, hide, hidePerfume, reply, show, showPerfume, unblock } from "../../actions";
 
 export const metadata = { title: "Modération" };
@@ -34,7 +35,7 @@ function Messages({ tab, q, page, signature }: { tab: ModerationFilter; q: strin
     <>
       <form className={css.row} role="search">
         <input type="hidden" name="voir" value={tab} />
-        <div className="field"><input name="q" defaultValue={q} placeholder="Pseudo ou mot" aria-label="Chercher un message" type="search" /></div>
+        <Field><input name="q" defaultValue={q} placeholder="Pseudo ou mot" aria-label="Chercher un message" type="search" /></Field>
         <button className="btn small">Chercher</button>
       </form>
       {rows.length === 0 && <p>{q ? "Aucun message ne correspond." : tab === "attention" ? "Rien à regarder. Les messages signalés ou retenus arriveront ici." : "Aucun message pour l’instant."}</p>}
@@ -44,7 +45,7 @@ function Messages({ tab, q, page, signature }: { tab: ModerationFilter; q: strin
             <div className={css.who}>
               <b>{c.name}</b>
               <span>{dayTime(c.created_at)}</span>
-              <span>{c.scope === "passage" ? <Link href={`/recit#p-${c.block_id}`}>Sur un passage</Link> : <Link href="/mots-plies">Mots pliés</Link>}{c.parent_id ? ", réponse" : ""}</span>
+              <span>{c.scope === "passage" ? <Link href={`/recit#p-${c.block_id}`}>Sur un passage</Link> : <Link href="/livre-d-or">Livre d’or</Link>}{c.parent_id ? ", réponse" : ""}</span>
               {c.status === "hidden" && <span className={css.flag}>Masqué{c.reason && ` : ${c.reason}`}</span>}
               {c.reports > 0 && <span className={css.flag}>{c.reports} signalement{c.reports > 1 ? "s" : ""}</span>}
               {c.banned === 1 && <span className={css.flag}>Lecteur bloqué</span>}
@@ -60,7 +61,7 @@ function Messages({ tab, q, page, signature }: { tab: ModerationFilter; q: strin
             {c.status === "visible" && !c.staff && (
               <details className={css.replyBox}>
                 <summary>Répondre</summary>
-                {signature ? <ActionForm action={reply.bind(null, c.id)} submit={`Répondre en tant que ${signature}`} small><div className="field"><label htmlFor={`r${c.id}`}>Votre réponse, visible par tous</label><textarea id={`r${c.id}`} name="reponse" maxLength={1500} required /></div></ActionForm>
+                {signature ? <ActionForm action={reply.bind(null, c.id)} submit={`Répondre en tant que ${signature}`} small><Field><label htmlFor={`r${c.id}`}>Votre réponse, visible par tous</label><textarea id={`r${c.id}`} name="reponse" maxLength={1500} required /></Field></ActionForm>
                 : <p>Choisissez d’abord votre signature publique dans les <Link href="/admin/reglages">réglages</Link>.</p>}
               </details>
             )}

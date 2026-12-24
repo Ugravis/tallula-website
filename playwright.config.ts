@@ -18,6 +18,6 @@ export default defineConfig({
   webServer: {
     command: `tsx --conditions=react-server e2e/setup.ts && next start -p ${PORT}`,
     url: `http://localhost:${PORT}/robots.txt`,
-    env: { DATABASE_PATH: "./data/e2e.db", SITE_URL: `http://localhost:${PORT}`, PRODUCTION: "false" },
+    env: { DATABASE_PATH: "./data/e2e.db", SITE_URL: `http://localhost:${PORT}`, PRODUCTION: "false", ADMIN_LOGIN: "Testeuse", ADMIN_PASSWORD: "une-phrase-de-test" },
   },
 });

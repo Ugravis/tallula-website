@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { DEFAULTS, KEY, type Prefs } from "./boot";
+export type { Prefs };
 
 export { DEFAULTS };
 let current: Prefs | null = null;

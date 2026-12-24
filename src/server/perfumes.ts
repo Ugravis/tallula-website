@@ -1,12 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import { MAX_NOTES, noteOf, type Recipe } from "@/lib/perfume";
-import { CommentError, isBanned, suspicion } from "./comments";
+import { CommentError, isBanned, suspicion, oneLine } from "./comments";
 import { db } from "./db";
 import { getSettings } from "./settings";
 
 export const NewPerfume = z.object({
-  name: z.string().transform((s) => s.replace(/\s+/g, " ").trim()).pipe(z.string().min(2).max(50)),
+  name: oneLine(50, 2),
   notes: z.record(z.string(), z.number().int().min(1).max(3)).refine((r) => {
     const k = Object.keys(r);
     return k.length >= 2 && k.length <= MAX_NOTES && k.every((id) => noteOf(id));

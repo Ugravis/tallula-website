@@ -1,5 +1,6 @@
 "use client";
 import { DEFAULTS, resetPrefs, setPrefs, usePrefs } from "@/lib/prefs";
+import { switchTheme } from "@/lib/switch-theme";
 import { Dialog } from "./dialog";
 import css from "./comfort.module.css";
 
@@ -26,7 +27,7 @@ export function Comfort({ open, onClose }: { open: boolean; onClose: () => void 
       <fieldset className={css.themes}>
         <legend className="sr">Thème</legend>
         {([["nuit", "Nuit sans lune"], ["aube", "Aube"]] as const).map(([id, name]) => (
-          <label key={id} data-mood={id}><input type="radio" name="theme" checked={p.theme === id} onChange={() => setPrefs({ theme: id })} /><span>{name}</span></label>
+          <label key={id} data-mood={id}><input type="radio" name="theme" checked={p.theme === id} onChange={(e) => switchTheme(id, e.currentTarget)} /><span>{name}</span></label>
         ))}
       </fieldset>
       <p className={css.sample}>Elle avance, sans bruit, le long du mur.</p>

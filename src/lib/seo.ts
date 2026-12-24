@@ -25,6 +25,6 @@ export const crumbsLd = (name: string, path: string) => ({
 /** Title, description, address and share card of a page, written once. */
 export const pageMeta = (title: string, description: string, path: string, extra: Metadata = {}): Metadata => ({
   title, description, alternates: { canonical: path },
-  openGraph: { title, description, url: path, siteName: "Tallula", locale: "fr_FR", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Tallula. Un chat noir aux yeux bleus dans la nuit." }] },
+  openGraph: { title, description, url: path, siteName: "Tallula", locale: "fr_FR", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Tallula. Une chatte noire aux yeux bleus sur un toit, devant une lune de vitrail." }] },
   ...extra,
 });

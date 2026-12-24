@@ -7,7 +7,7 @@ import { crumbsLd, pageMeta } from "@/lib/seo";
 import { getSettings } from "@/server/settings";
 import { getTexts } from "@/server/texts";
 
-export const metadata = pageMeta("L’autrice", "L’autrice de Tallula a choisi l’anonymat. Quelques mots, et où la lire ailleurs.", "/autrice");
+export const metadata = pageMeta("L’autrice", "J’ai écrit Tallula et j’ai choisi l’anonymat. Quelques mots sur moi, et où me lire ailleurs.", "/autrice");
 
 export default function Page() {
   const t = getTexts("autrice");

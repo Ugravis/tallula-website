@@ -27,6 +27,7 @@ export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [open, setOpen] = useState<{ keys: string[]; draft?: Selected } | null>(null);
   const [toc, setToc] = useState(false);
+  const [all, setAll] = useState(false);
   const { selected, clear } = useSelection(root, commentsOpen);
 
   // The count is always shown; the marks only when the reader asks for them
@@ -56,6 +57,15 @@ export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
   }, [clear]);
   const whole = useCallback((blockId: string, text: string) => comment({ blockId, start: 0, end: plainText(text).length, quote: plainText(text), x: 0, y: 0 }), [comment]);
 
+  const perBlock = useMemo(() => {
+    const m = new Map<string, { count: number; keys: string[] }>();
+    for (const t of threads) {
+      const b = m.get(t.blockId) ?? { count: 0, keys: [] };
+      m.set(t.blockId, { count: b.count + t.comments.length, keys: [...b.keys, keyOf(t)] });
+    }
+    return m;
+  }, [threads]);
+  const inScene = (i: number) => story[i]!.blocks.reduce((n, b) => n + (perBlock.get(b.id)?.count ?? 0), 0);
   const count = threads.reduce((n, t) => n + t.comments.length, 0);
   const left = Math.ceil(minutes * (1 - pct / 100));
   const shown = open ? threads.filter((t) => open.keys.includes(keyOf(t))) : [];
@@ -69,7 +79,7 @@ export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
           <section key={s.id} id={`scene-${i + 1}`} data-voice={s.voice} data-scene={i} className={css.scene} aria-label={`Scène ${i + 1}, ${VOICES[s.voice].name}`}>
             <p className={css.voice} aria-hidden="true"><MoonShape phase={((i + 1) / story.length) * 0.5} size={26} /><span>{VOICES[s.voice].name}</span></p>
             {s.blocks.map((b, j) => (
-              <Block key={b.id} block={b} first={j === 0} marks={marks.get(b.id)} onOpen={openMarks} onWhole={traces && commentsOpen ? whole : undefined} />
+              <Block key={b.id} block={b} first={j === 0} marks={marks.get(b.id)} traces={perBlock.get(b.id)} onOpen={openMarks} onWhole={traces && commentsOpen ? whole : undefined} />
             ))}
           </section>
         ))}
@@ -94,11 +104,29 @@ export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
       </div>
 
       <Dialog open={toc} onClose={() => setToc(false)} title="Aller à une scène">
+        {count > 0 && <button type="button" className="btn small" onClick={() => { setToc(false); setAll(true); }}>Lire toutes les traces ({count})</button>}
         <ol className={css.toc}>
           {story.map((s, i) => (
-            <li key={s.id}><Link href={`#scene-${i + 1}`} aria-current={scene === i ? "true" : undefined} onClick={() => setToc(false)}><MoonShape phase={((i + 1) / story.length) * 0.5} size={20} /><span>Scène {i + 1}</span><span>{VOICES[s.voice].name}</span></Link></li>
+            <li key={s.id}><Link href={`#scene-${i + 1}`} aria-current={scene === i ? "true" : undefined} onClick={() => setToc(false)}><MoonShape phase={((i + 1) / story.length) * 0.5} size={20} /><span>Scène {i + 1}</span><span>{VOICES[s.voice].name}</span>{inScene(i) > 0 && <b>{inScene(i)}<span className="sr"> {inScene(i) > 1 ? "traces" : "trace"}</span></b>}</Link></li>
           ))}
         </ol>
+      </Dialog>
+
+      <Dialog open={all} onClose={() => setAll(false)} title={`Toutes les traces (${count})`}>
+        <div className={css.all}>
+          {story.map((s, i) => inScene(i) > 0 && (
+            <section key={s.id}>
+              <h3><MoonShape phase={((i + 1) / story.length) * 0.5} size={24} />Scène {i + 1}, {VOICES[s.voice].name}</h3>
+              {s.blocks.flatMap((b) => threads.filter((t) => t.blockId === b.id).sort((x, y) => x.start - y.start)).map((t) => (
+                <article key={keyOf(t)} className={css.thread}>
+                  <Quote text={t.quote} />
+                  <CommentList comments={t.comments} onAdd={(c) => add(t, c)} />
+                  <Link className={css.where} href={`#p-${t.blockId}`} onClick={() => setAll(false)}>Relire ce passage dans le récit</Link>
+                </article>
+              ))}
+            </section>
+          ))}
+        </div>
       </Dialog>
 
       <Dialog open={open !== null} onClose={() => setOpen(null)} title={open?.draft ? "Commenter ce passage" : "Traces des lecteurs"}>
@@ -115,6 +143,7 @@ export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
             {commentsOpen && <details><summary>Ajouter un message</summary><CommentForm passage={t} onSent={(c) => add(t, c)} /></details>}
           </section>
         ))}
+        {!open?.draft && count > 0 && <button type="button" className="btn small" onClick={() => { setOpen(null); setAll(true); }}>Lire toutes les traces ({count})</button>}
       </Dialog>
     </div>
   );

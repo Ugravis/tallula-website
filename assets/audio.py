@@ -3,9 +3,9 @@
 Every file loops without a seam: tails that go past the end are folded back onto the beginning.
 Run: python assets/audio.py   (numpy, scipy, ffmpeg) -> public/audio/*.m4a
 """
-import os, subprocess
+import os, subprocess, sys
 import numpy as np
-from scipy.signal import butter, sosfilt, fftconvolve
+from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 from scipy.io import wavfile
 
 SR = 44100
@@ -165,8 +165,115 @@ def purr():
     save("ronron", np.stack([y, np.roll(y, 90) * 0.94], 1), 0.6, "80k")
 
 
+
+def concert():
+    """The band under the roof: the lullaby of the night, picked up by a rock quartet at 126 beats a minute."""
+    beat = 60 / 126
+    bars = 32
+    n = round(bars * 4 * beat * SR)
+    room = 6 * SR
+    bus = {k: np.zeros((n + room, 2)) for k in ("drums", "snare", "bass", "guitar", "lead", "pad")}
+
+    def put(k, at, s, vel=1.0, pan=0.5):
+        i = round(at * beat * SR)
+        s = s[: n + room - i] * vel
+        bus[k][i : i + s.size, 0] += s * np.cos(pan * np.pi / 2)
+        bus[k][i : i + s.size, 1] += s * np.sin(pan * np.pi / 2)
+
+    def string(f, length, bright, damp=0.996):
+        """A plucked string: a burst of noise going round a delay line that dulls it (Karplus-Strong)."""
+        period = SR / f
+        p = int(period - 0.5)
+        a = np.zeros(p + 2)
+        a[0] = 1
+        a[p], a[p + 1] = -damp * 0.5, -damp * 0.5
+        burst = np.zeros(int(length * SR))
+        burst[:p] = band(rng.uniform(-1, 1, p), "lowpass", bright, 1)
+        y = lfilter([1], a, burst)
+        y[-1500:] *= np.linspace(1, 0, 1500)
+        # The line holds a whole number of samples: stretch the result to land on the note
+        y = np.interp(np.arange(y.size) * (p + 0.5) / period, np.arange(y.size), y, right=0)
+        return y / (np.abs(y).max() + 1e-9)
+
+    def drive(x, gain, tone):
+        return band(band(np.tanh(x * gain), "lowpass", tone), "highpass", 110, 1)
+
+    t = np.arange(int(0.42 * SR)) / SR
+    kick = np.sin(2 * np.pi * (47 * t + 5.2 * (1 - np.exp(-t / 0.028)))) * np.exp(-t / 0.13) + band(rng.normal(size=t.size), "highpass", 1800) * np.exp(-t / 0.004) * 0.25
+    snare = np.sin(2 * np.pi * 188 * t) * np.exp(-t / 0.06) * 0.6 + band(rng.normal(size=t.size), "bandpass", (900, 7500), 1) * np.exp(-t / 0.095)
+    hat = band(rng.normal(size=int(0.09 * SR)), "highpass", 7200) * np.exp(-np.arange(int(0.09 * SR)) / SR / 0.018)
+    ride = band(rng.normal(size=int(0.35 * SR)), "highpass", 6200) * np.exp(-np.arange(int(0.35 * SR)) / SR / 0.09)
+    tc = np.arange(int(2.2 * SR)) / SR
+    crash = band(rng.normal(size=tc.size), "highpass", 3800) * np.exp(-tc / 0.55)
+
+    turn = [("D", "D2", ["D3", "A3", "D4", "F4"]), ("Bb", "Bb1", ["Bb2", "F3", "D4", "F4"]), ("F", "F2", ["F3", "C4", "F4", "A4"]), ("C", "C2", ["C3", "G3", "E4", "G4"]),
+            ("D", "D2", ["D3", "A3", "D4", "F4"]), ("Bb", "Bb1", ["Bb2", "F3", "D4", "F4"]), ("G", "G1", ["G2", "D3", "Bb3", "D4"]), ("A", "A1", ["A2", "E3", "C#4", "E4"])]
+    for bar in range(bars):
+        part, t0 = bar // 8, bar * 4
+        _, low, chord = turn[bar % 8]
+        calm = part == 2
+        # Drums
+        if bar % 8 == 0: put("drums", t0, crash, 0.34, 0.62)
+        for b in ((0, 2.5) if calm else (0, 1.5, 2, 3.5) if bar % 2 else (0, 2, 2.5)): put("drums", t0 + b, kick, 1.0)
+        for b in ((2,) if calm else (1, 3)): put("snare", t0 + b, snare, 0.62)
+        if bar % 8 == 7:
+            for i, b in enumerate((3.25, 3.5, 3.75)): put("snare", t0 + b, snare, 0.3 + 0.12 * i)
+        for i in range(8): put("drums", t0 + i / 2, ride if calm or i % 4 == 3 else hat, (0.2 if i % 2 else 0.13) * rng.uniform(0.85, 1.1), 0.36)
+        # Bass: straight quavers, an octave jump to breathe
+        for i in range(8):
+            f = hz(low) * (2 if i in (3, 7) and not calm else 1)
+            tb = np.arange(int(beat * (0.48 if not calm else 0.5) * SR)) / SR
+            s = sum(np.sin(2 * np.pi * f * k * tb) / k * np.exp(-tb * k * 1.6) for k in range(1, 9)) * (1 - np.exp(-tb / 0.004)) * np.minimum(1, (tb[-1] - tb) / 0.02)
+            if not calm or i in (0, 3, 5): put("bass", t0 + i / 2, s, 0.5)
+        # Clean guitar in broken chords, its echo answers three semiquavers later
+        for i, k in enumerate((0, 1, 2, 3, 2, 1, 3, 2)):
+            s = string(hz(chord[k]) * 2, 1.4, 5200, 0.993)
+            put("guitar", t0 + i / 2, s, 0.34 * (1.15 if i % 4 == 0 else 1), 0.3)
+            put("guitar", t0 + i / 2 + 0.75, s, 0.13, 0.75)
+        # Crunchy fifths, from the second part on
+        if part in (1, 3):
+            for b, ln in ((0, 1.4), (1.5, 0.9), (2.5, 1.4)):
+                raw = sum(string(hz(low) * r, ln * beat + 0.12, 3800, 0.997) for r in (2, 3, 4))
+                put("guitar", t0 + b, drive(raw, 3.2, 3200), 0.23, 0.2)
+                put("guitar", t0 + b + 0.012, drive(np.roll(raw, 60), 2.8, 2900), 0.21, 0.82)
+        tp = np.arange(int((4 * beat + 1.2) * SR)) / SR
+        env = np.minimum(1, tp / 0.7) * np.minimum(1, (tp[-1] - tp) / 1.1)
+        for note in chord[1:]:
+            for side in (0.12, 0.88):
+                f = hz(note) * 2 * 2 ** (rng.uniform(-8, 8) / 1200)
+                put("pad", t0, sum(np.sin(2 * np.pi * f * k * tp + k) / k for k in range(1, 7)) * env, 0.05 if not calm else 0.085, side)
+
+    # The tune of the lullaby, sung by a held guitar
+    tune = [(0, "A4", 1.5), (1.5, "F5", 2.5), (4, "E5", 1), (5, "D5", 3), (8, "C5", 1.5), (9.5, "A4", 1.5), (11, "C5", 1), (12, "G4", 1.5), (13.5, "C5", 2.5), (16, "D5", 1.5), (17.5, "F5", 1.5), (19, "A5", 1),
+            (20, "Bb5", 2), (22, "A5", 1), (23, "F5", 1), (24, "G5", 1.5), (25.5, "D5", 1.5), (27, "Bb4", 1), (28, "C#5", 1.5), (29.5, "E5", 2.5)]
+    for start, gain, soft in ((8, 0.21, False), (16, 0.2, True), (24, 0.23, False)):
+        for at, note, ln in tune:
+            tl = np.arange(int((ln * beat + 0.1) * SR)) / SR
+            f = hz(note)
+            wob = 0.0045 * np.minimum(1, np.maximum(0, tl - 0.22) / 0.3) * np.sin(2 * np.pi * 5.4 * tl)
+            phase = 2 * np.pi * f * np.cumsum(1 + wob - 0.02 * np.exp(-tl / 0.025)) / SR
+            env = (1 - np.exp(-tl / 0.008)) * np.minimum(1, (tl[-1] - tl) / 0.07)
+            raw = sum(np.sin(phase * k) / k**1.15 for k in range(1, 10))
+            s = band(raw, "lowpass", 1500) * env * np.exp(-tl / 1.1) * 0.8 if soft else drive(raw * env, 2.0, 3000) * (0.65 + 0.35 * np.exp(-tl / 0.5))
+            put("lead", start * 4 + at, s, gain, 0.54)
+            put("lead", start * 4 + at + 0.75, s, gain * 0.24, 0.2)
+            put("lead", start * 4 + at + 1.5, s, gain * 0.13, 0.82)
+
+    bus["pad"] = band(bus["pad"], "lowpass", 1700, 1)
+    bus["bass"] = band(np.tanh(bus["bass"] * 1.6), "lowpass", 1500, 1) * 0.44
+    ir, attic = reverb(1.9, 4200, 9), reverb(0.45, 6000, 10)
+    wet = lambda x, r: np.stack([fftconvolve(x[:, c], r[:, c])[: n + room] for c in (0, 1)], 1)
+    dry = sum(bus.values())
+    out = dry + wet(bus["guitar"] * 0.4 + bus["lead"] * 0.55 + bus["pad"] * 0.5, ir) * 0.5 + wet(bus["snare"], attic) * 0.7
+    out = band(fold(out, n), "highpass", 32, 1)
+    out = np.tanh(out / np.sqrt((out**2).mean()) * 0.27)
+    print("concert: loudest", round(float(np.abs(out).max()), 2), "level", round(float(20 * np.log10(np.sqrt((out**2).mean()))), 1), "dB", "seam", round(float(np.abs(out[0] - out[-1]).max()), 3))
+    save("concert", out, 0.8, "128k")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
+    if "concert" in sys.argv: sys.exit(concert())
     Dm, Bb, Gm, A, F, C = ["D2", "A3", "F4"], ["Bb2", "F3", "D4"], ["G2", "D3", "Bb3"], ["A2", "E3", "G3"], ["F2", "C4", "E4"], ["C3", "G3", "E4"]
     night = [Dm, Dm, Bb, Bb, Gm, Gm, A, A, Dm, F, Bb, Gm, C, F, A, A, Dm, Dm, Bb, Gm, Dm, A, Dm, Dm]
     tune = [(0, 0, "A4", .42), (1, 0, "F5", .5), (1, 2, "E5", .36), (2, 0, "D5", .48), (3, 0, "C5", .36), (3, 1, "A4", .32), (4, 0, "Bb4", .44), (4, 2, "D5", .38), (5, 0, "F5", .5),
@@ -180,4 +287,4 @@ if __name__ == "__main__":
             (8, 0, "F5", .42), (8, 2, "A5", .4), (9, 0, "C6", .48), (9, 2, "B5", .3), (10, 0, "A5", .42), (10, 2, "F5", .32), (11, 0, "D5", .38), (12, 0, "E5", .36), (12, 2, "G5", .34), (13, 0, "A5", .42), (14, 0, "F5", .36), (14, 2, "D5", .3), (15, 0, "E5", .34),
             (17, 0, "C6", .24), (17, 2, "A5", .22), (18, 1, "F6", .2), (19, 0, "E6", .2)]
     music("aube", 0.96, dawn, tune, 2900, 0.030)
-    rain(); wind(); purr()
+    rain(); wind(); purr(); concert()

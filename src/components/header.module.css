@@ -17,3 +17,4 @@
 @media (min-width: 900px) { .pages ul { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .pages span { display: none; } }
 .pages b { white-space: nowrap; }
+.pages li { animation: arrive 0.6s var(--ease) both; animation-delay: calc(0.08s + 0.045s * var(--i)); }
