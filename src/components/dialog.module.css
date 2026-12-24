@@ -10,8 +10,10 @@
   .side[open] { translate: 100% 0; }
   .center[open] { translate: 0 2rem; }
 }
-.body { min-height: 100%; padding: 1.25rem clamp(1.1rem, 4vw, 2rem) 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.body { --side: clamp(1.1rem, 4vw, 2rem); min-height: 100%; padding: 1.25rem var(--side) 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+/* As far from the right edge as from the top one */
+.top > button { margin-right: calc(1.25rem - var(--side)); }
 .top h2 { font-size: 1.7rem; }
 .side { margin: 0 0 0 auto; height: 100dvh; width: min(100vw, 29rem); border-left: 1px solid var(--line); }
 .center { margin: auto; width: min(100vw - 2rem, 34rem); max-height: 90dvh; border: 1px solid var(--line); border-radius: 10px; }

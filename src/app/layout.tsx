@@ -28,7 +28,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="fr" data-theme="nuit" className={`${title.variable} ${body.variable} ${medium.variable} ${bold.variable} ${italic.variable} ${clear.variable}`} suppressHydrationWarning>
+    <html lang="fr" data-theme="nuit" data-scroll-behavior="smooth" className={`${title.variable} ${body.variable} ${medium.variable} ${bold.variable} ${italic.variable} ${clear.variable}`} suppressHydrationWarning>
       <head><script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: BOOT }} /></head>
       <body>{children}</body>
     </html>
