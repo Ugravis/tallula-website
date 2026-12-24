@@ -1,0 +1,23 @@
+# Private: manuscript, story text and author details never go in the repository
+/ressources/
+/private/
+/maquettes/
+/data/
+*.pdf
+*.db
+*.db-*
+
+node_modules/
+.next/
+out/
+dist/
+coverage/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+/assets/renders/
+/assets/audio/
