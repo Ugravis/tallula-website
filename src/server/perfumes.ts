@@ -12,9 +12,9 @@ export const NewPerfume = z.object({
     return k.length >= 2 && k.length <= MAX_NOTES && k.every((id) => noteOf(id));
   }),
 });
-type Row = { id: number; name: string; notes: string; status: "visible" | "hidden"; created_at: number };
-export type Perfume = { id: number; name: string; notes: Recipe; at: number; hidden: boolean };
-const read = (r: Row): Perfume => ({ id: r.id, name: r.name, notes: JSON.parse(r.notes) as Recipe, at: r.created_at, hidden: r.status === "hidden" });
+type Row = { id: number; name: string; notes: string; status: "visible" | "hidden"; pinned: number; created_at: number };
+export type Perfume = { id: number; name: string; notes: Recipe; at: number; hidden: boolean; pinned: boolean };
+const read = (r: Row): Perfume => ({ id: r.id, name: r.name, notes: JSON.parse(r.notes) as Recipe, at: r.created_at, hidden: r.status === "hidden", pinned: r.pinned === 1 });
 
 export function addPerfume(input: z.infer<typeof NewPerfume>, visitor: string): { perfume: Perfume; held: boolean } {
   const s = getSettings();
@@ -28,7 +28,8 @@ export function addPerfume(input: z.infer<typeof NewPerfume>, visitor: string): 
   const row = db().get<Row>("INSERT INTO perfumes (name, notes, status, visitor, created_at) VALUES (?, ?, ?, ?, ?) RETURNING *", input.name, notes, held ? "hidden" : "visible", visitor, Date.now())!;
   return { perfume: read(row), held };
 }
-export const latestPerfumes = (limit = 24) => db().all<Row>("SELECT * FROM perfumes WHERE status = 'visible' ORDER BY id DESC LIMIT ?", limit).map(read);
-export const allPerfumes = (limit = 300) => db().all<Row>("SELECT * FROM perfumes ORDER BY id DESC LIMIT ?", limit).map(read);
+export const latestPerfumes = (limit = 24) => db().all<Row>("SELECT * FROM perfumes WHERE status = 'visible' ORDER BY pinned DESC, id DESC LIMIT ?", limit).map(read);
+export const allPerfumes = (limit = 300) => db().all<Row>("SELECT * FROM perfumes ORDER BY pinned DESC, id DESC LIMIT ?", limit).map(read);
 export const setPerfumeHidden = (id: number, hidden: boolean) => db().run("UPDATE perfumes SET status = ? WHERE id = ?", hidden ? "hidden" : "visible", id);
+export const pinPerfume = (id: number, pinned: boolean) => db().run("UPDATE perfumes SET pinned = ? WHERE id = ?", pinned ? 1 : 0, id);
 export const deletePerfume = (id: number) => db().run("DELETE FROM perfumes WHERE id = ?", id);

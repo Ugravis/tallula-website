@@ -2,25 +2,40 @@
 import { useRef, useState } from "react";
 import { Bottle } from "@/components/bottle";
 import { ApiError, post } from "@/features/comments/api";
-import { blend, describe, FAMILIES, MAX_NOTES, NOTES, type NoteId, type Recipe } from "@/lib/perfume";
-import { ring } from "@/lib/sound";
+import { Themed } from "@/components/themed";
+import { VIEW } from "@/features/presences/view";
+import { blend, describe, FAMILIES, inkOn, judge, MAX_NOTES, NOTES, type Judge, type NoteId, type Recipe } from "@/lib/perfume";
+import { ring, setSound } from "@/lib/sound";
+import { useWorn, wear, type Worn } from "@/lib/worn";
 import { Flask } from "./flask";
 import { Field } from "@/components/field";
 import css from "./organ.module.css";
 
-export type Kept = { id: number; name: string; notes: Recipe; at: number };
+export type Kept = { id: number; name: string; notes: Recipe; at: number; pinned: boolean };
+export type Opinions = Record<Judge, { nom: string; leger: string; fort: string }>;
 const MAX_DROPS = 3;
 const chord = (r: Recipe) => NOTES.filter((n) => r[n.id]).map((n) => n.tone).sort((a, b) => a - b);
 
-export function Organ({ kept: initial, open, wallTitle }: { kept: Kept[]; open: boolean; wallTitle: string }) {
+export function Organ({ kept: initial, open, wallTitle, opinions }: { kept: Kept[]; open: boolean; wallTitle: string; opinions: Opinions }) {
   const [recipe, setRecipe] = useState<Recipe>({});
   const [name, setName] = useState("");
   const [kept, setKept] = useState(initial);
   const [say, setSay] = useState<{ text: string; bad?: boolean }>({ text: "" });
   const [busy, setBusy] = useState(false);
+  const worn = useWorn();
   const flask = useRef<{ drop: (color: string) => void }>(null);
   const used = Object.keys(recipe).length;
   const drops = Object.values(recipe).reduce((a, b) => a + b, 0);
+
+  const color = blend(recipe);
+  const verdict = judge(recipe);
+  const same = (r: Recipe) => !!worn && NOTES.every((n) => worn.notes[n.id] === r[n.id]);
+  // Wearing a perfume is asking to hear it: the sound comes back on
+  const dress = (w: Worn) => {
+    if (same(w.notes)) return wear(null);
+    wear(w);
+    setSound(true);
+  };
 
   const pour = (id: NoteId, by: 1 | -1) => {
     const next = (recipe[id] ?? 0) + by;
@@ -40,7 +55,7 @@ export function Organ({ kept: initial, open, wallTitle }: { kept: Kept[]; open: 
     try {
       const { perfume, held } = await post<{ perfume: Kept; held: boolean }>("/api/parfums", { name, notes: recipe });
       ring(chord(recipe));
-      if (!held) setKept([perfume, ...kept]);
+      if (!held) setKept([...kept.filter((k) => k.pinned), perfume, ...kept.filter((k) => !k.pinned)]);
       setSay({ text: held ? "Merci. Ce nom sera relu avant de rejoindre l’étagère." : `« ${perfume.name} » existe, et n’existera qu’une fois.` });
       setName("");
       if (!held) setRecipe({});
@@ -74,22 +89,30 @@ export function Organ({ kept: initial, open, wallTitle }: { kept: Kept[]; open: 
             </fieldset>
           ))}
         </div>
-        <div className={css.result}>
-          <Flask ref={flask} color={blend(recipe)} level={drops / (MAX_NOTES * 2.2)} />
+        <div className={css.result} style={{ "--c": color, "--on": inkOn(color) } as React.CSSProperties} data-empty={!drops || undefined}>
+          <Flask ref={flask} color={color} level={drops / (MAX_NOTES * 2.2)} />
           <p className={css.words} aria-live="polite">{describe(recipe) || "Le flacon est vide. Versez une première goutte."}</p>
-          {drops > 0 && (
-            <div className={css.acts}>
-              <button type="button" className="btn small" onClick={() => ring(chord(recipe))}>Écouter l’accord</button>
-              <button type="button" className="btn small" onClick={() => { setRecipe({}); setSay({ text: "" }); }}>Rincer</button>
-            </div>
-          )}
-          {open && used >= 2 && (
+          <div className={css.acts}>
+            <button type="button" className="btn small" disabled={!drops} onClick={() => ring(chord(recipe))}>Écouter l’accord</button>
+            <button type="button" className="btn small" disabled={!drops} onClick={() => { setRecipe({}); setSay({ text: "" }); }}>Rincer</button>
+          </div>
+          <div className={css.verdict} aria-live="polite">
+            {verdict ? (
+              <figure key={`${verdict.who}${verdict.strong}`}>
+                <Themed name={VIEW[verdict.who][0]} alt="" sizes="5rem" />
+                <blockquote>{opinions[verdict.who][verdict.strong ? "fort" : "leger"]}</blockquote>
+                <figcaption>{opinions[verdict.who].nom}</figcaption>
+              </figure>
+            ) : <p>Avec deux notes, quelqu’un du récit viendra donner son avis.</p>}
+          </div>
+          <button type="button" className={`btn ${css.wear}`} disabled={used < 2} aria-pressed={used >= 2 && same(recipe)} onClick={() => dress({ name: name.trim() || "votre parfum", notes: recipe })}>{used >= 2 && same(recipe) ? "Rendre sa musique au site" : "Accorder la musique du site"}</button>
+          {open && (
             <form onSubmit={keep} className={css.name}>
-              <Field><label htmlFor="parfum">Son nom</label><input id="parfum" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={50} required autoComplete="off" /></Field>
-              <button className="btn full small" disabled={busy}>Garder ce parfum</button>
+              <Field><label htmlFor="parfum">Son nom</label><input id="parfum" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={50} required disabled={used < 2} autoComplete="off" /></Field>
+              <button className={`btn small ${css.keep}`} disabled={busy || used < 2}>Garder ce parfum</button>
             </form>
           )}
-          <p role="status" className={say.bad ? "error" : "note"}>{say.text}</p>
+          <p role="status" className={`${css.say} ${say.bad ? "error" : "note"}`}>{say.text}</p>
         </div>
       </div>
       {kept.length > 0 && (
@@ -97,9 +120,12 @@ export function Organ({ kept: initial, open, wallTitle }: { kept: Kept[]; open: 
           <h2>{wallTitle}</h2>
           <ul>
             {kept.map((p) => (
-              <li key={p.id} style={{ "--c": blend(p.notes) } as React.CSSProperties}>
+              <li key={p.id} data-pinned={p.pinned || undefined} style={{ "--c": blend(p.notes) } as React.CSSProperties}>
                 <button type="button" onClick={() => ring(chord(p.notes))} aria-label={`Écouter ${p.name}`}><i /></button>
-                <div><b>{p.name}</b><span>{NOTES.filter((n) => p.notes[n.id]).map((n) => n.name.toLowerCase()).join(", ")}</span></div>
+                <div><b>{p.name}</b><span>{NOTES.filter((n) => p.notes[n.id]).map((n) => n.name.toLowerCase()).join(", ")}</span>
+                  {p.pinned && <em>Coup de cœur de l’autrice</em>}
+                  <button type="button" className={css.link} aria-pressed={same(p.notes)} onClick={() => dress({ name: p.name, notes: p.notes })}>{same(p.notes) ? "Rendre sa musique au site" : "Accorder la musique"}<span className="sr"> : {p.name}</span></button>
+                </div>
               </li>
             ))}
           </ul>

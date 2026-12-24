@@ -77,6 +77,20 @@ export const TEXTS = {
   orgue: page("L’orgue à parfums", "/orgue-a-parfums", {
     intro: ["Introduction", "Un orgue, chez les parfumeurs, c’est un meuble en gradins où les flacons attendent. Celui-ci joue vraiment. Touchez un flacon pour verser une goutte."],
     mur: ["Titre du mur de parfums", "Les parfums qui n’existent qu’une fois"],
+    ...flat(
+      {
+        "avis.elle": { nom: "Avis d’Elle", leger: "Je le porterais à même la peau, sous les draps. Pas ailleurs.", fort: "C’est trop pour moi. Je rougirais avant d’avoir dit bonsoir." },
+        "avis.chatte": { nom: "Avis de la chatte", leger: "Ça sent la rue après l’averse. J’y dormirais une heure.", fort: "J’éternue. Puis je reviens sentir, pour vérifier." },
+        "avis.lui": { nom: "Avis de Lui", leger: "Je ne dirais rien. Je me retournerais, c’est tout.", fort: "Il me faudrait dix kilomètres de course pour l’oublier." },
+        "avis.biscuits": { nom: "Avis de la femme aux biscuits", leger: "Propre, honnête. Il manque une bougie.", fort: "Avec ça, on obtient ce qu’on demande. Réfléchissez bien à ce que vous demandez." },
+        "avis.boutique": { nom: "Avis de la gamine de la boutique", leger: "C’est joli, mais il manque tout le reste. Moi, j’aurais vidé les douze flacons.", fort: "Là, d’accord. Maman dirait que c’est trop. C’est pour ça que c’est bien." },
+        "avis.enfant": { nom: "Avis du petit garçon", leger: "Ça sent presque le gâteau. Le chat va aimer, je crois.", fort: "Ça pique le nez. Il faut passer un gant humide." },
+        "avis.sonne": { nom: "Avis de Celle qui sonne", leger: "On dirait que quelqu’un a laissé la fenêtre ouverte. J’aime bien.", fort: "Je l’ai senti depuis le palier. J’ai sonné quand même." },
+        "avis.quinze": { nom: "Avis de la voisine du 15", leger: "Discret. Je ne vous demanderai pas pour qui il est.", fort: "Il est monté jusqu’aux toits. Je n’en parlerai qu’une fois." },
+        "avis.dix": { nom: "Avis de la fille du 10", leger: "Mignon. Mais le mien arrive avant moi, lui.", fort: "Enfin quelqu’un qui comprend. On devrait vous sentir depuis le trottoir d’en face." },
+      },
+      { nom: "nom affiché", leger: "parfum léger", fort: "parfum chargé" },
+    ),
   }),
   quartier: page("Le quartier", "/quartier", {
     intro: ["Introduction", "Voici la carte telle que la chatte la garde en tête : pas de noms de rues, des odeurs. Plus une tache est vive, plus elle s’y attarde."],

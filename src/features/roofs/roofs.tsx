@@ -5,9 +5,10 @@ import { PaperMoon } from "@/components/paper-moon";
 import { Rich } from "@/components/rich";
 import { Themed } from "@/components/themed";
 import { useParallax } from "@/lib/parallax";
-import { usePrefs } from "@/lib/prefs";
+import { getPrefs, usePrefs } from "@/lib/prefs";
 import { useReading } from "@/lib/reading";
-import { setMood, toggleSound, useSound } from "@/lib/sound";
+import { SoundSwitch } from "@/components/sound";
+import { ring, setMood, useSound } from "@/lib/sound";
 import { drawCat } from "./walk";
 import css from "./roofs.module.css";
 
@@ -30,6 +31,7 @@ export function Roofs({ phase, moonName, dark, next, days, texts }: Props) {
         {SHEETS.map((s) => (
           <div key={s.name} className={css.sheet} style={{ "--near": s.near, "--far": s.far } as React.CSSProperties}>
             <Themed name={s.name} alt={s.alt} sizes="max(100vw, 150svh)" widths={[1200, 2400, 3600]} ratio={[8, 3]} />
+            {s.name === "toits-devant" && <RedWindow />}
           </div>
         ))}
         <canvas className={css.life} aria-hidden="true" />
@@ -48,6 +50,22 @@ export function Roofs({ phase, moonName, dark, next, days, texts }: Props) {
     </>
   );
 }
+
+/** One dormer is lit in red: someone is playing in there. */
+const RedWindow = () => (
+  <a href="#grenier" className={css.window} aria-label="Entrer par la lucarne rouge">
+    <svg viewBox="0 0 88 106" aria-hidden="true">
+      <clipPath id="lucarne"><path d="M0 106V34Q0 0 44 0Q88 0 88 34V106Z" /></clipPath>
+      <g clipPath="url(#lucarne)">
+        <path className={css.back} d="M0 0H88V106H0Z" />
+        <g className={css.beam}><path d="M44-6L-14 112H34Z" /><path d="M44-6L54 112H102Z" /></g>
+        <g className={css.shade}><path d="M24 106C22 84 26 70 34 68C26 60 30 46 39 46C48 46 51 59 45 67C55 69 58 84 57 106Z" /><path d="M28 86L74 60L77 65L32 95Z" /></g>
+        <g className={css.hands}><path d="M8 112V90L4 78L9 77L13 88L15 76L20 77L19 92V112ZM68 112V94L63 82L68 80L73 91L76 80L81 82L79 96V112Z" /></g>
+        <path className={css.lead} d="M0 38L30 30L44 0M30 30L60 40L88 30M60 40L56 74L88 84M56 74L22 80L30 30M22 80L0 72M22 80L28 106M56 74L64 106" />
+      </g>
+    </svg>
+  </a>
+);
 
 const BAND = [
   { name: "scene-batterie", at: css.drums, near: 6, ratio: [31, 28], widths: [620, 1240] },
@@ -79,8 +97,8 @@ function Concert({ title, text }: { title: string; text: string }) {
         ))}
         <div className={css.crowd} style={near(34)}><Themed name="scene-public" alt="" sizes="(max-width: 700px) 38rem, 74rem" widths={[800, 1600, 2800]} ratio={[80, 21]} /></div>
       </div>
+      <div className={css.mute}><SoundSwitch /></div>
       <div className={`wrap ${css.song}`}>
-        <button type="button" className="btn full" aria-pressed={playing} onClick={() => void toggleSound()}>{playing ? "Couper le son" : "Monter le son"}</button>
         <h2 id="grenier-titre">{title}</h2>
         <div className="prose lede"><Rich text={text} /></div>
         <a className="btn" href="https://indo.fr/" target="_blank" rel="noopener noreferrer">Le site officiel d’Indochine<span className="sr"> (nouvel onglet)</span></a>
@@ -97,6 +115,7 @@ const CHIMNEYS = [[0.1383, 0.361], [0.18, 0.361], [0.4687, 0.405], [0.8292, 0.32
 /** What moves above the roofs: panes of starlight, smoke, a shooting star, eyes in the dark, and on moonless nights the cats. */
 function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null>; many: boolean; cats: boolean }) {
   const { calm, theme } = usePrefs();
+  const wishes = useRef<{ x: number; y: number; at: number; way: number }[]>([]);
   useEffect(() => {
     const [sky, life] = scene.current!.querySelectorAll("canvas");
     const front = scene.current!.querySelectorAll<HTMLElement>(`.${css.sheet}`)[2]!;
@@ -114,6 +133,45 @@ function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null
       const x = rnd();
       return { x, y: band ? 0.62 - x * 0.55 + (rnd() + rnd() + rnd() - 1.5) * 0.17 : rnd() * 0.75, s: rnd() ** 3, p: rnd() * 7, a: rnd() * 1.5, c: PANES[Math.floor(rnd() * 6)]! };
     });
+    /** `q` goes from 0 to 1 along the fall. */
+    const shoot = (x0: number, y0: number, q: number, way: number, wish = false) => {
+      if (q < 0 || q >= 1) return;
+      const far = Math.max(w * 0.26, 260);
+      const e = 1 - (1 - q) ** 2;
+      const [x, y] = [x0 + way * e * far, y0 + e * far * 0.62];
+      const long = Math.min(e * 1.2, 0.55) * far;
+      const tail = g.createLinearGradient(x, y, x - way * long, y - long * 0.62);
+      tail.addColorStop(0, night ? "#fff4d0" : "#a06be0");
+      tail.addColorStop(0.35, night ? "#f0a0c8" : "#d0559c");
+      tail.addColorStop(1, "transparent");
+      g.save();
+      g.globalAlpha = Math.min(1, (1 - q) * 2.2);
+      g.strokeStyle = tail;
+      g.lineCap = "round";
+      g.lineWidth = wish ? 3.5 : 2.5;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x - way * long, y - long * 0.62);
+      g.stroke();
+      g.translate(x, y);
+      g.rotate(q * 5);
+      g.fillStyle = night ? "#fffaf0" : "#7a36c8";
+      g.beginPath();
+      for (let i = 0; i < 8; i++) g.lineTo(Math.cos((i * Math.PI) / 4) * (i % 2 ? 2.6 : wish ? 11 : 6), Math.sin((i * Math.PI) / 4) * (i % 2 ? 2.6 : wish ? 11 : 6));
+      g.fill();
+      g.restore();
+      // Scraps of glass left along the way
+      if (wish)
+        for (let i = 0; i < 9; i++) {
+          const p = i / 9;
+          if (p > e) continue;
+          const age = e - p;
+          g.globalAlpha = Math.max(0, 1 - age * 1.5) * (1 - q);
+          g.fillStyle = PANES[i % 6]!;
+          g.fillRect(x0 + way * p * far + Math.sin(i * 9) * 14 * age * 3, y0 + p * far * 0.62 + age * 70, 4, 4);
+        }
+      g.globalAlpha = 1;
+    };
     const draw = (t: number) => {
       raf = 0;
       if (seen && !calm) raf = requestAnimationFrame(draw);
@@ -139,23 +197,11 @@ function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null
         g.fill();
         g.restore();
       }
-      // A shooting star every eleven seconds
-      const q = (t % 11000) / 900;
-      if (!calm && q < 1) {
-        const k = Math.floor(t / 11000);
-        const [x, y] = [w * (0.35 + ((k * 0.37) % 0.5)) - q * w * 0.22, h * (0.08 + ((k * 0.23) % 0.2)) + q * h * 0.17];
-        const tail = g.createLinearGradient(x, y, x + w * 0.1, y - h * 0.077);
-        tail.addColorStop(0, night ? "#fff4d0" : "#a06be0");
-        tail.addColorStop(1, "transparent");
-        g.globalAlpha = Math.sin(q * Math.PI);
-        g.strokeStyle = tail;
-        g.lineWidth = 2.5;
-        g.beginPath();
-        g.moveTo(x, y);
-        g.lineTo(x + w * 0.1, y - h * 0.077);
-        g.stroke();
-        g.globalAlpha = 1;
-      }
+      // A shooting star every eleven seconds, and one wherever the reader touches the sky
+      const k = Math.floor(t / 11000);
+      if (!calm) shoot(w * (0.35 + ((k * 0.37) % 0.5)), h * (0.08 + ((k * 0.23) % 0.2)), (t % 11000) / 900, -1);
+      wishes.current = wishes.current.filter((s) => t - s.at < 1300);
+      for (const s of wishes.current) shoot(s.x, s.y, (t - s.at) / 1300, s.way, true);
       // Smoke: scraps of tissue paper leaving the chimneys
       CHIMNEYS.forEach(([cx, cy], i) => {
         for (let j = 0; j < 7; j++) {
@@ -220,10 +266,22 @@ function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null
     });
     watch.observe(sky!);
     addEventListener("resize", size);
+    const stage = scene.current!;
+    const wish = (e: MouseEvent) => {
+      if ((e.target as Element).closest("a, button") || calm) return;
+      const box = stage.getBoundingClientRect();
+      const b = front.getBoundingClientRect();
+      const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+      if (y > b.top - box.top + b.height * RIDGE) return;
+      wishes.current.push({ x, y, at: performance.now(), way: x > w / 2 ? -1 : 1 });
+      if (getPrefs().sound) ring([1174.66, 1760, 2349.32], 0.35);
+    };
+    stage.addEventListener("click", wish);
     return () => {
       cancelAnimationFrame(raf);
       watch.disconnect();
       removeEventListener("resize", size);
+      stage.removeEventListener("click", wish);
     };
   }, [scene, many, cats, calm, theme]);
   return null;

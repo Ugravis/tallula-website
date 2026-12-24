@@ -12,7 +12,7 @@ export default function Page() {
       <PageHead title="Confidentialité" path="/confidentialite" intro="Pas de cookie, pas de publicité, aucun service extérieur. Voici tout ce que ce site garde." />
       <div className="wrap"><div className="prose">
         <h2>Sur votre appareil</h2>
-        <p>Votre page de lecture, vos réglages de confort et votre pseudo restent dans la mémoire de votre navigateur. Ils ne nous sont jamais envoyés, sauf le pseudo quand vous publiez un message. Effacer les données du site dans votre navigateur les supprime.</p>
+        <p>Votre page de lecture, vos réglages de confort, le parfum choisi pour la musique et votre pseudo restent dans la mémoire de votre navigateur. Ils ne nous sont jamais envoyés, sauf le pseudo quand vous publiez un message. Effacer les données du site dans votre navigateur les supprime.</p>
         <h2>La fréquentation</h2>
         <p>Nous comptons les pages vues, le type d’appareil, le site d’où vous venez et jusqu’où le récit est lu, pour savoir s’il trouve ses lecteurs. Votre adresse IP est transformée en une empreinte qui change chaque jour et n’est jamais enregistrée : personne ne peut être suivi d’un jour à l’autre. Ces chiffres sont gardés vingt-cinq mois. Si votre navigateur envoie le signal « Do Not Track » ou « Global Privacy Control », rien n’est compté.</p>
         <h2>Les messages et les parfums</h2>

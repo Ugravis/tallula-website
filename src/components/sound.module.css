@@ -1,0 +1,13 @@
+.panel { position: absolute; inset: 4.1rem clamp(0.75rem, 3vw, 2.25rem) auto auto; margin: 0; width: min(21rem, 100vw - 1.5rem); padding: 0.5rem 1rem 0.5rem 0.4rem; border: 1px solid var(--field); border-radius: 14px; background: var(--bg-2); color: var(--ink); box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); transition: opacity 0.25s, translate 0.35s var(--ease), display 0.35s allow-discrete, overlay 0.35s allow-discrete; opacity: 0; translate: 0 -0.5rem; }
+.panel:popover-open { opacity: 1; translate: none; }
+@starting-style { .panel:popover-open { opacity: 0; translate: 0 -0.5rem; } }
+.row { display: grid; grid-template-columns: auto 1fr 3.6rem; align-items: center; gap: 0.5rem; }
+.row output { text-align: right; color: var(--soft); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.row input { appearance: none; width: 100%; height: 2.75rem; margin: 0; background: none; cursor: pointer; }
+.row input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--at), var(--field) var(--at)); }
+.row input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--at), var(--field) var(--at)); }
+.row input::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; margin-top: calc(3px - 0.625rem); border: 0; border-radius: 50%; background: var(--ink); }
+.row input::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0; border-radius: 50%; background: var(--ink); }
+.worn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; margin: 0.35rem 0 0.4rem 0.6rem; padding-top: 0.7rem; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.4; }
+.worn b { font: 400 1.2em var(--title); overflow-wrap: anywhere; }
+.worn button { text-decoration: underline; text-underline-offset: 0.2em; color: var(--soft); min-height: 1.75rem; }

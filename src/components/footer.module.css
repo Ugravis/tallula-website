@@ -1,7 +1,28 @@
-.footer { position: relative; z-index: 2; margin-top: clamp(5rem, 12vw, 9rem); padding: 2.5rem 0 3rem; border-top: 1px solid var(--line); background: var(--bg); color: var(--soft); font-size: 1rem; }
-.footer > div { display: grid; gap: 1.75rem; }
-.footer ul { display: flex; flex-wrap: wrap; gap: 0.35rem 1.75rem; }
-.footer a { display: inline-block; padding: 0.25rem 0; text-decoration: none; }
-.footer a:hover { text-decoration: underline; color: var(--ink); }
-.footer p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; color: var(--mute); }
-.footer p a { text-decoration: underline; padding: 0; color: var(--soft); }
+.footer { position: relative; z-index: 2; margin-top: clamp(5rem, 12vw, 9rem); background: var(--bg); color: var(--soft); font-size: 1.0625rem; }
+.footer a { text-decoration: none; }
+.footer a:hover { color: var(--ink); text-decoration: underline; }
+/* The ridge of the roofs, cut under its first rows of tiles */
+.roofs { --w: max(100vw, 60rem); position: relative; height: calc(var(--w) * 0.125); overflow: hidden; mask: linear-gradient(#000 72%, transparent); }
+.roofs img { position: absolute; left: 50%; top: calc(var(--w) * -0.127); width: var(--w); max-width: none; height: auto; translate: -50% 0; }
+.top { display: grid; gap: 2.5rem; padding-block: 2.5rem 3rem; }
+.brand { display: flex; align-items: center; gap: 1.1rem; justify-self: start; }
+.brand img { width: 4.5rem; height: 4.5rem; border-radius: 1rem; }
+.brand span { display: grid; gap: 0.2rem; line-height: 1.35; }
+.brand b { font: 400 2.5rem/1 var(--title); color: var(--ink); }
+.footer .brand:hover { text-decoration: none; }
+.links { display: grid; gap: 0.6rem; align-content: start; }
+.links h2 { font-size: 1.4rem; color: var(--ink); }
+.links a, .low a { display: inline-block; padding: 0.22rem 0; }
+.author { display: grid; gap: 0.5rem; justify-items: start; align-content: start; }
+.author > a:first-child { display: flex; align-items: center; gap: 1rem; color: var(--ink); }
+.author b { font: 400 1.6rem/1.1 var(--title); }
+.author img { width: 5.5rem; height: 5.5rem; transition: rotate 0.9s var(--ease); }
+.author a:hover img { rotate: 18deg; }
+.insta { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; }
+.insta svg { width: 1.4rem; }
+.low { display: grid; gap: 0.75rem; padding-block: 1.25rem 2rem; border-top: 1px solid var(--line); color: var(--mute); font-size: 1rem; }
+.low ul, .low p { display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; }
+.low p a { text-decoration: underline; padding: 0; color: var(--soft); }
+@media (max-width: 699px) { .top { grid-template-columns: 1fr 1fr; } .brand, .author { grid-column: 1 / -1; } }
+@media (min-width: 700px) and (max-width: 1099px) { .top { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .top { grid-template-columns: 1.5fr 0.8fr 0.9fr auto; gap: 3rem; align-items: start; } .low { display: flex; justify-content: space-between; } }

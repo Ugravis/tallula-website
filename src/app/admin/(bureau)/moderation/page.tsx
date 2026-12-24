@@ -7,7 +7,7 @@ import { attentionCount, listBans, moderationList, type ModerationFilter } from 
 import { allPerfumes } from "@/server/perfumes";
 import { requireUser } from "@/server/session";
 import { Field } from "@/components/field";
-import { block, erase, erasePerfume, hide, hidePerfume, reply, show, showPerfume, unblock } from "../../actions";
+import { block, erase, erasePerfume, hide, hidePerfume, pin, reply, show, showPerfume, unblock, unpin } from "../../actions";
 
 export const metadata = { title: "Modération" };
 const SIZE = 40;
@@ -80,9 +80,10 @@ function Perfumes() {
     <ul className={css.list}>
       {list.map((p) => (
         <li key={p.id}>
-          <div className={css.who}><b>{p.name}</b><span>{dayTime(p.at)}</span>{p.hidden && <span className={css.flag}>Masqué</span>}</div>
+          <div className={css.who}><b>{p.name}</b><span>{dayTime(p.at)}</span>{p.pinned && <span>Épinglé en haut de l’étagère</span>}{p.hidden && <span className={css.flag}>Masqué</span>}</div>
           <p>{NOTES.filter((n) => p.notes[n.id]).map((n) => n.name).join(", ")}</p>
           <div className={css.row}>
+            {!p.hidden && <ActionButton run={(p.pinned ? unpin : pin).bind(null, p.id)}>{p.pinned ? "Détacher" : "Épingler"}</ActionButton>}
             <ActionButton run={(p.hidden ? showPerfume : hidePerfume).bind(null, p.id)}>{p.hidden ? "Montrer" : "Masquer"}</ActionButton>
             <ActionButton run={erasePerfume.bind(null, p.id)} danger confirm="Supprimer ce parfum pour toujours ?">Supprimer</ActionButton>
           </div>

@@ -7,7 +7,7 @@ import type { PageKey } from "@/content/texts";
 import { StoryError, storyToSource } from "@/lib/story";
 import { listAccess, login, setSignature } from "@/server/auth";
 import { addComment, ban, CommentError, deleteComment, setStatus, unban } from "@/server/comments";
-import { deletePerfume, setPerfumeHidden } from "@/server/perfumes";
+import { deletePerfume, pinPerfume, setPerfumeHidden } from "@/server/perfumes";
 import { fromKnownDevice, requireUser, signIn, signOut } from "@/server/session";
 import { saveSettings, Settings } from "@/server/settings";
 import { getVersion, saveStory, StaleVersionError } from "@/server/story-repo";
@@ -95,6 +95,8 @@ export async function block(id: number) { await requireUser(); ban(Id.parse(id))
 export async function unblock(visitor: string) { await requireUser(); unban(String(visitor)); return done("Lecteur débloqué. Ses messages restent masqués."); }
 export async function showPerfume(id: number) { await requireUser(); setPerfumeHidden(Id.parse(id), false); return done("Parfum visible."); }
 export async function hidePerfume(id: number) { await requireUser(); setPerfumeHidden(Id.parse(id), true); return done("Parfum masqué."); }
+export async function pin(id: number) { await requireUser(); pinPerfume(Id.parse(id), true); return done("Parfum épinglé."); }
+export async function unpin(id: number) { await requireUser(); pinPerfume(Id.parse(id), false); return done("Parfum détaché."); }
 export async function erasePerfume(id: number) { await requireUser(); deletePerfume(Id.parse(id)); return done("Parfum supprimé."); }
 export async function reply(parentId: number, _: Result | null, form: FormData): Promise<Result> {
   const user = await requireUser();

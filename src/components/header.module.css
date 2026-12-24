@@ -3,10 +3,20 @@
 .quick { display: none; gap: 1.75rem; margin-left: auto; }
 .quick a { text-decoration: none; color: var(--soft); padding: 0.5rem 0; border-bottom: 1px solid transparent; }
 .quick a:hover, .quick a[aria-current] { color: var(--ink); border-color: currentColor; }
-.tools { margin-left: auto; display: flex; align-items: center; gap: 0.15rem; }
-.menu { min-height: 2.75rem; padding: 0 0.4rem 0 0.8rem; }
-.menu:hover { text-decoration: underline; text-underline-offset: 0.3em; }
-@media (min-width: 1000px) { .quick { display: flex; } .tools { margin-left: 1rem; } }
+.tools { display: flex; align-items: center; gap: 0.15rem; }
+/* Beside the quick links it reads "Plus"; alone on small screens it is an icon */
+.more { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; margin-left: auto; border-radius: 99px; }
+.more:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.more span { display: none; }
+.more svg { width: 1.4rem; }
+.bar { gap: 0.15rem; }
+@media (min-width: 1000px) {
+  .quick { display: flex; }
+  .more { display: inline-flex; gap: 0.35rem; margin: 0 1.25rem 0 0.75rem; padding: 0 1rem; color: var(--soft); }
+  .more:hover { color: var(--ink); }
+  .more span { display: inline; }
+  .more svg { width: 1.05rem; }
+}
 
 .pages { margin: auto 0; }
 .pages ul { display: grid; gap: 0 4rem; width: min(100%, 68rem); margin-inline: auto; }

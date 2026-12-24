@@ -8,6 +8,11 @@ export const NAV = [
   { href: "/livre-d-or", name: "Le livre d’or", hint: "Laisser un mot" },
   { href: "/autrice", name: "L’autrice", hint: "Qui je suis, ou presque" },
 ] as const;
+/** Columns of the footer. */
+export const COLUMNS = [
+  { title: "Lire", links: ["/recit", "/personnages", "/livre-d-or"] },
+  { title: "Explorer", links: ["/cabinet", "/orgue-a-parfums", "/quartier", "/echos"] },
+] as const;
 export const LEGAL = [
   { href: "/accessibilite", name: "Accessibilité" },
   { href: "/mentions-legales", name: "Mentions légales" },

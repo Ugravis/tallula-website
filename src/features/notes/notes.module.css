@@ -1,7 +1,8 @@
 .page { display: grid; gap: 3.5rem; align-items: start; }
 .write { display: grid; gap: 1.25rem; }
 .write h2 { font-size: 2rem; }
-.list { columns: 17rem; column-gap: 1.5rem; }
+.read { display: grid; gap: 2rem; justify-items: center; }
+.list { width: 100%; columns: 17rem; column-gap: 1.5rem; }
 .list li { break-inside: avoid; margin-bottom: 1.5rem; padding: 0.35rem; }
 /* On paper, the shared comment styles take the colours of ink */
 .below { --ink: #2a2233; --soft: #40364d; --mute: #5f5467; --line: #cbbd9f; --field: #8d7c5c; --bg-2: #fffaf0; --bg: #fff; --lilac: #4b2f86; --accent: #3a3f8f; --on-accent: #fff; --danger: #9a1730; color: var(--ink); display: grid; gap: 1rem; padding: 0 1.25rem 1.3rem; }

@@ -5,8 +5,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { isPage, saveTexts } from "@/server/texts";
 import { getSettings, saveSettings, type Settings } from "@/server/settings";
+import { savePortrait } from "@/server/portrait";
 import { currentStory, saveStory } from "@/server/story-repo";
 
+// The author's picture can be added or changed at any time: assets/portrait.py makes it
+if (!process.argv.includes("--demo") && existsSync("private/portrait.avif") && savePortrait(readFileSync("private/portrait.avif"))) console.log("Portrait saved.");
 const force = process.argv.includes("--force");
 const demo = process.argv.includes("--demo") || !existsSync("private/story.txt");
 if (currentStory().version && !force) {

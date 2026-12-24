@@ -55,4 +55,5 @@ export const MIGRATIONS: string[] = [
   ) STRICT;
   CREATE INDEX readings_day ON readings(day);
   `,
+  `ALTER TABLE perfumes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;`,
 ];

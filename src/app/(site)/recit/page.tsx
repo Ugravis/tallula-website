@@ -4,10 +4,12 @@ import { MoonShape } from "@/components/moon";
 import { Rich } from "@/components/rich";
 import { Themed } from "@/components/themed";
 import { Resume } from "@/features/reader/resume";
+import { Notes } from "@/features/notes/notes";
 import { Reader } from "@/features/reader/reader";
 import css from "@/features/reader/reader.module.css";
 import { bookLd, pageMeta } from "@/lib/seo";
 import { readingMinutes } from "@/lib/story";
+import { bookComments } from "@/server/comments";
 import { getSettings } from "@/server/settings";
 import { currentStory } from "@/server/story-repo";
 import { getTexts } from "@/server/texts";
@@ -17,6 +19,8 @@ export const metadata = pageMeta("Le récit, texte intégral", "Lisez Tallula en
 export default function Page() {
   const { story, words, updatedAt } = currentStory();
   const t = getTexts("recit");
+  const book = getTexts("mots");
+  const { commentsOpen } = getSettings();
   const minutes = readingMinutes(words);
   return (
     <>
@@ -24,7 +28,7 @@ export default function Page() {
       <Reader
         story={story}
         minutes={minutes}
-        commentsOpen={getSettings().commentsOpen}
+        commentsOpen={commentsOpen}
         intro={
           <header className={css.cover}>
             <figure aria-hidden="true"><Themed name="chat" alt="" sizes="(max-width: 700px) 74vw, 24rem" eager /></figure>
@@ -40,9 +44,14 @@ export default function Page() {
             <Rich text={t.fin} />
             <div>
               <Link className="btn full" href="/les-toits">Monter sur les toits</Link>
-              <Link className="btn" href="/livre-d-or">Laisser un mot</Link>
               <Link className="btn" href="/personnages">Revoir les personnages</Link>
             </div>
+          </section>
+        }
+        after={
+          <section id="livre-d-or" className={css.book} aria-labelledby="livre-titre">
+            <header className="wrap"><h2 id="livre-titre">Le livre d’or</h2><div className="lede"><Rich text={book.intro} /></div></header>
+            <Notes initial={bookComments()} open={commentsOpen} empty={book.vide} />
           </section>
         }
       />

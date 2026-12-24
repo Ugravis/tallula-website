@@ -6,7 +6,7 @@ export type { Prefs };
 export { DEFAULTS };
 let current: Prefs | null = null;
 const listeners = new Set<() => void>();
-const system = (): Prefs => ({ ...DEFAULTS, contrast: matchMedia("(prefers-contrast: more)").matches, calm: matchMedia("(prefers-reduced-motion: reduce)").matches });
+const system = (): Prefs => ({ ...DEFAULTS, contrast: matchMedia("(prefers-contrast: more)").matches, calm: matchMedia("(prefers-reduced-motion: reduce)").matches, sound: !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData });
 
 export function load<T>(key: string, fallback: T): T {
   try {
@@ -30,7 +30,7 @@ export function setPrefs(patch: Partial<Prefs>): void {
   apply(current);
   listeners.forEach((l) => l());
 }
-export const resetPrefs = () => setPrefs({ ...system(), theme: getPrefs().theme });
+export const resetPrefs = () => setPrefs({ ...system(), theme: getPrefs().theme, sound: getPrefs().sound });
 
 function apply(p: Prefs): void {
   const h = document.documentElement;

@@ -59,7 +59,7 @@ test("a passage can be commented without a mouse", async ({ page }, info) => {
   await page.goto("/recit");
   await page.getByRole("button", { name: /Traces/ }).click();
   await page.getByRole("button", { name: /Commenter ce paragraphe/ }).first().click();
-  await page.getByLabel("Pseudo").fill("Lecteur");
+  await page.getByRole("dialog").getByLabel("Pseudo").fill("Lecteur");
   await page.getByRole("dialog").locator("textarea").fill(body);
   await human(page);
   await page.getByRole("dialog").locator("form button").last().click();
@@ -96,13 +96,37 @@ test("foreign origins, oversized and malformed writes are refused", async ({ req
   expect((await request.post("/api/comments", { data: { name: "" }, headers: { origin } })).status()).toBe(400);
 });
 
-test("the music changes near the band under the roof", async ({ page }) => {
+test("the sound starts at the first gesture, changes near the band, and stays off once turned off", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (r) => void (r.url().includes("/audio/") && asked.push(r.url().split("/").pop()!)));
   await page.goto("/les-toits");
-  await page.getByRole("link", { name: "Une lucarne est restée ouverte" }).click();
-  await page.getByRole("button", { name: "Monter le son" }).click();
+  await page.waitForTimeout(400);
+  expect(asked).toEqual([]);
+  await page.getByRole("link", { name: "Entrer par la lucarne rouge" }).click();
   await expect.poll(() => asked).toContain("concert.m4a");
   await page.getByRole("button", { name: "Couper le son" }).click();
-  await expect(page.getByRole("button", { name: "Monter le son" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remettre le son" })).toBeVisible();
+  asked.length = 0;
+  await page.goto("/personnages");
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.waitForTimeout(500);
+  expect(asked).toEqual([]);
+  await page.getByRole("button", { name: "Son et volume" }).click();
+  await page.getByRole("slider", { name: "Volume" }).fill("40");
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+});
+
+test("the guest book closes the story, and a perfume tunes the music", async ({ page }) => {
+  await page.goto("/recit");
+  await expect(page.getByRole("heading", { name: "Le livre d’or", exact: true })).toHaveCount(1);
+  await expect(page.getByLabel("Votre mot")).toHaveCount(1);
+  await page.goto("/orgue-a-parfums");
+  for (const n of ["Encens", "Santal"]) await page.getByRole("button", { name: `Verser une goutte : ${n}` }).click();
+  await expect(page.getByText("Avis de la femme aux biscuits")).toBeVisible();
+  await page.getByRole("button", { name: "Accorder la musique du site" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Son et volume" }).click();
+  await expect(page.getByText("La musique suit votre parfum")).toBeVisible();
+  await page.getByRole("button", { name: "Retirer ce parfum" }).click();
+  await expect(page.getByText("La musique suit votre parfum")).toHaveCount(0);
 });

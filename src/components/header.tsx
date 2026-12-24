@@ -6,19 +6,20 @@ import { NAV } from "@/content/nav";
 import { usePrefs } from "@/lib/prefs";
 import { switchTheme } from "@/lib/switch-theme";
 import { useReading } from "@/lib/reading";
-import { setMood, toggleSound, useSound } from "@/lib/sound";
+import { openSound, setMood } from "@/lib/sound";
 import { Comfort } from "./comfort";
 import { Dialog } from "./dialog";
-import { Letters, Night, SoundOff, SoundOn, Sun } from "./icons";
+import { Letters, More, Night, Sun } from "./icons";
+import { SoundPanel } from "./sound";
 import css from "./header.module.css";
 
 export function Header({ moon }: { moon: React.ReactNode }) {
   const path = usePathname();
   const { theme } = usePrefs();
   const { done } = useReading();
-  const playing = useSound();
   const [menu, setMenu] = useState(false);
   const [comfort, setComfort] = useState(false);
+  useEffect(openSound, []);
   useEffect(() => {
     if (path !== "/recit") setMood(path === "/les-toits" ? "toits" : "site");
   }, [path]);
@@ -30,15 +31,15 @@ export function Header({ moon }: { moon: React.ReactNode }) {
       <nav aria-label="Accès rapides" className={css.quick}>
         {NAV.slice(0, 4).map((l) => <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined}>{l.name}</Link>)}
       </nav>
+      <button type="button" className={css.more} aria-haspopup="dialog" aria-label="Plus de pages" onClick={() => setMenu(true)}><span>Plus</span><More /></button>
       <div className={css.tools}>
-        <button type="button" className="icon" aria-pressed={playing} aria-label="Ambiance sonore" title="Ambiance sonore" onClick={() => void toggleSound()}>{playing ? <SoundOn /> : <SoundOff />}</button>
+        <SoundPanel />
         <button type="button" className="icon" aria-label={theme === "nuit" ? "Passer au thème clair" : "Passer au thème sombre"} title={theme === "nuit" ? "Aube" : "Nuit sans lune"} onClick={(e) => switchTheme(theme === "nuit" ? "aube" : "nuit", e.currentTarget)}>{theme === "nuit" ? <Sun /> : <Night />}</button>
         <button type="button" className="icon" aria-label="Confort de lecture" title="Confort de lecture" aria-haspopup="dialog" onClick={() => setComfort(true)}><Letters /></button>
-        <button type="button" className={css.menu} aria-haspopup="dialog" onClick={() => setMenu(true)}>Menu</button>
       </div>
       <Comfort open={comfort} onClose={() => setComfort(false)} />
-      <Dialog open={menu} onClose={() => setMenu(false)} title="Menu" kind="full">
-        <nav aria-label="Menu principal" className={css.pages}>
+      <Dialog open={menu} onClose={() => setMenu(false)} title="Toutes les pages" kind="full">
+        <nav aria-label="Toutes les pages" className={css.pages}>
           <ul>
             {links.map((l, i) => (
               <li key={l.href} style={{ "--i": i } as React.CSSProperties}><Link href={l.href} aria-current={path === l.href ? "page" : undefined} onClick={() => setMenu(false)}><b>{l.name}</b><span>{l.hint}</span></Link></li>
