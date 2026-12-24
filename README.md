@@ -38,7 +38,7 @@ pnpm dev                        # http://localhost:3000
 | `src/content/texts.ts` | every sentence of the site, editable in the admin |
 | `src/lib` | code shared with the browser: story format, moon, perfume, sound, preferences |
 | `src/server` | database, accesses, comments, audience |
-| `assets` | sources of the images and sounds: Blender scenes, audio synthesis, processing |
+| `assets` | sources of the images (paper stained glass, drawn in code: `pnpm assets`) and of the sounds |
 
 The story format, one paragraph per block, is described at the top of `src/lib/story.ts`. Blocks keep their id when edited, so comments follow their passage.
 
