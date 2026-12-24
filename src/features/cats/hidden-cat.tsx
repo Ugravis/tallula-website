@@ -52,7 +52,7 @@ export function CatCount() {
     <p className={css.tally}>
       <span aria-hidden="true">{CATS.map((c) => <i key={c.id} data-on={found.includes(c.id) || undefined} style={{ "--c": c.color } as React.CSSProperties}><CatShape pose="tete" /></i>)}</span>
       {all ? <Link href="/les-toits">Les neuf chats sont sur les toits</Link> : <span>{found.length} {found.length > 1 ? "chats trouvés" : "chat trouvé"} sur {CATS.length}</span>}
-      <button type="button" className={css.reset} onBlur={() => setSure(false)} onClick={() => { if (sure) hideAll(); setSure(!sure); }}>{sure ? "Oui, cacher à nouveau les chats" : "Recommencer"}</button>
+      <button type="button" className={css.reset} onBlur={() => setSure(false)} onClick={() => { if (sure) hideAll(); setSure(!sure); }}>{sure ? "Oui, cacher à nouveau les chats" : "Réinitialiser"}</button>
     </p>
   );
 }

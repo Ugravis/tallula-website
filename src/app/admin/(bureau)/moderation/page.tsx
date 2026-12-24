@@ -51,6 +51,11 @@ function Messages({ tab, q, page, signature }: { tab: ModerationFilter; q: strin
               {c.reports > 0 && <span className={css.flag}>{c.reports} signalement{c.reports > 1 ? "s" : ""}</span>}
               {c.banned === 1 && <span className={css.flag}>Lecteur bloqué</span>}
             </div>
+            {c.reasons.length > 0 && (
+              <ul className={css.reasons} aria-label="Raisons des signalements">
+                {[...Map.groupBy(c.reasons, (r) => r)].map(([r, same]) => <li key={r}>{r}{same.length > 1 && ` (${same.length} fois)`}</li>)}
+              </ul>
+            )}
             {c.quote && <p className={css.quote}>«&nbsp;{c.quote}&nbsp;»</p>}
             <p className={css.body}>{c.body}</p>
             <div className={css.row}>

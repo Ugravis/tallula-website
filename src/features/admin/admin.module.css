@@ -71,6 +71,7 @@
 .who b { font-weight: 600; font-size: 1.08rem; overflow-wrap: anywhere; }
 .who span { color: var(--mute); font-size: 0.93rem; }
 .who .flag { color: var(--warm); }
+.reasons { display: grid; gap: 0.2rem; max-width: 46rem; padding-left: 1rem; border-left: 2px solid var(--warm); overflow-wrap: anywhere; }
 .body { white-space: pre-line; overflow-wrap: anywhere; max-width: 46rem; }
 .quote { font: italic 1.05rem/1.5 var(--font-body), Georgia, serif; color: var(--soft); max-width: 46rem; }
 .replyBox summary { display: inline-flex; align-items: center; min-height: 2.5rem; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }

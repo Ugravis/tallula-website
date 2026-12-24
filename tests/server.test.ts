@@ -131,13 +131,15 @@ describe("comments", () => {
   });
   it("hides a message reported by several readers, until someone restores it", () => {
     const { id } = say("Discutable").comment;
-    for (const v of ["a", "a", "b"]) report(id, v);
+    for (const v of ["a", "a", "b"]) report(id, v, `Raison de ${v}`);
     expect(bookComments()).toHaveLength(1);
     expect(moderationList("attention")[0]?.reports).toBe(2);
+    expect(moderationList("attention")[0]?.reasons).toEqual(["Raison de a", "Raison de b"]);
     report(id, "c");
     expect(bookComments()).toHaveLength(0);
     setStatus(id, "visible");
     expect(moderationList("attention")).toHaveLength(0);
+    expect(moderationList("all")[0]?.reasons).toEqual([]);
     report(id, "d");
     expect(bookComments()).toHaveLength(1);
   });

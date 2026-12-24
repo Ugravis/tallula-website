@@ -4,7 +4,8 @@ import { Folded } from "@/components/folded";
 import type { Comment } from "@/features/comments/api";
 import { CommentForm } from "@/features/comments/form";
 import { Heart } from "@/features/comments/heart";
-import { CommentItem, Report } from "@/features/comments/item";
+import { CommentItem } from "@/features/comments/item";
+import { Report } from "@/features/comments/report";
 import { day } from "@/lib/format";
 import css from "./notes.module.css";
 
@@ -43,7 +44,7 @@ export function Notes({ initial, open, empty, cat }: { initial: Comment[]; open:
                     <div className={css.acts}>
                       <Heart id={c.id} name={c.name} hearts={c.hearts} />
                       {open && <button type="button" aria-expanded={replyTo === c.id} onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}>Répondre</button>}
-                      {!c.staff && <Report id={c.id} />}
+                      {!c.staff && <Report id={c.id} name={c.name} />}
                     </div>
                     {replyTo === c.id && <CommentForm parentId={c.id} label={`Répondre à ${c.name}`} submit="Répondre" autoFocus onSent={(r) => { add(r); setReplyTo(null); }} />}
                   </div>
