@@ -16,3 +16,4 @@
 .pages a:hover, .pages a[aria-current] { color: var(--accent); padding-left: 0.75rem; }
 @media (min-width: 900px) { .pages ul { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .pages span { display: none; } }
+.pages b { white-space: nowrap; }
