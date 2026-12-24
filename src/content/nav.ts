@@ -8,6 +8,8 @@ export const NAV = [
   { href: "/livre-d-or", name: "Le livre d’or", hint: "Laisser un mot" },
   { href: "/autrice", name: "L’autrice", hint: "Qui je suis, ou presque" },
 ] as const;
+/** In the menu and the footer, but kept away from search engines: the page speaks to those who know the ending. */
+export const ROOFS = { href: "/les-toits", name: "Les toits", hint: "Certaines nuits" } as const;
 /** Columns of the footer. */
 export const COLUMNS = [
   { title: "Lire", links: ["/recit", "/personnages", "/livre-d-or"] },

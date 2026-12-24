@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COLUMNS, LEGAL, NAV } from "@/content/nav";
+import { COLUMNS, LEGAL, NAV, ROOFS } from "@/content/nav";
 import { getSettings } from "@/server/settings";
 import { portraitUrl } from "@/server/portrait";
 import { version } from "../../package.json";
@@ -25,7 +25,7 @@ export function Footer() {
             <h2 id={`pied-${c.title}`}>{c.title}</h2>
             <ul>
               {c.links.map((href) => <li key={href}><Link href={href}>{NAV.find((l) => l.href === href)!.name}</Link></li>)}
-              {c.title === "Explorer" && <li className="if-read"><Link href="/les-toits">Les toits</Link></li>}
+              {c.title === "Explorer" && <li><Link href={ROOFS.href}>{ROOFS.name}</Link></li>}
             </ul>
           </nav>
         ))}
