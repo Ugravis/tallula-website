@@ -198,12 +198,15 @@ def street():
 
 
 def concert():
-    """The band under the roof: the lullaby of the night, picked up by a rock quartet at 126 beats a minute."""
+    """The band under the roof: the lullaby of the night, picked up by a new wave quintet at 126 beats a minute.
+
+    Drums, bass, a clean guitar in chorus, a second player on keys and machines, and a singer without words.
+    """
     beat = 60 / 126
     bars = 32
     n = round(bars * 4 * beat * SR)
     room = 6 * SR
-    bus = {k: np.zeros((n + room, 2)) for k in ("drums", "snare", "bass", "guitar", "lead", "pad")}
+    bus = {k: np.zeros((n + room, 2)) for k in ("drums", "snare", "bass", "guitar", "lead", "pad", "arp", "voice", "fx")}
 
     def put(k, at, s, vel=1.0, pan=0.5):
         i = round(at * beat * SR)
@@ -228,6 +231,29 @@ def concert():
 
     def drive(x, gain, tone):
         return band(band(np.tanh(x * gain), "lowpass", tone), "highpass", 110, 1)
+
+    def chorus(x):
+        """Two copies whose delay wanders, one to each side: the shimmer of the clean guitar."""
+        at = np.arange(len(x))
+        out = x.copy()
+        for side, phase in ((0, 0.0), (1, 2.1)):
+            delay = (0.014 + 0.0035 * np.sin(2 * np.pi * 0.7 * at / SR + phase)) * SR
+            out[:, side] = 0.72 * x[:, side] + 0.6 * np.interp(at - delay, at, x.mean(1), left=0)
+        return out
+
+    def saw(f, tm, top):
+        return sum(np.sin(2 * np.pi * f * k * tm + k) / k for k in range(1, max(2, int(top / f) + 1)))
+
+    def sung(f, tm, wob):
+        """An open mouth: a buzzing throat through the resonances of an "a" that closes a little towards "o"."""
+        phase = 2 * np.pi * f * np.cumsum(1 + wob) / SR
+        s = np.zeros_like(tm)
+        for k in range(1, int(4200 / f) + 1):
+            fk = f * k
+            open_, close = (sum(a * np.exp(-(((fk - c) / w) ** 2)) for c, w, a in v) for v in (((800, 130, 1), (1180, 150, 0.6), (2850, 260, 0.22)), ((520, 110, 1), (920, 130, 0.45), (2750, 260, 0.14))))
+            mouth = np.exp(-tm / 0.9)
+            s += np.sin(phase * k + k) * (open_ * mouth + close * (1 - mouth) + 0.02) / k**0.35
+        return s + band(rng.normal(size=tm.size), "bandpass", (2200, 6000), 1) * 0.035
 
     t = np.arange(int(0.42 * SR)) / SR
     kick = np.sin(2 * np.pi * (47 * t + 5.2 * (1 - np.exp(-t / 0.028)))) * np.exp(-t / 0.13) + band(rng.normal(size=t.size), "highpass", 1800) * np.exp(-t / 0.004) * 0.25
@@ -267,6 +293,27 @@ def concert():
                 raw = sum(string(hz(low) * r, ln * beat + 0.12, 3800, 0.997) for r in (2, 3, 4))
                 put("guitar", t0 + b, drive(raw, 3.2, 3200), 0.23, 0.2)
                 put("guitar", t0 + b + 0.012, drive(np.roll(raw, 60), 2.8, 2900), 0.21, 0.82)
+        # Keys: a sequencer in semiquavers that opens like a door over eight bars, its echo crossing the room
+        up = (chord + [chord[2], chord[1]]) if calm else (chord[1:] + chord[1:3])
+        for i in range(16):
+            if calm and i % 2: continue
+            f = hz(up[i % len(up)]) * (4 if i % 8 == 6 else 2)
+            ta = np.arange(int(0.2 * SR)) / SR
+            door = 700 + 2600 * ((bar % 8 + i / 16) / 8) ** 1.4 * (0.45 if calm else 1)
+            s = band(saw(f, ta, 9000), "lowpass", door) * np.exp(-ta / 0.075) * (1 - np.exp(-ta / 0.002)) * np.minimum(1, (ta[-1] - ta) / 0.01)
+            v = 0.155 * (1.25 if i % 4 == 0 else 0.9)
+            put("arp", t0 + i / 4, s, v, 0.68)
+            for echo, (gain, pan) in enumerate(((0.42, 0.1), (0.2, 0.92), (0.09, 0.15)), 1): put("arp", t0 + i / 4 + 0.75 * echo, s, v * gain, pan)
+        # Machines: a wind that rises into the next part, and a falling tone when it lands
+        if bar % 8 == 6:
+            tr = np.arange(int(8 * beat * SR)) / SR
+            k = tr / tr[-1]
+            hiss = rng.normal(size=tr.size)
+            s = (band(hiss, "bandpass", (500, 1600), 1) * (1 - k) + band(hiss, "bandpass", (2200, 8500), 1) * k) * k**2.2 * np.minimum(1, (tr[-1] - tr) / 0.03)
+            for side, ph in ((0.1, 0), (0.9, np.pi)): put("fx", t0, s * (0.7 + 0.3 * np.sin(2 * np.pi * tr / (beat / 2) + ph)), 0.16, side)
+        if bar % 8 == 0 and part:
+            td = np.arange(int(1.6 * SR)) / SR
+            put("fx", t0, np.sin(2 * np.pi * np.cumsum(90 + 900 * np.exp(-td / 0.22)) / SR) * np.exp(-td / 0.42) * np.minimum(1, (td[-1] - td) / 0.05), 0.1, 0.4)
         tp = np.arange(int((4 * beat + 1.2) * SR)) / SR
         env = np.minimum(1, tp / 0.7) * np.minimum(1, (tp[-1] - tp) / 1.1)
         for note in chord[1:]:
@@ -274,10 +321,17 @@ def concert():
                 f = hz(note) * 2 * 2 ** (rng.uniform(-8, 8) / 1200)
                 put("pad", t0, sum(np.sin(2 * np.pi * f * k * tp + k) / k for k in range(1, 7)) * env, 0.05 if not calm else 0.085, side)
 
-    # The tune of the lullaby, sung by a held guitar
+    # The tune of the lullaby: the singer first, then the keys alone, then the singer and a held guitar together
     tune = [(0, "A4", 1.5), (1.5, "F5", 2.5), (4, "E5", 1), (5, "D5", 3), (8, "C5", 1.5), (9.5, "A4", 1.5), (11, "C5", 1), (12, "G4", 1.5), (13.5, "C5", 2.5), (16, "D5", 1.5), (17.5, "F5", 1.5), (19, "A5", 1),
             (20, "Bb5", 2), (22, "A5", 1), (23, "F5", 1), (24, "G5", 1.5), (25.5, "D5", 1.5), (27, "Bb4", 1), (28, "C#5", 1.5), (29.5, "E5", 2.5)]
-    for start, gain, soft in ((8, 0.21, False), (16, 0.2, True), (24, 0.23, False)):
+    for start in (8, 24):
+        for at, note, ln in tune:
+            tl = np.arange(int((ln * beat + 0.16) * SR)) / SR
+            wob = 0.007 * np.minimum(1, np.maximum(0, tl - 0.25) / 0.35) * np.sin(2 * np.pi * 5.1 * tl) - 0.035 * np.exp(-tl / 0.045)
+            env = (1 - np.exp(-tl / 0.035)) * np.minimum(1, (tl[-1] - tl) / 0.14)
+            for det, pan, vel in ((0.0, 0.5, 1.0), (0.0032, 0.34, 0.42), (-0.0035, 0.66, 0.42)):
+                put("voice", start * 4 + at + abs(det) * 5, sung(hz(note) / 2 * (1 + det), tl, wob) * env, 0.31 * vel, pan)
+    for start, gain, soft in ((16, 0.2, True), (24, 0.12, False)):
         for at, note, ln in tune:
             tl = np.arange(int((ln * beat + 0.1) * SR)) / SR
             f = hz(note)
@@ -290,14 +344,19 @@ def concert():
             put("lead", start * 4 + at + 0.75, s, gain * 0.24, 0.2)
             put("lead", start * 4 + at + 1.5, s, gain * 0.13, 0.82)
 
+    bus["guitar"] = chorus(bus["guitar"])
+    bus["voice"] = band(bus["voice"], "highpass", 170, 1)
     bus["pad"] = band(bus["pad"], "lowpass", 1700, 1)
     bus["bass"] = band(np.tanh(bus["bass"] * 1.6), "lowpass", 1500, 1) * 0.44
-    ir, attic = reverb(1.9, 4200, 9), reverb(0.45, 6000, 10)
+    ir, attic = reverb(1.9, 4200, 9), reverb(0.9, 6500, 10)
+    # The snare of those years: a large room cut short
+    attic *= np.minimum(1, np.maximum(0, 0.24 - np.arange(len(attic)) / SR) / 0.03)[:, None]
     wet = lambda x, r: np.stack([fftconvolve(x[:, c], r[:, c])[: n + room] for c in (0, 1)], 1)
     dry = sum(bus.values())
-    out = dry + wet(bus["guitar"] * 0.4 + bus["lead"] * 0.55 + bus["pad"] * 0.5, ir) * 0.5 + wet(bus["snare"], attic) * 0.7
+    out = dry + wet(bus["guitar"] * 0.4 + bus["lead"] * 0.55 + bus["pad"] * 0.5 + bus["voice"] * 0.7 + bus["arp"] * 0.35 + bus["fx"] * 0.6, ir) * 0.5 + wet(bus["snare"], attic) * 0.7
     out = band(fold(out, n), "highpass", 32, 1)
     out = np.tanh(out / np.sqrt((out**2).mean()) * 0.27)
+    for k, x in bus.items(): print(f"  {k}: {20 * np.log10(np.sqrt((x**2).mean()) + 1e-9):.1f} dB")
     print("concert: loudest", round(float(np.abs(out).max()), 2), "level", round(float(20 * np.log10(np.sqrt((out**2).mean()))), 1), "dB", "seam", round(float(np.abs(out[0] - out[-1]).max()), 3))
     save("concert", out, 0.8, "128k")
 

@@ -45,8 +45,8 @@
 .attic::before { mask: linear-gradient(transparent, #000 32%, #000 70%, transparent); background: radial-gradient(75% 62% at 50% 40%, rgb(var(--glow) / 0.46), rgb(var(--glow) / 0.2) 55%, transparent 100%); }
 .attic::after { background: radial-gradient(48% 46% at 50% 38%, rgb(var(--glow) / 0.5), transparent); animation: throb 0.9524s ease-in-out infinite alternate; }
 [data-contrast="true"] .attic::before, [data-contrast="true"] .attic::after { opacity: 0.3; animation: none; }
-.mute { justify-self: center; width: max(min(100% - 2 * var(--gutter), 74rem), 38rem); max-width: 100%; display: flex; justify-content: flex-end; margin-top: -3.25rem; margin-bottom: -0.5rem; padding-inline: 1rem; z-index: 1; }
-.under { position: relative; width: max(min(100% - 2 * var(--gutter), 74rem), 38rem); aspect-ratio: 8 / 5; justify-self: center; }
+.mute { justify-self: center; width: max(min(100% - 2 * var(--gutter), 74rem), 30rem); max-width: 100%; display: flex; justify-content: flex-end; margin-top: -3.25rem; margin-bottom: -0.5rem; padding-inline: 1rem; z-index: 1; }
+.under { position: relative; width: max(min(100% - 2 * var(--gutter), 74rem), 30rem); aspect-ratio: 8 / 5; justify-self: center; }
 .attic { overflow: clip; justify-items: center; grid-template-columns: minmax(0, 1fr); }
 .under { mask: linear-gradient(#000 93%, transparent); overflow: clip; }
 .under img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
@@ -57,10 +57,12 @@
 /* One bounce a beat, at the 126 beats a minute of the music */
 .player { position: absolute; transform: translate3d(calc(var(--px, 0) * var(--near) * 1px), 0, 0); }
 .player img { transform-origin: 50% 96%; animation: beat 0.4762s ease-in-out infinite alternate; }
-.drums { left: 43.75%; top: 30%; width: 32.5%; aspect-ratio: 31 / 28; }
-.guitar { left: 18.75%; top: 34%; width: 30%; aspect-ratio: 6 / 7; }
-.bass { left: 63%; top: 34%; width: 30%; aspect-ratio: 6 / 7; scale: -1 1; --px: 0; }
-.voice { left: 35%; top: 35%; width: 30%; aspect-ratio: 6 / 7; }
+.drums { left: 46.5%; top: 30%; width: 32.5%; aspect-ratio: 31 / 28; }
+.keys { left: -1%; top: 34%; width: 42.5%; aspect-ratio: 17 / 14; }
+.guitar { left: 24.5%; top: 34%; width: 30%; aspect-ratio: 6 / 7; }
+.bass { left: 66%; top: 34%; width: 30%; aspect-ratio: 6 / 7; scale: -1 1; --px: 0; }
+.voice { left: 38%; top: 35%; width: 30%; aspect-ratio: 6 / 7; }
+.keys img { --lean: 0.8deg; animation-delay: -0.35s; }
 .guitar img { --lean: -1.6deg; }
 .bass img { --lean: 1.2deg; animation-delay: -0.2s; }
 .voice img { --lean: 1.4deg; animation-duration: 0.9524s; }

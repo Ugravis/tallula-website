@@ -161,7 +161,7 @@ add("toits-devant", L, LH, WIDE, (m) => {
 }, 1.1);
 
 // ---- Under the roofs, a song
-// The concert under the roof. Reds only, and nobody in particular: four players cut in paper, cats in the front row
+// The concert under the roof. Reds only, and nobody in particular: five players cut in paper, cats in the front row
 const RED = (m) => (m.paper === "#05070d" ? { deep: "#1c0508", wood: "#4a1019", beams: ["#fff0c8", "#ffc27a", "#ff7a4d", "#f03a3a", "#c01530", "#7d0d28", "#42081d"], cloth: ["#ff5a45", "#e02438", "#a81030", "#ff8f5c"] } : { deep: "#f6d3d0", wood: "#8f2f3c", beams: ["#fffaf0", "#ffe2b8", "#ffb48f", "#ff8a7a", "#f0606c", "#dd5a78", "#d98aa4"], cloth: ["#ff6a55", "#e23a4c", "#b8203e", "#ff9f70"] });
 const limb = (pts, w0, w1) => pts.slice(1).map((q, i) => { const p = pts[i], k = pts.length - 1, a = w0 + ((w1 - w0) * i) / k, b = w0 + ((w1 - w0) * (i + 1)) / k, t = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2, [c, v] = [Math.cos(t), Math.sin(t)]; return `<path d="M${n(p[0] + c * a)} ${n(p[1] + v * a)}L${n(q[0] + c * b)} ${n(q[1] + v * b)}L${n(q[0] - c * b)} ${n(q[1] - v * b)}L${n(p[0] - c * a)} ${n(p[1] - v * a)}Z"/><path d="${disc(q[0], q[1], b)}"/>`; }).join("");
 /** legs, arms: polylines; hair: path around the head, whose centre is `head`. */
@@ -182,6 +182,20 @@ add("scene-guitare", PW, PH, [480, 1000], (m) => { const c = RED(m).cloth; retur
   cuts: `<path fill="${c[3]}" d="M-30-344L-2-354L-2-284L-8-216H-28L-24-280Z"/><path fill="${c[1]}" d="M40-342L8-354L8-284L8-216H22L26-280Z"/><path fill="${c[2]}" d="M12-196L26-198L66-128L56-118Z"/>`,
   more: `<path d="M-34-352L44-206L36-200L-42-346Z"/>`, arms: [],
   over: guitar(m, 6, -226, -152, 150, [c[1], c[0], c[2]]) + sheet(limb([[46, -338], [84, -262], [22, -222]], 14, 9) + limb([[-36, -340], [-84, -286], [-104, -296]], 14, 9), m.ink) })); });
+// The second guitar also plays the keys and runs the machines: one hand on the neck, the other on the keyboard
+add("scene-claviers", 680, PH, [680, 1360], (m) => { const c = RED(m).cloth, f = RED(m).beams;
+  const keys = Array.from({ length: 15 }, (_, i) => `<path fill="${i % 5 === 3 ? f[2] : f[i % 2]}" d="M${-262 + i * 15} -214h12v26h-12Z"/>`).join("");
+  const black = Array.from({ length: 14 }, (_, i) => (i % 7 === 2 || i % 7 === 6 ? "" : `<path d="M${-252 + i * 15} -215h8v15h-8Z"/>`)).join("");
+  const rack = [[-236, 2], [-184, 0], [-132, 1], [-80, 3]].map(([y, k]) => glass(k % 2 ? Array.from({ length: 6 }, (_, i) => `<path fill="${at([f[0], f[1], f[2], c[1]], ((i * 7 + k) % 4) / 3)}" d="M${136 + i * 18} ${y + 10}h12v${12 + ((i * 5 + k * 3) % 4) * 6}h-12Z"/>`).join("") : [148, 182, 216].map((x, i) => `<path fill="${[f[1], c[0], f[3]][(i + k) % 3]}" d="${disc(x, y + 24, 12)}"/>`).join("") + `<path fill="${f[0]}" d="M232 ${y + 12}h8v24h-8Z"/>`)).join("");
+  return `<g transform="translate(340 540)">${player(m, {
+    head: [18, -404], neck: [12, -364], hair: "M-14-392C-34-424-22-456 8-458C38-462 62-438 54-404C60-392 58-380 50-372C46-392 40-410 26-420C10-416-4-410-8-398C-8-388-10-380-14-372C-20-378-20-386-14-392Z",
+    torso: "M-32-354L8-368L54-350L42-284L40-204H-26L-26-284Z", legs: [[[-6, -206], [-14, -108], [-24, -14]], [[28, -206], [62, -112], [78, -14]]], boots: boot(-26, 0, -1) + boot(80, 0, 1),
+    cuts: `<path fill="${c[1]}" d="M-24-346L2-356L4-286L-2-216H-18L-18-284Z"/><path fill="${c[0]}" d="M46-344L14-356L12-286L14-216H32L34-284Z"/><path fill="${c[3]}" d="M26-196L40-198L62-126L52-120Z"/>`,
+    more: `<path d="M44-354L-34-206L-42-212L36-358Z"/>`, arms: [],
+    over: guitar(m, 22, -232, -52, 142, [c[2], c[0], c[3]]) + sheet(limb([[48, -340], [122, -284], [104, -330]], 14, 9), m.ink) })}` +
+    sheet(`<path d="M-272-196H-30V-178H-272ZM-276-222H-26V-184H-276Z"/><path d="M-238-184L-84 0H-98L-252-184ZM-64-184L-218 0H-204L-50-184ZM-244-4H-64V6H-244Z"/><path d="M-226-268H-96L-88-224H-234Z"/>`, m.ink) + glass(`<path fill="${f[2]}" d="M-218-261H-164L-166-231H-226ZM-157-261H-103L-97-231H-159Z"/>` + keys) + sheet(black, m.ink) +
+    sheet(limb([[-28, -342], [-86, -288], [-128, -222]], 14, 9), m.ink) +
+    sheet(`<path d="M118-246H258V-30H118ZM128-32H144V6H128ZM232-32H248V6H232Z"/><path d="M130-150C120-120 130-20 60-6C20 2-20-2-70-6L-70 0C-20 6 24 8 64 0C140-16 116-110 136-142Z"/>`, m.ink) + rack + "</g>"; });
 // Drawn facing the same way as the guitar player: the page turns this one around
 add("scene-basse", PW, PH, [480, 1000], (m) => { const c = RED(m).cloth; return on(player(m, {
   head: [-4, -412], neck: [0, -372], hair: "M-34-400C-44-436-20-462 6-456C34-452 42-424 34-398L46-330C28-334 22-350 24-392C16-410-2-418-16-420C-22-404-22-372-30-338C-48-344-48-366-34-400Z",

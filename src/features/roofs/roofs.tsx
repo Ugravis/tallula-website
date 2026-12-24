@@ -77,6 +77,7 @@ const RedWindow = () => (
 
 const BAND = [
   { name: "scene-batterie", at: css.drums, near: 6, ratio: [31, 28], widths: [620, 1240] },
+  { name: "scene-claviers", at: css.keys, near: 9, ratio: [17, 14], widths: [680, 1360] },
   { name: "scene-guitare", at: css.guitar, near: 12, ratio: [6, 7], widths: [480, 1000] },
   { name: "scene-basse", at: css.bass, near: 12, ratio: [6, 7], widths: [480, 1000] },
   { name: "scene-chant", at: css.voice, near: 18, ratio: [6, 7], widths: [480, 1000] },
@@ -96,7 +97,7 @@ function Concert({ title, text }: { title: string; text: string }) {
   return (
     <section id="grenier" className={css.attic} aria-labelledby="grenier-titre" data-playing={playing || undefined}>
       <div ref={stage} className={css.under}>
-        <Themed name="scene-fond" alt="Un grenier transformé en salle de concert, tout en verre rouge. Un groupe de rock en ombres chinoises joue devant un premier rang de chats." sizes="(max-width: 700px) 38rem, 74rem" widths={[800, 1600, 2800]} ratio={[8, 5]} />
+        <Themed name="scene-fond" alt="Un grenier transformé en salle de concert, tout en verre rouge. Un groupe de rock en ombres chinoises, un chanteur, deux guitaristes dont un aux claviers, un bassiste et un batteur, joue devant un premier rang de chats." sizes="(max-width: 700px) 38rem, 74rem" widths={[800, 1600, 2800]} ratio={[8, 5]} />
         {["a", "b"].map((x) => <div key={x} className={`${css.lights} ${x === "b" ? css.off : ""}`}><Themed name={`scene-feux-${x}`} alt="" sizes="(max-width: 700px) 38rem, 74rem" widths={[800, 1600]} ratio={[8, 5]} /></div>)}
         {BAND.map((p) => (
           <div key={p.name} className={`${css.player} ${p.at}`} style={near(p.near)}>

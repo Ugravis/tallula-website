@@ -39,7 +39,7 @@ export function Report({ id, name }: { id: number; name: string }) {
         <Dialog open={open} onClose={() => setOpen(false)} title="Signaler ce message" kind="center">
           <form className={css.report} onSubmit={send}>
             <fieldset>
-              <legend>Qu’est-ce qui ne va pas dans le mot de {name} ?</legend>
+              <legend>Pourquoi signaler ce message, signé {name} ?</legend>
               {(Object.keys(REASONS) as Reason[]).map((r) => (
                 <label key={r}><input type="radio" name="reason" value={r} required checked={reason === r} onChange={() => setReason(r)} />{REASONS[r]}</label>
               ))}
