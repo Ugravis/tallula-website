@@ -1,6 +1,7 @@
 "use client";
 import type { Cue } from "./senses";
 import type { Voice } from "./story";
+import { audio } from "./media";
 import { NOTES } from "./perfume";
 import { getPrefs, onPrefs, setPrefs, usePrefs } from "./prefs";
 import { getWorn, onWorn } from "./worn";
@@ -38,7 +39,7 @@ function layer(name: Layer): Promise<GainNode | null> {
   let l = layers.get(name);
   if (!l) {
     l = (async () => {
-      const res = await fetch(`/audio/${name}.m4a`);
+      const res = await fetch(audio(`${name}.m4a`));
       const buffer = await ctx!.decodeAudioData(await res.arrayBuffer());
       const gain = new GainNode(ctx!, { gain: 0 });
       const source = new AudioBufferSourceNode(ctx!, { buffer, loop: true, loopStart: 0, loopEnd: Math.min(buffer.duration, LOOPS[name]) });
@@ -64,7 +65,7 @@ function scent() {
 }
 
 function mix(): void {
-  if (!ctx) return;
+  if (!ctx || !awake) return;
   const on = getPrefs().sound && present;
   if (!on) {
     master!.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
@@ -140,6 +141,8 @@ function voice(f: number, at: number, rise: number, long: number, gain: number, 
 }
 
 let present = false;
+/** Whether the browser has let the page be heard. Until then nothing is downloaded. */
+let awake = false;
 let started = false;
 export function setMood(next: Mood, cues: Cue[] = []): void {
   if (next === mood && cues.join() === heard.join()) return;
@@ -159,27 +162,40 @@ function build(): void {
   out.connect(master);
   out.connect(echo).connect(back).connect(echo);
   back.connect(master);
+  const heardNow = () => {
+    if (awake || ctx!.state !== "running") return;
+    awake = true;
+    mix();
+  };
+  ctx.addEventListener("statechange", heardNow);
   onPrefs(mix);
   onWorn(mix);
   document.addEventListener("visibilitychange", () => (document.hidden ? void ctx!.suspend() : mix()));
 }
 
+function wake(): void {
+  build();
+  void ctx!.resume();
+}
+
 /**
- * The ambience is on unless the reader turned it off. Browsers only let a page be heard once
- * someone has touched it, so it fades in at the first click, tap or key.
+ * The ambience is on unless the reader turned it off. It tries to play as soon as the page opens. Most browsers
+ * only let a page be heard once someone has touched it: it then fades in at the first click, tap or key.
  */
 export function openSound(): () => void {
   present = true;
-  const gestures = ["pointerup", "click", "keydown"] as const;
+  const gestures = ["pointerdown", "pointerup", "click", "keydown"] as const;
   const start = (e: Event) => {
     if (!getPrefs().sound || (e instanceof KeyboardEvent && (e.key === "Escape" || e.key === "Tab"))) return;
-    build();
-    mix();
-    void ctx!.resume().then(stop);
+    wake();
+    if (awake) stop();
   };
   const stop = () => gestures.forEach((g) => removeEventListener(g, start, true));
-  if (ctx) mix();
-  else gestures.forEach((g) => addEventListener(g, start, true));
+  if (awake) mix();
+  else {
+    gestures.forEach((g) => addEventListener(g, start, true));
+    if (getPrefs().sound) wake();
+  }
   return () => {
     stop();
     present = false;
@@ -187,7 +203,7 @@ export function openSound(): () => void {
   };
 }
 export function setSound(sound: boolean): void {
-  if (sound) build();
+  if (sound) wake();
   setPrefs({ sound });
   mix();
 }
@@ -219,4 +235,34 @@ export function ring(tones: number[], strength = 1): void {
       o.stop(at + d + 0.05);
     }
   });
+}
+
+/** A star falling: a breath of air that comes down, and one low glass note, almost nothing. */
+export function fall(): void {
+  bench ??= new AudioContext();
+  void bench.resume();
+  const t = bench.currentTime + 0.01;
+  const out = new GainNode(bench, { gain: level() * 0.5 });
+  out.connect(bench.destination);
+  const air = new AudioBuffer({ length: bench.sampleRate * 1.6, sampleRate: bench.sampleRate });
+  const data = air.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const noise = new AudioBufferSourceNode(bench, { buffer: air });
+  const band = new BiquadFilterNode(bench, { type: "bandpass", frequency: 2600, Q: 2.5 });
+  band.frequency.setValueAtTime(2600, t);
+  band.frequency.exponentialRampToValueAtTime(420, t + 1.4);
+  const breath = new GainNode(bench, { gain: 0 });
+  breath.gain.setValueAtTime(0, t);
+  breath.gain.linearRampToValueAtTime(0.09, t + 0.35);
+  breath.gain.linearRampToValueAtTime(0, t + 1.5);
+  noise.connect(band).connect(breath).connect(out);
+  noise.start(t);
+  const note = new OscillatorNode(bench, { frequency: 440 });
+  const soft = new GainNode(bench, { gain: 0 });
+  soft.gain.setValueAtTime(0, t + 0.5);
+  soft.gain.linearRampToValueAtTime(0.05, t + 0.9);
+  soft.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+  note.connect(soft).connect(out);
+  note.start(t);
+  note.stop(t + 3.1);
 }

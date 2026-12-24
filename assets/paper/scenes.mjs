@@ -6,21 +6,21 @@ const add = (name, w, h, widths, draw, k) => (SCENES[name] = { w, h, widths, bod
 
 const EYE = "M-19 2Q-6-15 17-4Q8 14-8 12Q-16 10-19 2Z";
 // ---- Home: the cat close up, in four sheets that slide over each other when she turns to look
-const W = 1600, H = 1200, BIG = [800, 1600, 2800], FX = 900, FY = 34, U1 = 1.72;
+const W = 1600, H = 1200, BIG = [800, 1600, 2800], HERO = [800, 1200, 1600, 2800], FX = 900, FY = 34, U1 = 1.72;
 const both = (one) => [1, -1].map(one).join("");
 const face = (inner) => `<g transform="translate(${FX} ${FY}) scale(${U1})">${inner}</g>`;
 const half = (d) => both((s) => `<path transform="scale(${s} 1)" d="${d}"/>`);
 /** Fur is dark glass: the light only catches it at the edges of the face. */
 const fur = (m, poly, i, far) => { const [x, y] = [0, 1].map((k) => poly.reduce((a, p) => a + p[k], 0) / poly.length); const night = m.paper === "#05070d"; return at(night ? ["#121130", "#181843", "#22215f", "#34358f", "#5463cf"] : ["#2b2050", "#352862", "#43357d", "#5a4a9f", "#8071c9"], x / far + (i % 3) * 0.07 - 0.05 + (y < 200 ? 0.08 : 0)); };
 const mirrored = (m, panes, far, g = 2.1) => both((s) => panes.map((p, i) => pane(p.map(([x, y]) => [x * s, y]), g, fur(m, p, i, far))).join(""));
-add("ciel", W, H, BIG, (m) => glass(rings({ x: FX, y: 545, radii: [330, 425, 520, 625, 740, 870, 1010], count: (k) => [20, 24, 28, 32, 37, 42][k], stops: m.sky.slice(1, 8),
+add("ciel", W, H, HERO, (m) => glass(rings({ x: FX, y: 545, radii: [330, 425, 520, 625, 740, 870, 1010], count: (k) => [20, 24, 28, 32, 37, 42][k], stops: m.sky.slice(1, 8),
   gap: (r, x, y) => 9 + step(560, 1000, r) * 84 + step(170, 60, y) * 120 + step(420, 130, x) * 90, s: 31 })));
-add("buste", W, H, BIG, (m) => face(sheet(`<g>${half(FACE.body)}</g>`, m.ink)) + face(glass(mirrored(m, FACE.chest, 330))));
-add("tete", W, H, BIG, (m) => face(sheet(`<g stroke="${m.ink}" stroke-width="7" stroke-linejoin="round">${half(FACE.outline)}</g>`, m.ink)) +
+add("buste", W, H, HERO, (m) => face(sheet(`<g>${half(FACE.body)}</g>`, m.ink)) + face(glass(mirrored(m, FACE.chest, 330))));
+add("tete", W, H, HERO, (m) => face(sheet(`<g stroke="${m.ink}" stroke-width="7" stroke-linejoin="round">${half(FACE.outline)}</g>`, m.ink)) +
   face(glass(mirrored(m, FACE.panes, 250) + both((s) => FACE.ears.map(([c, p]) => pane(p.map(([x, y]) => [x * s, y]), 2.4, c)).join("")))));
 const WHISKERS = [[66, 398, 210, 352, 372, 348], [72, 410, 220, 392, 392, 412], [70, 422, 208, 432, 372, 482], [60, 434, 176, 470, 312, 540]];
 const BROWS = [[78, 240, 116, 176, 176, 128], [92, 236, 138, 190, 206, 160]];
-add("museau", W, H, BIG, (m) => {
+add("museau", W, H, HERO, (m) => {
   const strand = (w) => ([x, y, cx, cy, ex, ey]) => `<path d="M${x} ${y - w}Q${cx} ${cy - w} ${ex} ${ey}Q${cx} ${cy + w} ${x} ${y + w}Z"/>`;
   const puff = "M4 428C18 440 42 448 66 440C98 430 112 408 100 390C88 374 58 374 40 384C24 392 10 408 4 428Z";
   return face(sheet(`<g>${half("M0 380H44C70 366 104 372 112 394C118 418 96 446 62 454C36 460 14 450 0 440Z")}</g>`, m.ink)) +

@@ -15,13 +15,14 @@ import { Resume } from "@/features/home/resume";
 import css from "@/features/home/home.module.css";
 import { day } from "@/lib/format";
 import { moonAt } from "@/lib/moon";
-import { bookLd } from "@/lib/seo";
+import { bookLd, pageMeta } from "@/lib/seo";
 import { readingMinutes } from "@/lib/story";
 import { bookComments } from "@/server/comments";
 import { currentStory } from "@/server/story-repo";
 import { getTexts } from "@/server/texts";
 
-export const metadata = { alternates: { canonical: "/" } };
+const TITLE = "Tallula, une nouvelle à lire en ligne";
+export const metadata = pageMeta(TITLE, "Une femme accepte de devenir chatte pour approcher l’homme qu’elle aime. Lisez Tallula, une nouvelle fantastique et sensuelle, en texte intégral.", "/", { title: { absolute: TITLE } });
 
 export default function Home() {
   const t = getTexts("accueil");

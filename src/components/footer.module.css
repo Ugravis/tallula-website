@@ -14,9 +14,9 @@
 .links h2 { font-size: 1.4rem; color: var(--ink); }
 .links a, .low a { display: inline-block; padding: 0.22rem 0; }
 .author { display: grid; gap: 0.5rem; justify-items: start; align-content: start; }
-.author > a:first-child { display: flex; align-items: center; gap: 1rem; color: var(--ink); }
+.author > a:first-child { display: flex; align-items: center; gap: 0.7rem; color: var(--ink); }
 .author b { font: 400 1.6rem/1.1 var(--title); }
-.author img { width: 5.5rem; height: 5.5rem; transition: rotate 0.9s var(--ease); }
+.author img { width: 2.25rem; height: 2.25rem; transition: rotate 0.9s var(--ease); }
 .author a:hover img { rotate: 18deg; }
 .insta { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; }
 .insta svg { width: 1.4rem; }

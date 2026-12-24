@@ -16,7 +16,8 @@ for (const theme of ["nuit", "aube"])
       const response = await page.goto(path);
       expect(response!.status()).toBe(path === "/nulle-part" ? 404 : 200);
       await expect(page.locator("h1")).toHaveCount(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      // A phone widens its window to fit what sticks out: compare with the screen itself
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => `${n.target} ${n.any[0]?.message ?? ""}`).join(" | ")}`)).toEqual([]);
       expect(errors).toEqual([]);
@@ -54,9 +55,11 @@ test("a reader leaves a word, gets an answer slot, it shows at once and becomes 
   await expect(page.getByText(body)).toHaveCount(1);
   // It has also lit a star above the roofs, which leads back to it
   await page.goto("/les-toits");
-  const star = page.getByRole("list", { name: "Constellation des lecteurs" }).getByRole("link", { name: new RegExp(body) });
-  await star.focus();
+  const star = page.getByRole("list", { name: "Constellation des lecteurs" }).getByRole("listitem").filter({ hasText: body });
+  await star.getByRole("button").focus();
   await page.keyboard.press("Enter");
+  await expect(star.getByText(body)).toBeVisible();
+  await star.getByRole("link", { name: "Lire dans le livre d’or" }).click();
   await expect(page).toHaveURL(/livre-d-or#mot-\d+/);
   await expect(page.getByText(body)).toBeVisible();
 });
@@ -105,7 +108,7 @@ test("foreign origins, oversized and malformed writes are refused", async ({ req
 
 test("the sound starts at the first gesture, changes near the band, and stays off once turned off", async ({ page }) => {
   const asked: string[] = [];
-  page.on("request", (r) => void (r.url().includes("/audio/") && asked.push(r.url().split("/").pop()!)));
+  page.on("request", (r) => void (r.url().includes("/audio/") && asked.push(r.url().split("/").pop()!.split("?")[0]!)));
   await page.goto("/les-toits");
   await page.waitForTimeout(400);
   expect(asked).toEqual([]);
@@ -145,11 +148,18 @@ test("nine hidden cats, one per page, bring a choir to the roofs", async ({ page
     await page.goto(path);
     await page.getByRole("button", { name: "Un chat caché" }).click();
     await expect(page.getByRole("status").filter({ hasText: i === 0 ? "Un chat !" : i === 8 ? "Le neuvième chat" : `${i + 1} chats sur 9` })).toBeVisible();
+    if (i === 1) {
+      await page.getByRole("status").getByRole("button", { name: "Fermer" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "2 chats sur 9" })).toHaveCount(0);
+    }
   }
   await page.getByRole("link", { name: "Ils vous attendent sur les toits" }).click();
   const choir = page.getByRole("list", { name: "Les neuf chats" }).getByRole("button");
   await expect(choir).toHaveCount(9);
   await choir.first().click();
+  // The top row of a French keyboard, without Shift
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent("keydown", { code: "Digit3", key: "\"" })));
+  await expect(choir.nth(2).locator("[data-sing]")).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 });
@@ -179,4 +189,29 @@ test("a perfume becomes a picture to keep", async ({ page }) => {
   const download = page.waitForEvent("download");
   await dialog.getByRole("button", { name: "Enregistrer l’image" }).click();
   expect((await download).suggestedFilename()).toBe("mon-vitrail-tallula.png");
+});
+
+test("every page carries what search engines and shared links need", async ({ request }) => {
+  const seen = new Set<string>();
+  for (const path of ["/", "/recit", "/personnages", "/cabinet", "/orgue-a-parfums", "/quartier", "/echos", "/livre-d-or", "/autrice", "/accessibilite", "/mentions-legales", "/confidentialite"]) {
+    const html = await (await request.get(path)).text();
+    const read = (r: RegExp) => r.exec(html)?.[1] ?? "";
+    const [title, description] = [read(/<title>([^<]+)/), read(/<meta name="description" content="([^"]+)/)];
+    expect(title.length, path).toBeGreaterThan(10);
+    expect(title.length, path).toBeLessThanOrEqual(60);
+    expect(description.length, path).toBeGreaterThan(60);
+    expect(description.length, path).toBeLessThanOrEqual(170);
+    expect(seen.has(title) || seen.has(description), path).toBe(false);
+    seen.add(title).add(description);
+    expect(new URL(read(/<link rel="canonical" href="([^"]+)/)).pathname).toBe(path);
+    expect(read(/property="og:image" content="([^"]+)/), path).toMatch(/og\.jpg$/);
+    expect(read(/property="og:url" content="([^"]+)/), path).not.toBe("");
+    expect(html.match(/<h1/g), path).toHaveLength(1);
+    expect(html, path).toContain("application/ld+json");
+  }
+  expect((await request.get("/og.jpg")).status()).toBe(200);
+  expect((await request.get("/favicon.ico")).status()).toBe(200);
+  const roofs = await (await request.get("/les-toits")).text();
+  expect(roofs).toMatch(/<meta name="robots" content="noindex/);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("les-toits");
 });

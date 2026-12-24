@@ -15,7 +15,8 @@ import { getSettings } from "@/server/settings";
 import { currentStory } from "@/server/story-repo";
 import { getTexts } from "@/server/texts";
 
-export const metadata = pageMeta("Le récit, texte intégral", "Lisez Tallula en ligne et en entier : une nouvelle fantastique où une femme devient chatte pour approcher l’homme qu’elle aime. Une quarantaine de minutes, gratuitement.", "/recit");
+const TITLE = "Lire Tallula, nouvelle fantastique en texte intégral";
+export const metadata = pageMeta(TITLE, "Lisez Tallula en ligne et en entier : une nouvelle fantastique où une femme devient chatte pour approcher l’homme qu’elle aime. Une quarantaine de minutes, gratuitement.", "/recit", { title: { absolute: TITLE } });
 
 export default function Page() {
   const { story, words, updatedAt } = currentStory();

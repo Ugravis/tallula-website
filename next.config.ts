@@ -1,7 +1,14 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+/** Fingerprint of the pictures and sounds, added to their addresses. */
+const files = createHash("sha256");
+for (const dir of ["public/media", "public/audio"]) for (const f of readdirSync(dir).sort()) files.update(f).update(readFileSync(`${dir}/${f}`));
 
 const config: NextConfig = {
   output: "standalone",
+  env: { MEDIA_VERSION: files.digest("hex").slice(0, 10) },
   poweredByHeader: false,
   agentRules: false,
   reactStrictMode: true,
