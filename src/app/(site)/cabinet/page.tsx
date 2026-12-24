@@ -38,7 +38,7 @@ export default function Page() {
                 <h2>{t[`${id}.nom`]}</h2>
                 <p className={css.label}>{t[`${id}.cartel`]}</p>
                 <p><Inline text={t[`${id}.texte`]} /></p>
-                {quote && <blockquote>« <Inline text={quote} /> »</blockquote>}
+                {quote && <blockquote>«&nbsp;<Inline text={quote} />&nbsp;»</blockquote>}
                 {at && <Link className="btn small" href={`/recit#p-${at.id}`}>Lire ce passage<span className="sr"> : {t[`${id}.nom`]}</span></Link>}
               </div>
             </section>
