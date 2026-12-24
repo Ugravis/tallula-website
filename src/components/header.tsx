@@ -2,10 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV } from "@/content/nav";
+import { NAV, ROOFS } from "@/content/nav";
 import { usePrefs } from "@/lib/prefs";
 import { switchTheme } from "@/lib/switch-theme";
-import { useReading } from "@/lib/reading";
 import { openSound, setMood } from "@/lib/sound";
 import { Comfort } from "./comfort";
 import { Dialog } from "./dialog";
@@ -16,14 +15,12 @@ import css from "./header.module.css";
 export function Header({ moon }: { moon: React.ReactNode }) {
   const path = usePathname();
   const { theme } = usePrefs();
-  const { done } = useReading();
   const [menu, setMenu] = useState(false);
   const [comfort, setComfort] = useState(false);
   useEffect(openSound, []);
   useEffect(() => {
     if (path !== "/recit") setMood(path === "/les-toits" ? "toits" : "site");
   }, [path]);
-  const links = done ? [...NAV, { href: "/les-toits", name: "Les toits", hint: "Certaines nuits" }] : NAV;
 
   return (
     <header className={css.bar} data-reading={path === "/recit" || undefined}>
@@ -41,7 +38,7 @@ export function Header({ moon }: { moon: React.ReactNode }) {
       <Dialog open={menu} onClose={() => setMenu(false)} title="Toutes les pages" kind="full">
         <nav aria-label="Toutes les pages" className={css.pages}>
           <ul>
-            {links.map((l, i) => (
+            {[...NAV, ROOFS].map((l, i) => (
               <li key={l.href} style={{ "--i": i } as React.CSSProperties}><Link href={l.href} aria-current={path === l.href ? "page" : undefined} onClick={() => setMenu(false)}><b>{l.name}</b><span>{l.hint}</span></Link></li>
             ))}
           </ul>

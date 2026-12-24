@@ -35,6 +35,16 @@ test("search engines get titles, structured data and a sitemap without the secre
   for (const f of ["/og.jpg", "/icon.svg", "/manifest.webmanifest"]) expect((await request.get(f)).status()).toBe(200);
 });
 
+test("the roofs are in the menu and the footer from the first visit", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Les toits", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Plus de pages" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /^Les toits/ }).click();
+  await expect(page).toHaveURL(/\/les-toits$/);
+  // The red scene is not announced anywhere on the way
+  await expect(page.locator("header, footer").getByText(/grenier|lucarne/i)).toHaveCount(0);
+});
+
 test("the ending stays hidden until the story is read", async ({ page }) => {
   await page.goto("/les-toits");
   await expect(page.getByRole("link", { name: "Aller au récit" })).toBeVisible();
