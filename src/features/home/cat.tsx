@@ -118,7 +118,6 @@ export function Cat() {
 
   return (
     <div className={css.cat}>
-      { }
       <img ref={img} src="/media/chat-1280.webp" srcSet={SRC.map((w) => `/media/chat-${w}.webp ${w}w`).join(", ")} sizes={SIZES} width={1600} height={900} alt="Un chat noir aux yeux bleu glacier vous regarde, de face, dans la pénombre." fetchPriority="high" />
       <canvas ref={canvas} aria-hidden="true" />
     </div>

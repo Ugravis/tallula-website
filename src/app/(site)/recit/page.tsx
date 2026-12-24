@@ -26,7 +26,6 @@ export default function Page() {
         commentsOpen={getSettings().commentsOpen}
         intro={
           <header className={css.cover}>
-            { }
             <figure aria-hidden="true"><img src="/media/chat-1280.webp" srcSet="/media/chat-800.webp 800w, /media/chat-1280.webp 1280w, /media/chat-1600.webp 1600w" sizes="62rem" width={1600} height={900} alt="" /></figure>
             <h1>Tallula</h1>
             <Rich text={t.intro} />
