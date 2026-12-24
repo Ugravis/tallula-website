@@ -1,0 +1,29 @@
+# Production stack. The image is built elsewhere and shipped by scripts/deploy.sh, see docs/deploy.md.
+# Settings come from a git-ignored .env next to this file (template: deploy/.env.example).
+# The site only listens on the loopback: put the host's web server in front of it.
+name: tallula
+
+services:
+  web:
+    image: tallula:${TALLULA_VERSION:-local}
+    build: .
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3400}:3000"
+    mem_limit: 384m
+    read_only: true
+    tmpfs: [/tmp, /app/.next/cache]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SITE_URL: ${SITE_URL:?set SITE_URL in .env}
+      PRODUCTION: ${PRODUCTION:-true}
+      NODE_OPTIONS: --max-old-space-size=256
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  data:
