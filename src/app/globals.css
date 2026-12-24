@@ -1,0 +1,114 @@
+/* Night by default. The dawn theme redefines the same names. */
+:root {
+  color-scheme: dark;
+  --bg: #05070d;
+  --bg-2: #0a0f1b;
+  --bg-3: #131a2b;
+  --ink: #e6ebf6;
+  --soft: #b3bdd2;
+  --mute: #8f9ab4;
+  --line: #26304a;
+  --field: #66738f;
+  --accent: #a9d3f5;
+  --lilac: #b6a4ea;
+  --warm: #f0b878;
+  --danger: #ff9c9c;
+  --on-accent: #07101c;
+  --veil: 5 7 13;
+  --size: 1;
+  --leading: 1.75;
+  --serif: var(--font-body), Georgia, serif;
+  --title: var(--font-title), Georgia, serif;
+  --read: var(--serif);
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --page: min(100% - 2.5rem, 76rem);
+}
+[data-theme="aube"] {
+  color-scheme: light;
+  --bg: #ece4f1;
+  --bg-2: #f7f2f9;
+  --bg-3: #ddd1e6;
+  --ink: #221a35;
+  --soft: #443a5c;
+  --mute: #5d5376;
+  --line: #c5b8d3;
+  --field: #7d7196;
+  --accent: #3a3f8f;
+  --lilac: #6541a8;
+  --warm: #8a4513;
+  --danger: #a01932;
+  --on-accent: #ffffff;
+  --veil: 236 228 241;
+}
+[data-contrast="true"] { --ink: #fff; --soft: #f2f5fc; --mute: #d5dcec; --line: #7886a5; --field: #a5b1cc; --bg: #000; --bg-2: #05070c; --accent: #c6e6ff; }
+[data-theme="aube"][data-contrast="true"] { --ink: #000; --soft: #140d24; --mute: #2b2141; --line: #6b5f83; --field: #4a3f61; --bg: #fdfbff; --bg-2: #fff; --accent: #1a1f6b; }
+[data-font="lisible"] { --read: var(--font-clear), Verdana, sans-serif; --serif: var(--font-clear), Verdana, sans-serif; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-color: var(--field) var(--bg); }
+body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 calc(1.125rem * var(--size)) / 1.6 var(--serif); transition: background-color 0.9s, color 0.9s; overflow-x: clip; }
+main { flex: 1; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: var(--title); font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.9rem, 8vw, 6rem); letter-spacing: -0.015em; }
+h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
+h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: currentColor; }
+img, svg, canvas { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+blockquote, figure, fieldset, dl, dd { margin: 0; padding: 0; border: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; }
+::selection { background: color-mix(in srgb, var(--lilac) 45%, transparent); }
+[hidden] { display: none !important; }
+
+.wrap { width: var(--page); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 100; top: 0.75rem; left: 0.75rem; padding: 0.7rem 1.1rem; background: var(--ink); color: var(--bg); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.lede { font-size: 1.22em; line-height: 1.55; color: var(--soft); max-width: 40rem; }
+.prose { max-width: 40rem; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { margin-top: 2em; font-size: 2rem; }
+.head { padding: clamp(8rem, 20vh, 12rem) 0 clamp(2.5rem, 6vw, 4.5rem); display: grid; gap: 1.5rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.65rem 1.5rem; border: 1px solid var(--field); border-radius: 99px; text-decoration: none; line-height: 1.25; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+.btn:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.btn.full { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.full:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.small { min-height: 2.5rem; padding: 0.4rem 1rem; font-size: 0.94em; }
+.icon { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; transition: background-color 0.3s; }
+.icon:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.icon svg { width: 1.3rem; height: 1.3rem; }
+.icon[aria-pressed="true"] { color: var(--accent); }
+
+.field { display: grid; gap: 0.4rem; }
+.field > span, .field > label { font-size: 0.94em; color: var(--soft); }
+.field input, .field textarea, .field select { width: 100%; padding: 0.75rem 0.9rem; background: var(--bg-2); border: 1px solid var(--field); border-radius: 6px; font-size: max(1rem, 1em); }
+.field textarea { resize: vertical; min-height: 7rem; line-height: 1.5; }
+.note { font-size: 0.92em; color: var(--mute); }
+.error { color: var(--danger); }
+
+/* A picture that follows the theme: the hidden one is never downloaded */
+[data-theme="nuit"] .of-dawn, html:not([data-theme]) .of-dawn, [data-theme="aube"] .of-night { display: none; }
+[data-done="true"] .if-unread, html:not([data-done]) .if-read { display: none; }
+
+dialog { color: inherit; border: 0; padding: 0; max-width: none; max-height: none; overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(var(--veil) / 0.72); }
+
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+@keyframes dawn { from { opacity: 0; } }
+.enter { animation: dawn 0.7s var(--ease); }
+/* Sections rise as they come into view, where the browser can do it alone */
+@supports (animation-timeline: view()) {
+  .rise { animation: arrive linear both; animation-timeline: view(); animation-range: entry 5% entry 45%; }
+}
+[data-calm="true"] *, [data-calm="true"] *::before, [data-calm="true"] *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { html:not([data-calm]) * { animation: none !important; transition: none !important; } }
+
+/* The story is for reading here, not for taking away */
+@media print { body > * { display: none !important; } body::after { content: "Ce récit se lit en ligne."; } }

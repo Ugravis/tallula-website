@@ -1,0 +1,10 @@
+/* A brick wall where the shop used to be; the outline of its door still glows a little */
+.wall { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: clip; isolation: isolate; margin-bottom: calc(-1 * clamp(5rem, 12vw, 9rem)); }
+.wall::before { content: ""; position: absolute; inset: 0; z-index: -2; background-color: #171821; background-image: linear-gradient(#0b0c13 3px, transparent 3px), linear-gradient(90deg, #0b0c13 3px, transparent 3px), linear-gradient(#0b0c13 3px, transparent 3px), linear-gradient(90deg, #0b0c13 3px, transparent 3px); background-size: 96px 72px, 96px 72px, 96px 72px, 96px 72px; background-position: 0 0, 0 0, 0 36px, 48px 36px; background-size: 100% 36px, 96px 72px, 100% 36px, 96px 72px; background-repeat: repeat; mask: radial-gradient(80% 90% at 72% 50%, #000, transparent); }
+.wall::before { background-image: conic-gradient(from 90deg at 3px 3px, transparent 90deg, #0b0c13 0), conic-gradient(from 90deg at 3px 3px, transparent 90deg, #0b0c13 0); background-size: 96px 72px, 96px 72px; background-position: 0 0, 48px 36px; }
+[data-theme="aube"] .wall::before { background-color: #d6c6db; background-image: conic-gradient(from 90deg at 3px 3px, transparent 90deg, #bfadc8 0), conic-gradient(from 90deg at 3px 3px, transparent 90deg, #bfadc8 0); }
+.door { position: absolute; z-index: -1; right: 12%; top: 50%; translate: 0 -46%; width: min(38vw, 19rem); aspect-ratio: 1 / 2; border-radius: 50% 50% 0 0 / 24% 24% 0 0; border: 2px solid #ffb469; box-shadow: 0 0 40px 4px rgb(255 160 80 / 0.5), inset 0 0 70px rgb(255 160 80 / 0.28); animation: fade 7s ease-in-out infinite alternate; }
+.door i { position: absolute; right: 10%; top: 54%; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #ffd9a8; }
+@keyframes fade { from { opacity: 0.75; } to { opacity: 0.07; } }
+.words { display: grid; gap: 1.5rem; padding-block: 8rem; }
+@media (max-width: 760px) { .door { opacity: 0.35; right: 4%; } }

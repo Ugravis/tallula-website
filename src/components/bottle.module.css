@@ -1,0 +1,3 @@
+.bottle { display: block; }
+.bottle img { width: 100%; height: auto; mix-blend-mode: lighten; }
+[data-theme="aube"] .bottle img { mix-blend-mode: multiply; }

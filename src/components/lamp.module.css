@@ -1,0 +1,7 @@
+@property --x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --y { syntax: "<percentage>"; inherits: true; initial-value: 46%; }
+.lamp { position: relative; overflow: hidden; transition: --x 0.35s ease-out, --y 0.35s ease-out; }
+.lamp > * { width: 100%; height: 100%; object-fit: cover; }
+.lamp::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), transparent 12%, rgb(var(--veil) / 0.45) 38%, rgb(var(--veil) / 0.86) 72%); }
+[data-theme="aube"] .lamp::after { background: radial-gradient(circle at var(--x) var(--y), rgb(255 236 214 / 0.18), transparent 34%, rgb(var(--veil) / 0.5) 80%); }
+[data-contrast="true"] .lamp::after { display: none; }
