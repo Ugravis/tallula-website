@@ -71,5 +71,4 @@ jobs:
           docker exec site node scripts/seed.mjs --demo
           for i in $(seq 1 20); do curl -fsS http://localhost:3000/recit -o page.html && break; sleep 1; done
           grep -q "ticket de tram" page.html
-          docker exec site node scripts/invite.mjs Test | grep -q /admin/invitation/
           docker exec site node scripts/backup.mjs

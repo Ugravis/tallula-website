@@ -1,5 +1,5 @@
 /* The desk: same colours as the site, a plain readable font, nothing that moves */
-.desk { --serif: var(--font-clear), Verdana, sans-serif; font: 400 1rem/1.55 var(--serif); flex: 1; padding-bottom: 6rem; }
+.desk { display: flex; flex-direction: column; --serif: var(--font-clear), Verdana, sans-serif; font: 400 1rem/1.55 var(--serif); flex: 1; padding-bottom: 6rem; }
 .desk h1 { font-size: clamp(2.2rem, 4vw, 3rem); }
 .desk h2 { font-size: 1.7rem; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; padding: 0.6rem clamp(1.25rem, 3vw, 2.5rem); border-bottom: 1px solid var(--line); background: var(--bg-2); }
@@ -11,7 +11,7 @@
 .end { margin-left: auto; display: flex; gap: 1.3rem; font-size: 0.95rem; }
 .end > *, .end button { min-height: 2.25rem; display: inline-flex; align-items: center; color: var(--soft); }
 .end button { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
-.main { width: min(100% - 2.5rem, 80rem); margin: 2.5rem auto 0; display: grid; gap: 2.5rem; }
+.main { width: min(100% - 2 * clamp(1.25rem, 5vw, 5rem), 80rem); margin: 2.5rem auto 0; display: grid; gap: 2.5rem; }
 .main > * { min-width: 0; }
 .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -37,6 +37,9 @@
 
 /* Door */
 .door { width: min(100% - 2.5rem, 24rem); margin: auto; padding-block: 4rem; display: grid; gap: 2rem; }
+.door h1 { text-align: center; }
+.door .row { justify-content: center; }
+.door .row .btn { width: 100%; }
 
 /* Story editor */
 .editor { display: grid; gap: 2.5rem; }

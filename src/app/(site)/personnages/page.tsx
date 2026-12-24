@@ -8,7 +8,7 @@ import css from "@/features/presences/presences.module.css";
 import { pageMeta } from "@/lib/seo";
 import { getTexts } from "@/server/texts";
 
-export const metadata = pageMeta("Les présences, personnages de la nouvelle", "Elle, lui, la chatte, l’enfant, la voisine du 15 : les personnages de Tallula évoqués par un objet, une odeur et un geste.", "/presences");
+export const metadata = pageMeta("Les personnages de la nouvelle", "Elle, lui, la chatte, l’enfant, la voisine du 15 : les personnages de Tallula évoqués par un objet, une odeur et un geste.", "/personnages");
 
 const VIEW: Record<(typeof PRESENCES)[number], [name: string, alt: string]> = {
   elle: ["barrette", "Une barrette argentée en forme de vague, couverte de strass."],
@@ -26,7 +26,7 @@ export default function Page() {
   const t = getTexts("presences");
   return (
     <>
-      <PageHead title="Les présences" intro={t.intro} path="/presences" />
+      <PageHead title="Les personnages" intro={t.intro} path="/personnages" />
       <VeilProvider>
         <ul className={`wrap ${css.list}`}>
           {PRESENCES.map((id) => (

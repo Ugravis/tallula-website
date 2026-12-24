@@ -5,6 +5,7 @@ import { ApiError, post } from "@/features/comments/api";
 import { blend, describe, FAMILIES, MAX_NOTES, NOTES, type NoteId, type Recipe } from "@/lib/perfume";
 import { ring } from "@/lib/sound";
 import { Flask } from "./flask";
+import { Field } from "@/components/field";
 import css from "./organ.module.css";
 
 export type Kept = { id: number; name: string; notes: Recipe; at: number };
@@ -84,7 +85,7 @@ export function Organ({ kept: initial, open, wallTitle }: { kept: Kept[]; open: 
           )}
           {open && used >= 2 && (
             <form onSubmit={keep} className={css.name}>
-              <div className="field"><label htmlFor="parfum">Son nom</label><input id="parfum" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={50} required autoComplete="off" /></div>
+              <Field><label htmlFor="parfum">Son nom</label><input id="parfum" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={50} required autoComplete="off" /></Field>
               <button className="btn full small" disabled={busy}>Garder ce parfum</button>
             </form>
           )}

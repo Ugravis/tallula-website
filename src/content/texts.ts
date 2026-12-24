@@ -33,17 +33,17 @@ export const TEXTS = {
     orgueTexte: ["Orgue : texte", "Douze flacons, douze notes. Chaque goutte change la couleur et l’accord. Quand le mélange vous plaît, donnez-lui un nom : personne d’autre ne pourra le prendre."],
     luneTitre: ["Lune : titre", "La lune de ce soir"],
     luneTexte: ["Lune : texte", "Ce site suit la vraie lune. Certaines choses ne se voient que lorsqu’elle disparaît."],
-    motsTitre: ["Mots pliés : titre", "Un mot plié dans un médaillon"],
-    motsTexte: ["Mots pliés : texte", "Les lecteurs laissent ici quelques lignes. Dépliez les leurs, glissez la vôtre."],
+    motsTitre: ["Livre d’or : titre", "Le livre d’or"],
+    motsTexte: ["Livre d’or : texte", "Une impression, une question, un merci. Lisez ce que les autres ont écrit, puis signez à votre tour."],
   }),
   recit: page("Le récit", "/recit", {
     intro: ["Texte d’ouverture", "À lire d’une traite ou en plusieurs nuits. Votre page sera gardée sur cet appareil."],
     finTitre: ["Fin : titre", "La lune est pleine"],
-    fin: ["Fin : texte", "Vous connaissez l’histoire. Certaines présences ont levé leur voile, et une porte s’est ouverte vers les toits."],
+    fin: ["Fin : texte", "Vous connaissez l’histoire. Certains personnages ont levé leur voile, et une porte s’est ouverte vers les toits."],
   }),
-  presences: page("Les présences", "/presences", {
-    intro: ["Introduction", "Ici, personne n’a de visage. Chacun est venu avec un objet, une odeur et un geste. Promenez la lumière pour les apercevoir."],
-    voile: ["Texte des présences voilées", "Une part de cette présence reste dans l’ombre jusqu’à la dernière page."],
+  presences: page("Les personnages", "/personnages", {
+    intro: ["Introduction", "Neuf personnages, et aucun visage. Chacun est venu avec un objet, une odeur et un geste. Promenez la lumière pour les apercevoir."],
+    voile: ["Texte des personnages voilés", "Une part de ce personnage reste dans l’ombre jusqu’à la dernière page."],
     ...flat(
       {
         elle: presence("Elle", "Une barrette en forme de vague", "Une peau au réveil, des draps tièdes", "Compter les billets sur la table", "Brune, les yeux bleus, une rougeur au décolleté quand elle a peur. Au collège, elle voulait être un persan blanc. Elle a payé pour être un chat noir, avec l’argent d’un beau voyage qu’elle n’aurait fait avec personne."),
@@ -111,9 +111,9 @@ export const TEXTS = {
       { nom: "titre", auteur: "auteur et date", texte: "texte" },
     ),
   }),
-  mots: page("Les mots pliés", "/mots-plies", {
+  mots: page("Le livre d’or", "/livre-d-or", {
     intro: ["Introduction", "Ce qui vous reste du récit, une question, un merci. Un pseudo suffit, votre mot rejoint aussitôt les autres."],
-    vide: ["Quand il n’y a aucun mot", "Le médaillon est encore vide. Le premier mot sera le vôtre."],
+    vide: ["Quand il n’y a aucun mot", "La première page est encore blanche. Elle est pour vous."],
   }),
   toits: page("Les toits", "/les-toits", {
     ferme: ["Avant la fin de la lecture", "On n’arrive pas ici par hasard. Le chemin passe par la dernière page du récit."],
@@ -121,16 +121,16 @@ export const TEXTS = {
     scene: ["Quand la nuit est sans lune", "Ne bougez pas. Ils sont là."],
   }),
   autrice: page("L’autrice", "/autrice", {
-    titre: ["Titre", "Une signature, pas un nom"],
-    texte: ["Texte", "L’autrice de *Tallula* a choisi de rester anonyme. Son écriture suffit aux présentations."],
-    instagram: ["Phrase devant le lien Instagram", "Elle publie d’autres textes sur Instagram."],
+    titre: ["Titre", "J’écris sans dire mon nom"],
+    texte: ["Texte", "J’ai écrit *Tallula* et j’ai choisi de rester anonyme. Je préfère que mes personnages fassent les présentations."],
+    instagram: ["Phrase devant le lien Instagram", "Je publie d’autres textes sur Instagram."],
   }),
   accessibilite: page("Accessibilité", "/accessibilite", {
     texte: ["Texte", "Ce site a été conçu pour être lu par le plus grand nombre. Il se parcourt au clavier et au lecteur d’écran, le texte s’agrandit, les contrastes se renforcent et les mouvements s’arrêtent.\n\nIl vise le niveau AA des règles internationales WCAG 2.2. Des contrôles automatiques et manuels ont été menés pendant sa fabrication, mais il n’a pas fait l’objet d’un audit officiel."],
   }),
   mentions: page("Mentions légales", "/mentions-legales", {
-    edition: ["Édition", "Ce site est édité à titre non professionnel par une personne qui a choisi de garder l’anonymat, comme la loi pour la confiance dans l’économie numérique le permet. Son identité est connue de l’hébergeur."],
-    droits: ["Droits d’auteur", "Le texte de *Tallula* est protégé par le droit d’auteur. Il est offert à la lecture sur ce site uniquement. Toute reproduction, diffusion, adaptation ou utilisation pour entraîner un système d’intelligence artificielle est interdite sans l’accord écrit de l’autrice. Une courte citation reste permise, avec la mention du titre et un lien vers ce site."],
+    edition: ["Édition", "J’édite ce site à titre non professionnel et j’ai choisi de garder l’anonymat, comme la loi pour la confiance dans l’économie numérique le permet. Mon identité est connue de l’hébergeur."],
+    droits: ["Droits d’auteur", "Le texte de *Tallula* est protégé par le droit d’auteur. Il est offert à la lecture sur ce site uniquement. Toute reproduction, diffusion, adaptation ou utilisation pour entraîner un système d’intelligence artificielle est interdite sans mon accord écrit. Une courte citation reste permise, avec la mention du titre et un lien vers ce site."],
     images: ["Images et sons", "Les images ont été créées pour ce site, par modélisation 3D et génération assistée. La musique et les ambiances sonores ont été composées pour lui."],
   }),
   introuvable: page("Page introuvable", "/boutique-introuvable", {

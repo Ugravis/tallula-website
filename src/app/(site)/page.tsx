@@ -93,7 +93,7 @@ export default function Home() {
         <div className={css.block}>
           <h2>{t.motsTitre}</h2>
           <p><Inline text={t.motsTexte} /></p>
-          <Link className="btn" href="/mots-plies">Lire et écrire</Link>
+          <Link className="btn" href="/livre-d-or">Lire et écrire</Link>
         </div>
         {notes.length > 0 && <ul>{notes.map((n) => <li key={n.id}><Folded name={n.name} body={n.body} date={day(n.at)} staff={n.staff} /></li>)}</ul>}
       </section>

@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/recit", "/presences", "/cabinet", "/orgue-a-parfums", "/quartier", "/echos", "/mots-plies", "/les-toits", "/autrice", "/accessibilite", "/mentions-legales", "/confidentialite", "/nulle-part"];
-const prefer = (page: Page, prefs: object) => page.addInitScript((p) => localStorage.setItem("tallula-reglages", p), JSON.stringify({ calm: true, ...prefs }));
+const PAGES = ["/", "/recit", "/personnages", "/cabinet", "/orgue-a-parfums", "/quartier", "/echos", "/livre-d-or", "/les-toits", "/autrice", "/accessibilite", "/mentions-legales", "/confidentialite", "/nulle-part"];
+const prefer = (page: Page, prefs: object) => page.addInitScript((p) => localStorage.setItem("tallula-confort", p), JSON.stringify({ calm: true, ...prefs }));
 /** Forms sent within two seconds are taken for robots. */
 const human = (page: Page) => page.waitForTimeout(2100);
 
@@ -44,11 +44,11 @@ test("the ending stays hidden until the story is read", async ({ page }) => {
 
 test("a reader leaves a word, gets an answer slot and it shows at once", async ({ page }, info) => {
   const body = `Un mot de test ${info.project.name} ${Date.now()}`;
-  await page.goto("/mots-plies");
+  await page.goto("/livre-d-or");
   await page.getByLabel("Pseudo").fill("Lectrice");
   await page.getByLabel("Votre mot").fill(body);
   await human(page);
-  await page.getByRole("button", { name: "Plier et déposer" }).click();
+  await page.getByRole("button", { name: "Signer" }).click();
   await expect(page.getByText("Votre message est publié.")).toBeVisible();
   await page.reload();
   await expect(page.getByText(body)).toHaveCount(1);

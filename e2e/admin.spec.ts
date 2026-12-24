@@ -1,9 +1,7 @@
-import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
-const { token } = JSON.parse(readFileSync("data/e2e.json", "utf8")) as { token: string };
 const PASSWORD = "une-phrase-de-test";
 
 test("admin pages are closed to visitors", async ({ page }) => {
@@ -13,20 +11,20 @@ test("admin pages are closed to visitors", async ({ page }) => {
   }
 });
 
-test("an invited person signs in, edits, moderates and restores", async ({ page }) => {
+test("an editor signs in, edits, moderates and restores", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto(`/admin/invitation/${token}`);
-  await page.getByLabel(/^Mot de passe/).fill(PASSWORD);
-  await page.getByLabel("Une deuxième fois").fill(PASSWORD);
+  await page.goto("/admin/connexion");
+  await page.getByRole("button", { name: "Entrer" }).click();
+  await expect(page.getByText("Ce champ est à remplir.").first()).toBeVisible();
+  await page.getByLabel("Nom").fill("Testeuse");
+  await page.getByLabel("Mot de passe").fill(PASSWORD);
   await page.getByRole("button", { name: "Entrer" }).click();
   await expect(page.getByRole("heading", { name: "Fréquentation" })).toBeVisible();
-  await page.goto(`/admin/invitation/${token}`);
-  await expect(page.getByRole("heading", { name: "Lien expiré" })).toBeVisible();
 
   const problems: string[] = [];
   for (const theme of ["nuit", "aube"])
     for (const p of ["/admin", "/admin/recit", "/admin/recit/versions", "/admin/recit/versions/1", "/admin/textes/presences", "/admin/moderation?voir=all", "/admin/reglages"]) {
-      await page.evaluate((t) => localStorage.setItem("tallula-reglages", JSON.stringify({ theme: t, calm: true })), theme);
+      await page.evaluate((t) => localStorage.setItem("tallula-confort", JSON.stringify({ theme: t, calm: true })), theme);
       await page.goto(p);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-${theme}-${p.replace(/\W+/g, "-")}.png` });
@@ -63,15 +61,15 @@ test("an invited person signs in, edits, moderates and restores", async ({ page 
   await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await expect(page.getByText(/Signature enregistrée/)).toBeVisible();
   const reader = await page.context().browser()!.newPage({ extraHTTPHeaders: { "x-forwarded-for": "203.0.113.9" } });
-  await reader.goto("/mots-plies");
+  await reader.goto("/livre-d-or");
   await reader.getByLabel("Pseudo").fill("La plume");
   await reader.getByLabel("Votre mot").fill("Je me fais passer pour quelqu’un.");
   await reader.waitForTimeout(2100); // Faster than that is taken for a robot
-  await reader.getByRole("button", { name: "Plier et déposer" }).click();
+  await reader.getByRole("button", { name: "Signer" }).click();
   await expect(reader.getByText(/pseudo est réservé/)).toBeVisible();
   await reader.getByLabel("Pseudo").fill("Curieux");
   await reader.getByLabel("Votre mot").fill("Message à modérer");
-  await reader.getByRole("button", { name: "Plier et déposer" }).click();
+  await reader.getByRole("button", { name: "Signer" }).click();
   await expect(reader.getByText("Votre message est publié.")).toBeVisible();
   await page.goto("/admin/moderation?voir=all&q=mod%C3%A9rer");
   await page.getByText("Répondre", { exact: true }).click();

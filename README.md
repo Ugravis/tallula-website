@@ -17,9 +17,8 @@ The repository holds no story. The manuscript, the text and everything about its
 ```bash
 nvm use
 pnpm install
-cp .env.example .env.local
+cp .env.example .env.local      # fill the admin logins and passwords here
 pnpm db:seed                    # story from private/, or the demo text
-pnpm admin:invite "Your name"   # prints a one-time link to choose a password
 pnpm dev                        # http://localhost:3000
 ```
 
@@ -45,7 +44,7 @@ The story format, one paragraph per block, is described at the top of `src/lib/s
 
 ## Privacy
 
-Audience figures use a mark that changes every day; no address is stored. Admin accesses are created by invitation. The policy shown to readers is `src/app/(site)/confidentialite/page.tsx`: change it with the code.
+Audience figures use a mark that changes every day; no address is stored. The two admin accesses are set in the environment, never in the code. The policy shown to readers is `src/app/(site)/confidentialite/page.tsx`: change it with the code.
 
 ## Workflow
 

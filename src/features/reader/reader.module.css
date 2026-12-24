@@ -16,12 +16,12 @@
 [data-theme="aube"] .sky [data-tint="nuit"] { background: radial-gradient(75% 60% at 50% 105%, #cdb9ee, transparent 72%); }
 [data-contrast="true"] .sky { display: none; }
 
-.text { width: min(100% - 2.5rem, 41rem); margin-inline: auto; font: calc(1.22rem * var(--size)) / var(--leading) var(--read); font-optical-sizing: auto; }
+.text { width: min(100% - 2 * var(--gutter), 41rem); margin-inline: auto; font: calc(1.22rem * var(--size)) / var(--leading) var(--read); font-optical-sizing: auto; }
 .scene { padding-top: clamp(5rem, 14vh, 8rem); scroll-margin-top: 0; }
 .voice { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2.2rem; font: 1.5rem/1 var(--title); color: var(--mute); }
 .line { position: relative; }
 .line p { scroll-margin-top: 6rem; hanging-punctuation: first; overflow-wrap: break-word; }
-.line + .line { margin-top: 0.95em; }
+.line + .line { margin-top: 1.25em; }
 .first::first-letter { float: left; font: 4.1em/0.74 var(--title); padding: 0.07em 0.09em 0 0; color: var(--accent); }
 .verse { white-space: pre-line; font: calc(clamp(1.5rem, 3.4vw, 2.1rem) * var(--size)) / 1.62 var(--title); padding-left: clamp(0rem, 6vw, 4rem); }
 [data-font="lisible"] .verse { font-family: var(--read); font-size: calc(1.3rem * var(--size)); }
@@ -63,5 +63,5 @@
 .cover figure { width: min(78vw, 25rem); aspect-ratio: 25 / 7; overflow: hidden; border-radius: 50%; mask: radial-gradient(closest-side, #000 55%, transparent); }
 .cover figure img { width: 250%; height: auto; max-width: none; margin: -56% 0 0 -76%; }
 .cover p { max-width: 30rem; color: var(--soft); }
-.end { width: min(100% - 2.5rem, 41rem); margin: clamp(6rem, 18vh, 10rem) auto 0; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
+.end { width: min(100% - 2 * var(--gutter), 41rem); margin: clamp(6rem, 18vh, 10rem) auto 0; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
 .end > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }

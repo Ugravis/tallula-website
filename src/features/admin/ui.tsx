@@ -15,17 +15,7 @@ export function ActionForm({ action, submit, children, small }: { action: Action
     <form action={run} className={css.form}>
       {children}
       <div className={css.row}><button className={`btn full ${small ? "small" : ""}`} disabled={busy}>{submit}</button><Say result={result} /></div>
-      {result?.link && <Copy text={result.link} />}
     </form>
-  );
-}
-function Copy({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <div className={css.copy}>
-      <input readOnly value={text} aria-label="Lien d’invitation" onFocus={(e) => e.target.select()} />
-      <button type="button" className="btn small" onClick={() => navigator.clipboard.writeText(text).then(() => setDone(true), () => {})}>{done ? "Copié" : "Copier"}</button>
-    </div>
   );
 }
 /** One click, or two when `confirm` says what is about to happen. */

@@ -18,7 +18,7 @@ export default function Page() {
         <h2>Les messages et les parfums</h2>
         <p>Un message publié contient votre pseudo, votre texte et sa date. Pour lutter contre les abus, une empreinte chiffrée de votre adresse IP lui est associée pendant un an, puis effacée. Elle ne permet pas de retrouver l’adresse. Les messages restent en ligne tant que le site existe, ou jusqu’à leur retrait.</p>
         <h2>Vos droits</h2>
-        <p>Vous pouvez demander la copie ou la suppression d’un message que vous avez écrit. {contact ? <>Écrivez à {contact}.</> : <>Utilisez le bouton « Signaler » sous le message, ou laissez un mot sur la page <Link href="/mots-plies">Les mots pliés</Link>.</>} En cas de difficulté, vous pouvez saisir la CNIL.</p>
+        <p>Vous pouvez demander la copie ou la suppression d’un message que vous avez écrit. {contact ? <>Écrivez à {contact}.</> : <>Utilisez le bouton « Signaler » sous le message, ou laissez un mot sur la page <Link href="/livre-d-or">Le livre d’or</Link>.</>} En cas de difficulté, vous pouvez saisir la CNIL.</p>
       </div></div>
     </>
   );

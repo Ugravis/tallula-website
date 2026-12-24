@@ -12,7 +12,7 @@ Web server :443 (Let's Encrypt)  →  127.0.0.1:3400  web (Next.js)  →  volume
 
 ## First install (once)
 
-1. Create the folder and the settings, then fill `SITE_URL`:
+1. Create the folder and the settings, then fill `SITE_URL` and the two admin accesses:
    ```bash
    ssh <server> 'mkdir -p /opt/tallula && chmod 700 /opt/tallula'
    scp deploy/.env.example <server>:/opt/tallula/.env
@@ -31,12 +31,8 @@ Web server :443 (Let's Encrypt)  →  127.0.0.1:3400  web (Next.js)  →  volume
    ```
    Nginx: `proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto https;`
    Keep access logs short, or without addresses, to stay true to the privacy page.
-4. Create the two accesses. Each command prints a link, valid 7 days and usable once, where the person picks their own password:
-   ```bash
-   dc exec web node scripts/invite.mjs "<name>"
-   ```
-5. In the admin, under *Réglages*, fill the hosting company and the public contact: the legal notice needs them. Then submit `/sitemap.xml` to the search engines.
-6. Daily backup (30 kept, inside the volume; copy them elsewhere too):
+4. In the admin, under *Réglages*, fill the hosting company and the public contact: the legal notice needs them. Then submit `/sitemap.xml` to the search engines.
+5. Daily backup (30 kept, inside the volume; copy them elsewhere too):
    ```bash
    echo '30 3 * * * root cd /opt/tallula && docker compose -f docker-compose.prod.yml exec -T web node scripts/backup.mjs' > /etc/cron.d/tallula-backup
    ```
@@ -49,7 +45,7 @@ On the server, in `/opt/tallula`; `dc` stands for `docker compose -f docker-comp
 |---|---|
 | Deploy a version (from its tag) | `DEPLOY_HOST=<server> scripts/deploy.sh` |
 | Status, logs | `dc ps`, `dc logs -f --tail 100 web` |
-| Lost password | `dc exec web node scripts/invite.mjs "<same name>"` |
+| Change a login or a password | edit `.env`, then `dc up -d web`; the sessions of that person close |
 | Backup now | `dc exec web node scripts/backup.mjs` |
 | Get a backup | `dc cp web:/data/backups/<file> .` |
 | Restore | `dc stop web`, then `dc run --rm --no-deps web sh -c 'rm -f /data/site.db-*; cp /data/backups/<file> /data/site.db'`, then `dc start web` |

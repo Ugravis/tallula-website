@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { acceptInvite, closeSession, invite, invited, login, openSession, userOf } from "@/server/auth";
+import { closeSession, login, openSession, userOf } from "@/server/auth";
 import { dashboard, record, sourceOf } from "@/server/audience";
 import { addComment, ban, bookComments, moderationList, passageThreads, report, setStatus, suspicion } from "@/server/comments";
 import { db } from "@/server/db";
@@ -16,22 +16,28 @@ beforeEach(() => {
 });
 
 describe("access", () => {
-  it("lets an invited person choose a password, once", async () => {
-    const t = invite("Ada");
-    expect(invited(t)?.name).toBe("Ada");
-    expect(await acceptInvite(t, "court")).toBeNull();
-    expect((await acceptInvite(t, "une phrase assez longue"))?.name).toBe("Ada");
-    expect(await acceptInvite(t, "une phrase assez longue")).toBeNull();
-    expect(await login("ada", "une phrase assez longue")).not.toBeNull();
-    expect(await login("ada", "une autre phrase longue")).toBeNull();
-    expect(await login("inconnue", "une phrase assez longue")).toBeNull();
+  beforeEach(() => {
+    Object.assign(process.env, { ADMIN_LOGIN: "Ada", ADMIN_PASSWORD: "une phrase assez longue", AUTHOR_LOGIN: "Bea", AUTHOR_PASSWORD: "court" });
   });
-  it("opens and closes sessions without storing the token", async () => {
-    const user = (await acceptInvite(invite("Ada"), "une phrase assez longue"))!;
+  it("knows only the accounts of the environment", () => {
+    expect(login("ada", "une phrase assez longue")?.name).toBe("Ada");
+    expect(login("ada", "une autre phrase longue")).toBeNull();
+    expect(login("inconnue", "une phrase assez longue")).toBeNull();
+    expect(login("", "")).toBeNull();
+    expect(login("Bea", "court")).toBeNull();
+    expect(JSON.stringify(db().all("SELECT * FROM users"))).not.toContain("phrase");
+  });
+  it("opens and closes sessions without storing the token", () => {
+    const user = login("Ada", "une phrase assez longue")!;
     const t = openSession(user.id);
     expect(userOf(t)?.id).toBe(user.id);
     expect(JSON.stringify(db().all("SELECT * FROM sessions"))).not.toContain(t);
     closeSession(t);
+    expect(userOf(t)).toBeNull();
+  });
+  it("closes the sessions of a password that changed", () => {
+    const t = openSession(login("Ada", "une phrase assez longue")!.id);
+    process.env.ADMIN_PASSWORD = "une phrase toute neuve";
     expect(userOf(t)).toBeNull();
   });
 });

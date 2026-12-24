@@ -39,8 +39,8 @@ export default function Page() {
             <Rich text={t.fin} />
             <div>
               <Link className="btn full" href="/les-toits">Monter sur les toits</Link>
-              <Link className="btn" href="/mots-plies">Laisser un mot</Link>
-              <Link className="btn" href="/presences">Revoir les présences</Link>
+              <Link className="btn" href="/livre-d-or">Laisser un mot</Link>
+              <Link className="btn" href="/personnages">Revoir les personnages</Link>
             </div>
           </section>
         }

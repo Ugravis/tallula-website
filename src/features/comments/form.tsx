@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, post, type Comment } from "./api";
+import { Field } from "@/components/field";
 import css from "./comments.module.css";
 
 type Props = {
@@ -42,8 +43,8 @@ export function CommentForm({ passage, parentId, label = "Votre message", submit
   };
   return (
     <form className={css.form} onSubmit={send}>
-      <div className="field"><label htmlFor={`${id}n`}>Pseudo</label><input id={`${id}n`} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoComplete="nickname" /></div>
-      <div className="field"><label htmlFor={`${id}b`}>{label}</label><textarea id={`${id}b`} value={body} onChange={(e) => setBody(e.target.value)} minLength={2} maxLength={1500} required autoFocus={autoFocus} aria-describedby={`${id}c`} /></div>
+      <Field><label htmlFor={`${id}n`}>Pseudo</label><input id={`${id}n`} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoComplete="nickname" /></Field>
+      <Field><label htmlFor={`${id}b`}>{label}</label><textarea id={`${id}b`} value={body} onChange={(e) => setBody(e.target.value)} minLength={2} maxLength={1500} required autoFocus={autoFocus} aria-describedby={`${id}c`} /></Field>
       <div className={css.trap} aria-hidden="true"><label>Ne pas remplir<input name="site" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={css.send}>
         <button className="btn full small" disabled={state.kind === "busy"}>{state.kind === "busy" ? "Envoi…" : submit}</button>

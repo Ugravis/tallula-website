@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:scripts": "esbuild scripts/seed.ts scripts/invite.ts scripts/backup.ts --bundle --platform=node --format=esm --conditions=react-server --out-extension:.js=.mjs --outdir=dist",
+    "build:scripts": "esbuild scripts/seed.ts scripts/backup.ts --bundle --platform=node --format=esm --conditions=react-server --out-extension:.js=.mjs --outdir=dist",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
@@ -18,7 +18,6 @@
     "e2e": "playwright test",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "db:backup": "tsx --conditions=react-server scripts/backup.ts",
-    "admin:invite": "tsx --conditions=react-server scripts/invite.ts",
     "assets": "python3 assets/process.py",
     "check:private": "tsx --conditions=react-server scripts/check-private.ts",
     "verify": "pnpm check:private && pnpm typecheck && pnpm lint && pnpm test && pnpm build"

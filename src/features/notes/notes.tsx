@@ -14,7 +14,7 @@ export function Notes({ initial, open, empty }: { initial: Comment[]; open: bool
   const add = (c: Comment) => setAll((list) => [c, ...list]);
   return (
     <div className={`wrap ${css.page}`}>
-      {open ? <div className={css.write}><h2>Écrire un mot</h2><CommentForm label="Votre mot" submit="Plier et déposer" onSent={add} /></div> : <p className="note">Les mots sont fermés pour le moment.</p>}
+      {open ? <div className={css.write}><h2>Signer le livre d’or</h2><CommentForm label="Votre mot" submit="Signer" onSent={add} /></div> : <p className="note">Le livre d’or est fermé pour le moment.</p>}
       {roots.length ? (
         <ul className={css.list} aria-label="Mots des lecteurs">
           {roots.map((c) => {

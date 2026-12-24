@@ -15,7 +15,7 @@ export function Report({ id }: { id: number }) {
 
 export const CommentItem = ({ comment: c, children }: { comment: Comment; children?: React.ReactNode }) => (
   <article className={css.item} data-reply={c.parentId !== null || undefined}>
-    <header><b>{c.name}</b>{c.staff && <span className={css.badge}>L’autrice</span>}<time dateTime={new Date(c.at).toISOString()}>{day(c.at)}</time></header>
+    <header><b>{c.name}</b>{c.staff && <span className={css.badge}>Équipe du site</span>}<time dateTime={new Date(c.at).toISOString()}>{day(c.at)}</time></header>
     <p>{c.body}</p>
     <footer>{children}{!c.staff && <Report id={c.id} />}</footer>
   </article>
