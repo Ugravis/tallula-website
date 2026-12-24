@@ -44,7 +44,7 @@ export default function Home() {
 
       <section className={`wrap ${css.pact}`} aria-label="L’histoire">
         <p className="rise"><Inline text={t.pacte} /></p>
-        {t.citation && <blockquote className="rise">« <Inline text={t.citation} /> »</blockquote>}
+        {t.citation && <blockquote className="rise">«&nbsp;<Inline text={t.citation} />&nbsp;»</blockquote>}
       </section>
 
       <section className={css.gate}>

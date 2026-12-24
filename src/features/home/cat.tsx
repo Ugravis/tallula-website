@@ -5,7 +5,7 @@ import { FRAGMENT, VERTEX } from "./cat-shader";
 import css from "./home.module.css";
 
 const SRC = [800, 1280, 1600];
-const SIZES = "(max-width: 760px) 180vw, 110vw";
+const SIZES = "(max-width: 700px) 36rem, (max-width: 760px) 180vw, 110vw";
 
 /** The cat of the first screen. The picture alone is enough; WebGL adds the light, the gaze and the blinking. */
 export function Cat() {
@@ -118,7 +118,6 @@ export function Cat() {
 
   return (
     <div className={css.cat}>
-      { }
       <img ref={img} src="/media/chat-1280.webp" srcSet={SRC.map((w) => `/media/chat-${w}.webp ${w}w`).join(", ")} sizes={SIZES} width={1600} height={900} alt="Un chat noir aux yeux bleu glacier vous regarde, de face, dans la pénombre." fetchPriority="high" />
       <canvas ref={canvas} aria-hidden="true" />
     </div>

@@ -56,9 +56,12 @@ function Stars({ many, cats }: { many: boolean; cats: boolean }) {
     const draw = (t: number) => {
       if (!calm) raf = requestAnimationFrame(draw);
       g.clearRect(0, 0, w, h);
+      const roof = Math.max(w * 0.34, h * 0.51);
       if (theme === "nuit") {
+        const skyline = h - roof * 0.66;
         g.fillStyle = "#dfeaff";
         for (const s of stars) {
+          if (s.y * h > skyline) continue;
           g.globalAlpha = (0.25 + 0.75 * s.s) * (0.72 + 0.28 * Math.sin(t / 700 + s.p * 9));
           g.beginPath();
           g.arc(s.x * w, s.y * h, 0.45 + s.s * 1.25, 0, 7);
@@ -67,7 +70,6 @@ function Stars({ many, cats }: { many: boolean; cats: boolean }) {
         g.globalAlpha = 1;
       }
       if (!cats) return;
-      const roof = Math.max(w * 0.34, h * 0.51);
       const y = h - roof * 0.045;
       const size = Math.min(150, Math.max(74, w * 0.085));
       const span = w + size * 7;

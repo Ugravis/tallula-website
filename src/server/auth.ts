@@ -3,7 +3,14 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { db } from "./db";
 
-const derive = promisify(scrypt) as (p: string, s: Buffer, n: number, o: object) => Promise<Buffer>;
+const scryptAsync = promisify(scrypt) as (p: string, s: Buffer, n: number, o: object) => Promise<Buffer>;
+let queue: Promise<unknown> = Promise.resolve();
+/** One at a time: each takes 64 MB, and a burst of sign-in attempts must not exhaust a small server. */
+const derive: typeof scryptAsync = (...args) => {
+  const next = queue.then(() => scryptAsync(...args));
+  queue = next.catch(() => {});
+  return next;
+};
 const COST = { N: 2 ** 16, r: 8, p: 1, maxmem: 128 * 1024 * 1024 };
 const DAY = 864e5;
 export const SESSION_DAYS = 14;
