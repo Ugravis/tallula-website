@@ -47,3 +47,36 @@ export function describe(recipe: Recipe): string {
   const s = parts.join(", ").replace(", et,", " et,");
   return `${s[0]!.toUpperCase()}${s.slice(1)}.`;
 }
+
+/** Black or white, whichever reads best on a colour (at least 4.5 to 1 on any of them). */
+export function inkOn(hex: string): "#000" | "#fff" {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.179 ? "#000" : "#fff";
+}
+
+/** What draws each character to a perfume. The one who is drawn the most gives an opinion. */
+const TASTES = {
+  elle: { peau: 3, rose: 2 },
+  chatte: { pluie: 3, peau: 1 },
+  lui: { cacao: 3, patchouli: 2, papier: 1 },
+  biscuits: { encens: 3, santal: 2, cedre: 2 },
+  boutique: { amande: 3, vanille: 2, rose: 1 },
+  enfant: { vanille: 3, peau: 1 },
+  sonne: { cedre: 3, pluie: 2 },
+  quinze: { glycine: 3, papier: 3 },
+  dix: { rose: 3, patchouli: 2, glycine: 1 },
+} as const satisfies Record<string, Recipe>;
+export type Judge = keyof typeof TASTES;
+export const JUDGES = Object.keys(TASTES) as Judge[];
+
+/** Always the same judge for the same recipe; `strong` when the bottle is well filled. */
+export function judge(recipe: Recipe): { who: Judge; strong: boolean } | null {
+  const poured = Object.entries(recipe) as [NoteId, number][];
+  if (poured.length < 2) return null;
+  const drops = poured.reduce((n, [, d]) => n + d, 0);
+  const score = (j: Judge) => poured.reduce((n, [id, d]) => n + d * ((TASTES[j] as Recipe)[id] ?? 0), 0);
+  return { who: JUDGES.reduce((a, b) => (score(b) > score(a) ? b : a)), strong: drops > 5 };
+}

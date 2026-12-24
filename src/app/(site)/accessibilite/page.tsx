@@ -19,7 +19,7 @@ export default function Page() {
         <h2>Au clavier</h2>
         <p>La touche Tab parcourt les liens et les boutons, Échap ferme les panneaux. Sur la page du récit, activez « Traces des lecteurs » pour commenter un paragraphe sans souris : un bouton apparaît alors à côté de chacun.</p>
         <h2>Sons</h2>
-        <p>Aucun son ne démarre sans votre geste. L’ambiance n’apporte aucune information nécessaire à la lecture.</p>
+        <p>L’ambiance sonore commence à votre premier geste sur le site. Le haut-parleur, en haut de page et dans la barre de lecture, la coupe ou règle son volume, et votre choix est gardé. Elle n’apporte aucune information nécessaire à la lecture.</p>
         <h2>Limites connues</h2>
         <p>La carte du quartier et l’orgue à parfums reposent en partie sur la couleur et le son. Leurs textes disent la même chose autrement.</p>
         {contact && <><h2>Signaler un problème</h2><p>Écrivez-nous : {contact}</p></>}

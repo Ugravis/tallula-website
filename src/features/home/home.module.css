@@ -1,17 +1,6 @@
 .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; }
 /* The stage keeps the shape of the drawing. Wide screens show it on the right, tall ones above the words */
 .stage { position: absolute; z-index: -1; top: 3.4rem; right: max(-7vw, -7rem); height: max(100svh, 40rem); width: auto; mask: linear-gradient(#000 74%, transparent 93%); }
-.eyes { overflow: visible; }
-.white { fill: #0b2a4a; }
-.iris0 { fill: #7fd4ff; }
-.iris1 { fill: #4db4f4; }
-.iris2 { fill: #a9e5ff; }
-.iris3 { fill: #5fc3fb; }
-.slit { fill: #05040c; }
-.spark { fill: #fff; }
-.pupil { translate: var(--gx, 0) var(--gy, 0); transition: translate 0.28s var(--ease); }
-.eye { animation: blink 6.5s infinite; }
-@keyframes blink { 0%, 93%, 97%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.06); } }
 /* Light walking behind the glass */
 .sweep { position: absolute; inset: 0; mask: url("/media/ciel-nuit-800.avif") 0 0 / 100% 100%; }
 .sweep i { position: absolute; left: 56.25%; top: 45.4%; width: 170%; aspect-ratio: 1; margin: -85% 0 0 -85%; background: conic-gradient(transparent 0 8%, rgb(255 250 230 / 0.42) 15%, transparent 22% 52%, rgb(255 230 250 / 0.3) 60%, transparent 68%); animation: turn 38s linear infinite; }
@@ -29,6 +18,16 @@
   .words h1 { font-size: clamp(4.6rem, 24vw, 11rem); }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) { .words h1 { font-size: 6rem; } .words { padding-top: 5rem; } }
+
+.hour { padding-block: clamp(4rem, 10vw, 7rem); background: radial-gradient(60% 75% at 50% 50%, color-mix(in srgb, #1c4f86 45%, var(--bg)), var(--bg)); animation: dawn 2.4s; }
+[data-theme="aube"] .hour { background: radial-gradient(60% 75% at 50% 50%, #cfe0f7, var(--bg)); }
+.hour > div { display: grid; justify-items: center; gap: 1.5rem; }
+.hour svg { width: 5rem; fill: #7fd4ff; animation: doze 6s infinite; }
+[data-theme="aube"] .hour svg { fill: #2f6fc4; }
+.hour ellipse { fill: #05040c; }
+@keyframes doze { 0%, 60%, 66%, 100% { transform: scaleY(1); } 63% { transform: scaleY(0.05); } }
+.hour h2 { text-align: center; }
+.hour :global(.prose) { font-size: 1.12em; line-height: 1.75; }
 
 .pact { padding-block: clamp(6rem, 16vw, 12rem); display: grid; gap: 3.5rem; }
 .pact > p { font: clamp(1.75rem, 4.3vw, 3.5rem)/1.28 var(--title); max-width: 24em; }
@@ -58,7 +57,7 @@
 .organ { padding-top: clamp(6rem, 14vw, 10rem); display: grid; gap: 3rem; align-items: center; }
 .bottles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem clamp(1rem, 4vw, 3rem); max-width: 30rem; }
 .moon { padding-top: clamp(6rem, 14vw, 10rem); display: grid; gap: 2.5rem 5rem; align-items: center; justify-items: center; }
-.moon figure { width: min(62vw, 21rem); aspect-ratio: 1; }
+.moon figure { position: relative; width: min(62vw, 21rem); aspect-ratio: 1; }
 .moon dl { display: grid; gap: 0.35rem; color: var(--soft); }
 .moon dl div { display: flex; flex-wrap: wrap; gap: 0 0.6rem; }
 .moon dt { color: var(--mute); }

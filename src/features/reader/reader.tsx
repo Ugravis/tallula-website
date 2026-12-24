@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@/components/dialog";
+import { SoundSwitch } from "@/components/sound";
 import { List, Thread as ThreadIcon } from "@/components/icons";
 import { MoonShape } from "@/components/moon";
 import type { Comment, Thread } from "@/features/comments/api";
@@ -10,6 +11,7 @@ import { CommentList } from "@/features/comments/thread";
 import type { Mark } from "@/lib/passage";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { saveReading } from "@/lib/reading";
+import { HiddenCat } from "@/features/cats/hidden-cat";
 import { plainText, VOICES, type Story, type Voice } from "@/lib/story";
 import { Block } from "./block";
 import { Sky } from "./sky";
@@ -17,10 +19,10 @@ import { useProgress } from "./use-progress";
 import { useSelection, type Selected } from "./use-selection";
 import css from "./reader.module.css";
 
-type Props = { story: Story; minutes: number; commentsOpen: boolean; intro: React.ReactNode; end: React.ReactNode };
+type Props = { story: Story; minutes: number; commentsOpen: boolean; intro: React.ReactNode; end: React.ReactNode; after: React.ReactNode };
 const keyOf = (t: Pick<Thread, "blockId" | "start" | "end">) => `${t.blockId}:${t.start}:${t.end}`;
 
-export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
+export function Reader({ story, minutes, commentsOpen, intro, end, after }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const { traces } = usePrefs();
   const { pct, voice, scene } = useProgress(root);
@@ -78,8 +80,9 @@ export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
         {story.map((s, i) => (
           <section key={s.id} id={`scene-${i + 1}`} data-voice={s.voice} data-scene={i} className={css.scene} aria-label={`Scène ${i + 1}, ${VOICES[s.voice].name}`}>
             <p className={css.voice} aria-hidden="true"><MoonShape phase={((i + 1) / story.length) * 0.5} size={26} /><span>{VOICES[s.voice].name}</span></p>
+            {i === Math.floor(story.length / 2) && <HiddenCat id="recit" pose="dort" className={css.cat} />}
             {s.blocks.map((b, j) => (
-              <Block key={b.id} block={b} first={j === 0} marks={marks.get(b.id)} traces={perBlock.get(b.id)} onOpen={openMarks} onWhole={traces && commentsOpen ? whole : undefined} />
+              <Block key={b.id} block={b} voice={s.voice} first={j === 0} marks={marks.get(b.id)} traces={perBlock.get(b.id)} onOpen={openMarks} onWhole={traces && commentsOpen ? whole : undefined} />
             ))}
           </section>
         ))}
@@ -100,8 +103,11 @@ export function Reader({ story, minutes, commentsOpen, intro, end }: Props) {
         <button type="button" className={css.traces} aria-pressed={traces} onClick={() => setPrefs({ traces: !traces })}>
           <ThreadIcon /><span>Traces<i> des lecteurs</i>{count > 0 && ` (${count})`}</span>
         </button>
+        <SoundSwitch />
         <button type="button" className="icon" aria-label="Aller à une scène" title="Aller à une scène" aria-haspopup="dialog" onClick={() => setToc(true)}><List /></button>
       </div>
+
+      {after}
 
       <Dialog open={toc} onClose={() => setToc(false)} title="Aller à une scène">
         {count > 0 && <button type="button" className="btn small" onClick={() => { setToc(false); setAll(true); }}>Lire toutes les traces ({count})</button>}

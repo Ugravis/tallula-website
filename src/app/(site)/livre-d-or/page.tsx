@@ -1,3 +1,4 @@
+import { HiddenCat } from "@/features/cats/hidden-cat";
 import { PageHead } from "@/components/page-head";
 import { Notes } from "@/features/notes/notes";
 import { pageMeta } from "@/lib/seo";
@@ -12,7 +13,7 @@ export default function Page() {
   return (
     <>
       <PageHead title="Le livre d’or" intro={t.intro} path="/livre-d-or" />
-      <Notes initial={bookComments()} open={getSettings().commentsOpen} empty={t.vide} />
+      <Notes initial={bookComments()} open={getSettings().commentsOpen} empty={t.vide} cat={<HiddenCat id="livre" pose="dort" style={{ right: "0.5rem", top: "0.2rem", width: "5rem" }} />} />
     </>
   );
 }

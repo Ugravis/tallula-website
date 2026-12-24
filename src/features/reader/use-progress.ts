@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { send } from "@/components/trace";
 import { getReading, saveReading } from "@/lib/reading";
 import { setMood } from "@/lib/sound";
+import type { Cue } from "@/lib/senses";
 import type { Voice } from "@/lib/story";
 
 /** Follows the reading: share of the text passed, who is speaking, and where to come back. */
@@ -29,7 +30,9 @@ export function useProgress(root: React.RefObject<HTMLElement | null>) {
       const scene = scenes.findLastIndex((s) => s.getBoundingClientRect().top < line);
       const voice = (scenes[Math.max(0, scene)]?.dataset.voice ?? "elle") as Voice;
       setState((s) => (Math.abs(s.pct - pct) < 0.4 && s.scene === scene && pct < 99 ? s : { pct, voice, scene }));
-      setMood(scene < 0 ? "site" : voice);
+      const here = lastAbove(blocks, line);
+      const heard = scene < 0 ? "" : [blocks[here], blocks[here - 1]].map((b) => b?.dataset.cues ?? "").join(" ").trim();
+      setMood(scene < 0 ? "site" : voice, heard ? (heard.split(" ") as Cue[]) : []);
       furthest = Math.max(furthest, pct);
       if (scene >= 0) {
         const block = blocks[lastAbove(blocks, 120)]?.dataset.block ?? "";
@@ -53,11 +56,15 @@ export function useProgress(root: React.RefObject<HTMLElement | null>) {
     }, 5000);
     const onHide = () => document.hidden && tell();
     measure();
+    // A smell drifts by once each time its paragraph comes under the eyes
+    const air = new IntersectionObserver((list) => list.forEach((e) => e.target.toggleAttribute("data-on", e.isIntersecting)), { rootMargin: "-38% 0px -38% 0px" });
+    el.querySelectorAll("[data-wisp]").forEach((w) => air.observe(w));
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onHide);
     return () => {
       tell();
+      air.disconnect();
       clearInterval(clock);
       cancelAnimationFrame(raf);
       removeEventListener("scroll", onScroll);

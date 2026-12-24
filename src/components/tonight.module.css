@@ -1,0 +1,10 @@
+.moon, .dark { position: absolute; right: 0; top: clamp(5rem, 13vh, 7.5rem); animation: dawn 1.6s; }
+.moon { width: clamp(3rem, 7vw, 5.5rem); opacity: 0.85; }
+.dark { width: clamp(6rem, 13vw, 10rem); height: clamp(3.4rem, 7vw, 5.4rem); }
+.dark i { position: absolute; background: var(--warm); rotate: 45deg; animation: glint 4.2s ease-in-out infinite alternate; }
+@keyframes glint { from { opacity: 0.35; } to { opacity: 1; } }
+.dark svg { position: absolute; left: 50%; top: 50%; width: 2.9rem; translate: -50% -50%; fill: #7fd4ff; transition: scale 0.5s var(--ease); animation: peer 7s infinite; }
+.dark ellipse { fill: #05040c; }
+.dark:hover svg { scale: 1.3; }
+@keyframes peer { 0%, 46%, 50%, 100% { transform: scaleY(1); opacity: 1; } 48% { transform: scaleY(0.08); } 78%, 90% { transform: scaleY(0.05); opacity: 0; } }
+[data-theme="aube"] .dark svg { fill: #2f6fc4; }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { HiddenCat } from "@/features/cats/hidden-cat";
 import { getPrefs, usePrefs } from "@/lib/prefs";
 import css from "./map.module.css";
 
@@ -34,6 +35,7 @@ export function ScentMap({ places }: { places: Place[] }) {
             </li>
           ))}
         </ul>
+        <HiddenCat id="quartier" pose="guet" glass style={{ left: "44%", top: "61%", width: "2.6rem" }} />
         <p className={css.scale}>800 mètres, elle ne va pas plus loin</p>
       </div>
       <div className={css.card} aria-live="polite" key={place.id}>

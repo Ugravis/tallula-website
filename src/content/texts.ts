@@ -22,6 +22,8 @@ export const ECHOS = ["nattier", "renoir", "lempicka", "cocteau", "parc", "siren
 export const TEXTS = {
   accueil: page("Accueil", "/", {
     accroche: ["Accroche sous le titre", "Une femme accepte de devenir chatte pour approcher l’homme qu’elle aime. Il lui reste quelques lunes avant d’oublier pourquoi."],
+    heureTitre: ["L’heure du chat (minuit à 4 h) : titre", "L’heure du chat"],
+    heureTexte: ["L’heure du chat (minuit à 4 h) : texte. Aperçu à toute heure : ajoutez ?heure=chat à l’adresse de l’accueil", "Entre minuit et quatre heures, la rue change de propriétaire.\n\nLes fenêtres s’éteignent une à une, en commençant par les plus sages. Il en reste toujours une. Je la connais : elle a la couleur du miel, et elle ne dit jamais pourquoi elle veille.\n\nLe trottoir sent le fer de la grille et la glycine mouillée. Très loin, quelqu’un rentre chez lui, d’un pas que je reconnaîtrais entre mille.\n\nJe ne dors pas non plus. Je m’assieds là où le mur garde la chaleur du jour, je plie mes pattes sous moi et j’attends que la lumière bouge.\n\nSi vous lisez ceci, c’est que vous veillez aussi. Restez un peu, ne faites pas de bruit. À quatre heures, je n’aurai jamais écrit ces lignes."],
     bouton: ["Bouton de lecture", "Commencer la lecture"],
     pacte: ["Grand texte", "Un corps de chat, un quartier à traverser, un regard à soutenir. S’il s’y perd, elle est sauvée. Sinon, lune après lune, elle oubliera son but, puis son nom, puis qu’elle en avait un."],
     citation: ["Citation du récit", ""],
@@ -77,6 +79,20 @@ export const TEXTS = {
   orgue: page("L’orgue à parfums", "/orgue-a-parfums", {
     intro: ["Introduction", "Un orgue, chez les parfumeurs, c’est un meuble en gradins où les flacons attendent. Celui-ci joue vraiment. Touchez un flacon pour verser une goutte."],
     mur: ["Titre du mur de parfums", "Les parfums qui n’existent qu’une fois"],
+    ...flat(
+      {
+        "avis.elle": { nom: "Avis d’Elle", leger: "Je le porterais à même la peau, sous les draps. Pas ailleurs.", fort: "C’est trop pour moi. Je rougirais avant d’avoir dit bonsoir." },
+        "avis.chatte": { nom: "Avis de la chatte", leger: "Ça sent la rue après l’averse. J’y dormirais une heure.", fort: "J’éternue. Puis je reviens sentir, pour vérifier." },
+        "avis.lui": { nom: "Avis de Lui", leger: "Je ne dirais rien. Je me retournerais, c’est tout.", fort: "Il me faudrait dix kilomètres de course pour l’oublier." },
+        "avis.biscuits": { nom: "Avis de la femme aux biscuits", leger: "Propre, honnête. Il manque une bougie.", fort: "Avec ça, on obtient ce qu’on demande. Réfléchissez bien à ce que vous demandez." },
+        "avis.boutique": { nom: "Avis de la gamine de la boutique", leger: "C’est joli, mais il manque tout le reste. Moi, j’aurais vidé les douze flacons.", fort: "Là, d’accord. Maman dirait que c’est trop. C’est pour ça que c’est bien." },
+        "avis.enfant": { nom: "Avis du petit garçon", leger: "Ça sent presque le gâteau. Le chat va aimer, je crois.", fort: "Ça pique le nez. Il faut passer un gant humide." },
+        "avis.sonne": { nom: "Avis de Celle qui sonne", leger: "On dirait que quelqu’un a laissé la fenêtre ouverte. J’aime bien.", fort: "Je l’ai senti depuis le palier. J’ai sonné quand même." },
+        "avis.quinze": { nom: "Avis de la voisine du 15", leger: "Discret. Je ne vous demanderai pas pour qui il est.", fort: "Il est monté jusqu’aux toits. Je n’en parlerai qu’une fois." },
+        "avis.dix": { nom: "Avis de la fille du 10", leger: "Mignon. Mais le mien arrive avant moi, lui.", fort: "Enfin quelqu’un qui comprend. On devrait vous sentir depuis le trottoir d’en face." },
+      },
+      { nom: "nom affiché", leger: "parfum léger", fort: "parfum chargé" },
+    ),
   }),
   quartier: page("Le quartier", "/quartier", {
     intro: ["Introduction", "Voici la carte telle que la chatte la garde en tête : pas de noms de rues, des odeurs. Plus une tache est vive, plus elle s’y attarde."],
@@ -119,6 +135,8 @@ export const TEXTS = {
     ferme: ["Avant la fin de la lecture", "On n’arrive pas ici par hasard. Le chemin passe par la dernière page du récit."],
     attente: ["Quand la lune est visible", "Il y a trop de lumière. Ils ne sortent que les nuits sans lune."],
     scene: ["Quand la nuit est sans lune", "Ne bougez pas. Ils sont là."],
+    constellation: ["Phrase sur la constellation", "Chaque mot du livre d’or allume une étoile."],
+    choeur: ["Quand les neuf chats cachés ont été trouvés", "Neuf vies, neuf chats, et vous les avez tous trouvés. Touchez-les : chacun tient une note."],
     grenierTitre: ["Grenier secret : titre", "Il y a une autre Talulla"],
     grenierTexte: ["Grenier secret : texte", "Elle s’écrit avec deux l au bout, et elle chante. Elle est arrivée un soir de décembre 2005, sur *Alice & June*, un disque d’Indochine.\n\nCe récit ne la cite nulle part. Il lui est pourtant dédié, à voix basse, sous les toits, là où l’on garde ce qu’on aime."],
   }),

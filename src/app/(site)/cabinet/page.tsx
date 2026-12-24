@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HiddenCat } from "@/features/cats/hidden-cat";
 import { Lamp } from "@/components/lamp";
 import { PageHead } from "@/components/page-head";
 import { Inline } from "@/components/rich";
@@ -33,7 +34,7 @@ export default function Page() {
           const at = quote && blocks.find((b) => plainText(b.text).includes(quote));
           return (
             <section key={id} id={id} className={css.case}>
-              <Lamp className={`${css.view} drift`}><Themed name={id} alt={ALT[id]} sizes="(min-width: 900px) 38rem, 92vw" /></Lamp>
+              <Lamp className={`${css.view} drift`}><Themed name={id} alt={ALT[id]} sizes="(min-width: 900px) 38rem, 92vw" />{id === "miroir" && <HiddenCat id="cabinet" pose="guet" glass style={{ left: "43.5%", top: "55%", width: "13%", height: "auto" }} />}</Lamp>
               <div className={css.card}>
                 <h2>{t[`${id}.nom`]}</h2>
                 <p className={css.label}>{t[`${id}.cartel`]}</p>

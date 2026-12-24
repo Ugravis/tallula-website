@@ -7,9 +7,10 @@ export type Prefs = {
   contrast: boolean;
   calm: boolean;
   volume: number;
+  sound: boolean;
   traces: boolean;
 };
-export const DEFAULTS: Prefs = { theme: "nuit", size: 100, leading: 195, font: "serif", contrast: false, calm: false, volume: 60, traces: false };
+export const DEFAULTS: Prefs = { theme: "nuit", size: 100, leading: 195, font: "serif", contrast: false, calm: false, volume: 60, sound: true, traces: false };
 export const KEY = "tallula-confort";
 
 /** Runs before the first paint so that a stored theme never flashes. Keep in step with `apply`. */

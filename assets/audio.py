@@ -166,6 +166,37 @@ def purr():
 
 
 
+def steps():
+    """Someone runs on wet tarmac, a little way off: 165 steps a minute, left foot, right foot."""
+    r = np.random.default_rng(165)
+    n, gap = 16 * SR, 16 / 44
+    y = np.zeros((n + SR, 2))
+    for k in range(44):
+        t = np.arange(int(0.3 * SR)) / SR
+        heel = np.sin(2 * np.pi * (74 - 60 * t) * t) * np.exp(-t / 0.03)
+        sole = band(r.normal(size=t.size), "bandpass", (300, 1500), 1) * np.exp(-t / 0.022) * 0.5
+        water = band(r.normal(size=t.size), "bandpass", (2200, 6000), 1) * np.exp(-((t - 0.045) ** 2) / 0.0009) * r.uniform(0.1, 0.26)
+        s = (heel + sole + water) * r.uniform(0.8, 1.05)
+        i, p = round((k * gap + 0.02 + r.uniform(-0.006, 0.006)) * SR), 0.44 + 0.12 * (k % 2)
+        y[i : i + s.size, 0] += s * (1 - p); y[i : i + s.size, 1] += s * p
+    y[:SR] += y[n:]
+    save("pas", band(y[:n], "lowpass", 3400, 1), 0.5, "80k")
+
+
+def street():
+    """A street behind other streets: a low hum, and a car now and then."""
+    r = np.random.default_rng(800)
+    n = 34 * SR
+    t = np.arange(n) / SR
+    y = band(r.normal(size=(n, 2)), "bandpass", (45, 190), 1) * 0.55
+    for at, side, f in ((7, 1, 620), (17.5, -1, 480), (27, 1, 760)):
+        g = np.exp(-(((t - at) / 2.3) ** 2))
+        p = 0.5 + 0.42 * side * np.tanh((t - at) / 1.6)
+        car = (band(r.normal(size=n), "bandpass", (120, f), 1) * 1.5 + np.sin(2 * np.pi * np.cumsum(62 - 6 * np.tanh(t - at)) / SR) * 0.12) * g
+        y[:, 0] += car * (1 - p); y[:, 1] += car * p
+    save("rue", seamless(y, 4), 0.5, "80k")
+
+
 def concert():
     """The band under the roof: the lullaby of the night, picked up by a rock quartet at 126 beats a minute."""
     beat = 60 / 126
@@ -287,4 +318,4 @@ if __name__ == "__main__":
             (8, 0, "F5", .42), (8, 2, "A5", .4), (9, 0, "C6", .48), (9, 2, "B5", .3), (10, 0, "A5", .42), (10, 2, "F5", .32), (11, 0, "D5", .38), (12, 0, "E5", .36), (12, 2, "G5", .34), (13, 0, "A5", .42), (14, 0, "F5", .36), (14, 2, "D5", .3), (15, 0, "E5", .34),
             (17, 0, "C6", .24), (17, 2, "A5", .22), (18, 1, "F6", .2), (19, 0, "E6", .2)]
     music("aube", 0.96, dawn, tune, 2900, 0.030)
-    rain(); wind(); purr(); concert()
+    rain(); wind(); purr(); steps(); street(); concert()

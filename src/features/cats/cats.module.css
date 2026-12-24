@@ -1,0 +1,47 @@
+.cat { position: absolute; z-index: 1; width: 3.4rem; min-height: 1.5rem; line-height: 0; }
+.cat svg, .say svg, .tally svg, .choir svg { width: 100%; height: auto; overflow: visible; }
+.cat svg { transition: transform 0.5s var(--ease); transform-origin: 50% 100%; }
+/* Barely lighter than the page: the eyes give them away */
+.cat { --fur: color-mix(in srgb, var(--bg), var(--ink) 15%); --eye: #7fd4ff; }
+[data-theme="aube"] .cat { --fur: color-mix(in srgb, var(--bg), var(--ink) 30%); --eye: #1f5fae; }
+/* In front of lit glass she is simply black */
+.cat.cat[data-glass] { --fur: #05070d; }
+[data-theme="aube"] .cat.cat[data-glass] { --fur: #21163a; --eye: #7fd4ff; }
+[data-contrast="true"] .cat { --fur: var(--field); }
+.cat [data-part="fur"], .say [data-part="fur"], .tally [data-part="fur"], .choir [data-part="fur"] { fill: var(--fur); }
+.shape :is([data-part="tail"], [data-part="line"], [data-part="slit"]) { fill: none; stroke: var(--fur); stroke-linecap: round; }
+.shape [data-part="tail"] { stroke-width: 26; }
+.shape [data-part="line"] { stroke: var(--bg); stroke-width: 5; }
+.shape [data-part="slit"] { stroke: var(--bg); stroke-width: 6; }
+.shape [data-part="eyes"] { fill: var(--eye); transform-box: fill-box; transform-origin: 50% 50%; animation: wink 7.3s infinite; }
+@keyframes wink { 0%, 91%, 96%, 100% { transform: scaleY(1); } 93.5% { transform: scaleY(0.05); } }
+.cat[data-pose="dort"] [data-part="eyes"] { opacity: 0; transition: opacity 0.3s; }
+.cat[data-pose="dort"]:is(:hover, :focus-visible, [data-known]) [data-part="eyes"] { opacity: 1; }
+.cat[data-pose="dort"]:is(:hover, :focus-visible, [data-known]) [data-part="line"] { stroke: transparent; }
+.cat:hover svg { transform: translateY(-6%); }
+.cat.cat.cat[data-known] { --fur: color-mix(in srgb, var(--c), var(--bg) 45%); }
+.cat[data-known] svg { animation: jump 0.7s var(--ease); }
+@keyframes jump { 35% { transform: translateY(-34%) rotate(-5deg); } 70% { transform: scale(1.06, 0.92); } }
+
+.say { position: fixed; z-index: 60; inset-inline: 1rem; margin-inline: auto; bottom: calc(5.5rem + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.9rem; width: max-content; max-width: calc(100% - 2rem); padding: 0.7rem 1.4rem 0.7rem 1rem; border: 1px solid var(--line); border-radius: 99px; background: var(--bg-2); color: var(--ink); animation: arrive 0.5s var(--ease); }
+.say svg { flex: none; width: 2.4rem; }
+.say, .tally i { --fur: var(--c); --eye: var(--bg); }
+[data-theme="aube"] .say, [data-theme="aube"] .tally i { --fur: color-mix(in srgb, var(--c), #21163a 45%); }
+
+.tally { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.tally > span:first-child { display: flex; gap: 0.35rem; }
+.tally i { width: 1.35rem; }
+.tally i:not([data-on]) { --fur: var(--line); }
+
+/* On the ridge, the nine of them */
+.choir { position: absolute; z-index: 1; left: 3vw; right: 3vw; display: flex; justify-content: space-between; align-items: flex-end; }
+.choir li { flex: 0 1 7.2vw; }
+.choir button { display: block; width: 100%; line-height: 0; --fur: #020308; --eye: var(--c); }
+[data-theme="aube"] .choir button { --fur: #21163a; }
+.choir [data-part="slit"] { stroke: var(--fur); }
+.choir svg { transform-origin: 50% 100%; transition: transform 0.35s var(--ease); }
+.choir button:hover svg { transform: scale(1.06); }
+.choir [data-sing] svg { animation: sing 0.9s var(--ease); }
+@keyframes sing { 25% { transform: scale(0.96, 1.12) rotate(-3deg); } 60% { transform: scale(1.03, 0.97); } }
+.choir [data-sing] { filter: drop-shadow(0 0 1.2rem var(--c)); }
+@media (max-width: 700px) { .choir { left: 1vw; right: 1vw; } .choir li { flex-basis: 10.6vw; } }
