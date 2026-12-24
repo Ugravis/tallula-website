@@ -24,7 +24,7 @@ docker buildx build --platform "$PLATFORM" -t "tallula:$VERSION" --load .
 
 step "Ship it to $HOST"
 docker save "tallula:$VERSION" | gzip | ssh "$HOST" 'gunzip | docker load'
-scp -q docker-compose.prod.yml "$HOST:$DIR/"
+scp -qp docker-compose.prod.yml deploy/set-access.sh deploy/backup.sh "$HOST:$DIR/"
 
 if [[ $WITH_STORY ]]; then
   step "Send the story"

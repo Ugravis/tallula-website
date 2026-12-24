@@ -1,11 +1,20 @@
-/** Asks for a password without showing it and prints the hash to put in .env, so the password itself is written nowhere. */
+/**
+ * Asks for a password without showing it and prints the hash to put in .env, so the password itself is written nowhere.
+ * Given one through a pipe (deploy/set-access.sh), it prints the hash alone.
+ */
 import { hashPassword } from "@/lib/password";
 
 const MIN = 10;
 const { stdin, stdout } = process;
 if (!stdin.isTTY) {
-  console.error("Run this in a terminal: the password is typed by hand.");
-  process.exit(1);
+  let piped = "";
+  for await (const chunk of stdin.setEncoding("utf8")) piped += chunk;
+  if (piped.length < MIN) {
+    console.error(`At least ${MIN} characters.`);
+    process.exit(1);
+  }
+  console.log(hashPassword(piped));
+  process.exit(0);
 }
 const ask = (label: string) =>
   new Promise<string>((resolve) => {
