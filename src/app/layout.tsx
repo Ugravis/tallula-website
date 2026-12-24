@@ -5,9 +5,9 @@ import { BOOT } from "@/lib/boot";
 import { SITE_URL, IS_PUBLIC } from "@/lib/site";
 import "./globals.css";
 
-const title = Bellefair({ weight: "400", subsets: ["latin", "latin-ext"], variable: "--font-title", display: "swap" });
-const body = Newsreader({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-body", display: "swap" });
-const clear = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-clear", display: "swap", preload: false });
+const title = Bellefair({ weight: "400", subsets: ["latin"], variable: "--font-title", display: "swap" });
+const body = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-body", display: "swap" });
+const clear = Atkinson_Hyperlegible_Next({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-clear", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

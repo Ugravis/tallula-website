@@ -5,7 +5,7 @@ import { FRAGMENT, VERTEX } from "./cat-shader";
 import css from "./home.module.css";
 
 const SRC = [800, 1280, 1600];
-const SIZES = "(max-width: 760px) 180vw, 110vw";
+const SIZES = "(max-width: 700px) 36rem, (max-width: 760px) 180vw, 110vw";
 
 /** The cat of the first screen. The picture alone is enough; WebGL adds the light, the gaze and the blinking. */
 export function Cat() {
