@@ -1,0 +1,40 @@
+@elle
+
+Ceci est un texte de démonstration. Il remplace le récit quand le dossier privé n’est pas là, pour que les tests et les visiteurs du dépôt aient quelque chose à lire.
+
+Une femme attend devant une porte bleue. Elle a noté l’adresse sur un ticket de tram, et le ticket a pris la pluie. Il ne reste que la moitié d’un numéro et la fin d’un prénom.
+
+— Vous êtes en avance, dit une voix derrière la porte.
+
+— Je n’ai pas de montre, répond-elle. Je me suis fiée aux lampadaires.
+
+---
+
+@lune
+
+> Lampe ronde au bord du toit
+> Prête-moi ta patience
+> Je te rendrai demain
+> Ce que la nuit me laisse
+
+---
+
+@coureur
+
+Je compte mes pas entre deux flaques. Trente-deux, puis trente et un, puis une voiture passe et je perds le compte. *Recommencer* est un mot que j’aime bien. Il ne juge pas.
+
+Au coin de la rue, quelqu’un a oublié une chaise sur le trottoir. Une chaise de cuisine, en formica jaune. Elle regarde la chaussée comme on regarde la mer.
+
+---
+
+@chatte
+
+Le mur est chaud du côté du four. J’y pose le flanc et j’écoute la pâte lever. Les hommes disent que cela ne fait aucun bruit. Les hommes disent beaucoup de choses.
+
+Une porte s’ouvre. Une odeur de beurre sort la première, puis un garçon, puis un rire. Je garde l’odeur et je laisse partir le reste.
+
+---
+
+@nuit
+
+Au matin, la chaise jaune n’était plus là. À sa place, il y avait un ticket de tram, sec et bien plié, avec une adresse complète.
