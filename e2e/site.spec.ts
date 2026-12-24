@@ -102,7 +102,15 @@ test("a passage can be commented without a mouse", async ({ page }, info) => {
   await page.getByRole("dialog").locator("textarea").fill(body);
   await human(page);
   await page.getByRole("dialog").locator("form button").last().click();
-  await expect(page.getByRole("dialog").locator("article", { hasText: body })).toBeVisible();
+  const trace = page.getByRole("dialog").locator("article", { hasText: body });
+  await expect(trace).toBeVisible();
+  // Reporting it opens a second window, and closing that one leaves the traces open
+  await trace.getByRole("button", { name: "Signaler" }).click();
+  const why = page.getByRole("dialog", { name: "Signaler ce message" });
+  await why.getByLabel("Informations personnelles").check();
+  await why.getByRole("button", { name: "Envoyer le signalement" }).click();
+  await expect(why).toHaveCount(0);
+  await expect(trace.getByRole("button", { name: "Signalé, merci" })).toBeVisible();
 });
 
 test("a perfume is composed, kept, and its name cannot be taken twice", async ({ page }, info) => {
