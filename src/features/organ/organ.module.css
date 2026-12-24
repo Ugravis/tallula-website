@@ -1,0 +1,30 @@
+.bench { display: grid; gap: 3rem; }
+.tiers { display: grid; gap: 1.5rem; }
+.tier legend { width: 100%; color: var(--mute); padding-bottom: 0.25rem; }
+.tier ul { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); padding-bottom: 0.9rem; }
+.tier li { display: grid; justify-items: center; align-content: start; }
+.key { width: 100%; display: grid; justify-items: center; border-radius: 6px; transition: transform 0.35s var(--ease); }
+.key > :first-child { width: min(100%, 8.5rem); }
+.key > span:last-child { min-height: 2.6em; line-height: 1.25; text-align: center; }
+.key:hover { transform: translateY(-0.4rem); }
+.key:active { transform: translateY(0.15rem); }
+.tier li[data-on] .key > span:last-child { color: var(--accent); }
+.count { display: flex; align-items: center; justify-content: center; gap: 0.6rem; height: 2rem; }
+.count > span:first-child { display: flex; gap: 0.3rem; }
+.count i { width: 0.55rem; height: 0.55rem; border-radius: 50% 50% 50% 0; rotate: -45deg; border: 1px solid var(--field); }
+.count i[data-full] { background: var(--c); border-color: var(--soft); }
+.count button { width: 2rem; height: 2rem; border: 1px solid var(--field); border-radius: 50%; line-height: 1; }
+.result { display: grid; gap: 1.1rem; justify-items: center; text-align: center; align-content: start; }
+.flask { width: min(80vw, 22rem); }
+.words { font: 1.5rem/1.35 var(--title); max-width: 22rem; min-height: 4em; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.name { display: grid; gap: 0.9rem; width: min(100%, 21rem); text-align: left; }
+.wall { margin-top: clamp(5rem, 12vw, 9rem); display: grid; gap: 2.5rem; }
+.wall ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.4rem 2.5rem; }
+.wall li { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0; }
+.wall li button { flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; display: grid; place-items: center; }
+.wall li i { width: 2.3rem; height: 2.3rem; border-radius: 50% 50% 50% 4%; rotate: 135deg; background: radial-gradient(circle at 65% 65%, color-mix(in srgb, var(--c), #fff 45%), var(--c) 40%, color-mix(in srgb, var(--c), #000 45%)); transition: scale 0.4s var(--ease); }
+.wall li button:hover i { scale: 1.2; }
+.wall b { display: block; font: 400 1.4rem/1.15 var(--title); overflow-wrap: anywhere; }
+.wall span { color: var(--mute); font-size: 0.95em; }
+@media (min-width: 960px) { .bench { grid-template-columns: 7fr 5fr; gap: 4rem; } .result { position: sticky; top: 1.5rem; align-self: start; } }
