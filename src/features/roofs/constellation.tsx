@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useMedia } from "@/lib/browser";
 import css from "./constellation.module.css";
 
@@ -20,15 +21,29 @@ function place(words: Word[], wide: boolean): Star[] {
       const moon = wide && x > 68 && x < 92 && y < 43;
       const [ax, ay] = wide ? [14.4, 9] : [3.9, 8.4];
       if (moon || (k < 50 && out.some((s) => Math.hypot((s.x - x) * ax, (s.y - y) * ay) < (wide ? 42 : 30)))) continue;
-      out.push({ ...w, x, y, size: 0.8 + rnd() * 0.7 });
+      out.push({ ...w, x, y, size: 0.6 + rnd() * 0.5 });
       break;
     }
   }
   return out;
 }
 
-/** Every word of the guest book is a star above the roofs, joined to its neighbours. */
+/** Every word of the guest book is a star above the roofs, joined to its neighbours. Hovering shows it, a click keeps it open. */
 export function Constellation({ words }: { words: Word[] }) {
+  const [open, setOpen] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !list.current?.contains(e.target as Node)) setOpen(0);
+    };
+    addEventListener("pointerdown", away);
+    addEventListener("keydown", away);
+    return () => {
+      removeEventListener("pointerdown", away);
+      removeEventListener("keydown", away);
+    };
+  }, [open]);
   const wide = useMedia("(min-aspect-ratio: 1/1)", true);
   const stars = place(words, wide);
   const linked = stars.slice(0, wide ? 32 : 12);
@@ -41,10 +56,11 @@ export function Constellation({ words }: { words: Word[] }) {
     <div className={css.field}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{lines.map(([a, b]) => <path key={a.id} d={`M${a.x} ${a.y}L${b.x} ${b.y}`} />)}</svg>
       {stars.slice(linked.length).map((s) => <i key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%`, "--c": PANES[s.id % 6], "--s": s.size * 0.7 } as React.CSSProperties} />)}
-      <ul aria-label="Constellation des lecteurs">
+      <ul ref={list} aria-label="Constellation des lecteurs">
         {linked.map((s) => (
-          <li key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%`, "--c": PANES[s.id % 6], "--s": s.size } as React.CSSProperties} data-side={s.x > 60 ? "left" : undefined}>
-            <Link href={`/livre-d-or#mot-${s.id}`} aria-label={`Le mot de ${s.name} : ${s.body}`}><i /><span aria-hidden="true"><b>{s.name}</b> {s.body}</span></Link>
+          <li key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%`, "--c": PANES[s.id % 6], "--s": s.size } as React.CSSProperties} data-side={s.x > 60 ? "left" : undefined} data-open={open === s.id || undefined}>
+            <button type="button" aria-expanded={open === s.id} aria-label={`Le mot de ${s.name}`} onClick={() => setOpen(open === s.id ? 0 : s.id)}><i /></button>
+            <div className={css.word}><b>{s.name}</b><p>{s.body}</p><Link href={`/livre-d-or#mot-${s.id}`}>Lire dans le livre d’or</Link></div>
           </li>
         ))}
       </ul>

@@ -34,13 +34,14 @@ export function Gaze({ view, at, apart, scale, flip = false, closed = false }: P
   useEffect(() => {
     if (calm) return;
     const el = eyes.current!;
+    const pupils = el.querySelectorAll<SVGGElement>(`.${css.pupil}`);
     const look = (e: PointerEvent) => {
       const b = el.getBoundingClientRect();
       const [dx, dy] = [e.clientX - (b.left + (b.width * cx) / vw), e.clientY - (b.top + (b.height * cy) / vh)];
       const far = Math.hypot(dx, dy) || 1;
       const pull = Math.min(1, far / 260);
-      el.style.setProperty("--gx", `${((dx / far) * 11 * pull).toFixed(2)}px`);
-      el.style.setProperty("--gy", `${((dy / far) * 6 * pull).toFixed(2)}px`);
+      const at = `${((dx / far) * 11 * pull).toFixed(2)}px ${((dy / far) * 6 * pull).toFixed(2)}px`;
+      for (const p of pupils) p.style.translate = at;
     };
     addEventListener("pointermove", look, { passive: true });
     addEventListener("pointerdown", look, { passive: true });

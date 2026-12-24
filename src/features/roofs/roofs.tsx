@@ -10,7 +10,7 @@ import { useParallax } from "@/lib/parallax";
 import { getPrefs, usePrefs } from "@/lib/prefs";
 import { useReading } from "@/lib/reading";
 import { SoundSwitch } from "@/components/sound";
-import { ring, setMood, useSound } from "@/lib/sound";
+import { fall, setMood, useSound } from "@/lib/sound";
 import { Constellation, type Word } from "./constellation";
 import { drawCat } from "./walk";
 import css from "./roofs.module.css";
@@ -109,7 +109,7 @@ function Concert({ title, text }: { title: string; text: string }) {
       <div className={`wrap ${css.song}`}>
         <h2 id="grenier-titre">{title}</h2>
         <div className="prose lede"><Rich text={text} /></div>
-        <a className="btn" href="https://indo.fr/" target="_blank" rel="noopener noreferrer">Le site officiel d’Indochine<span className="sr"> (nouvel onglet)</span></a>
+        <a className={`btn ${css.red}`} href="https://indo.fr/" target="_blank" rel="noopener noreferrer">Le site officiel d’Indochine<span className="sr"> (nouvel onglet)</span></a>
       </div>
     </section>
   );
@@ -144,7 +144,7 @@ function Life({ scene, many, cats, alone }: { alone: boolean; scene: React.RefOb
     /** `q` goes from 0 to 1 along the fall. */
     const shoot = (x0: number, y0: number, q: number, way: number, wish = false) => {
       if (q < 0 || q >= 1) return;
-      const far = Math.max(w * 0.26, 260);
+      const far = Math.max(w * (wish ? 0.2 : 0.15), 190);
       const e = 1 - (1 - q) ** 2;
       const [x, y] = [x0 + way * e * far, y0 + e * far * 0.62];
       const long = Math.min(e * 1.2, 0.55) * far;
@@ -153,10 +153,10 @@ function Life({ scene, many, cats, alone }: { alone: boolean; scene: React.RefOb
       tail.addColorStop(0.35, night ? "#f0a0c8" : "#d0559c");
       tail.addColorStop(1, "transparent");
       g.save();
-      g.globalAlpha = Math.min(1, (1 - q) * 2.2);
+      g.globalAlpha = Math.min(1, (1 - q) * 2.2) * (wish ? 0.6 : 0.4);
       g.strokeStyle = tail;
       g.lineCap = "round";
-      g.lineWidth = wish ? 3.5 : 2.5;
+      g.lineWidth = wish ? 1.8 : 1.3;
       g.beginPath();
       g.moveTo(x, y);
       g.lineTo(x - way * long, y - long * 0.62);
@@ -165,19 +165,9 @@ function Life({ scene, many, cats, alone }: { alone: boolean; scene: React.RefOb
       g.rotate(q * 5);
       g.fillStyle = night ? "#fffaf0" : "#7a36c8";
       g.beginPath();
-      for (let i = 0; i < 8; i++) g.lineTo(Math.cos((i * Math.PI) / 4) * (i % 2 ? 2.6 : wish ? 11 : 6), Math.sin((i * Math.PI) / 4) * (i % 2 ? 2.6 : wish ? 11 : 6));
+      for (let i = 0; i < 8; i++) g.lineTo(Math.cos((i * Math.PI) / 4) * (i % 2 ? 1.3 : wish ? 4.5 : 3), Math.sin((i * Math.PI) / 4) * (i % 2 ? 1.3 : wish ? 4.5 : 3));
       g.fill();
       g.restore();
-      // Scraps of glass left along the way
-      if (wish)
-        for (let i = 0; i < 9; i++) {
-          const p = i / 9;
-          if (p > e) continue;
-          const age = e - p;
-          g.globalAlpha = Math.max(0, 1 - age * 1.5) * (1 - q);
-          g.fillStyle = PANES[i % 6]!;
-          g.fillRect(x0 + way * p * far + Math.sin(i * 9) * 14 * age * 3, y0 + p * far * 0.62 + age * 70, 4, 4);
-        }
       g.globalAlpha = 1;
     };
     const draw = (t: number) => {
@@ -205,9 +195,9 @@ function Life({ scene, many, cats, alone }: { alone: boolean; scene: React.RefOb
         g.fill();
         g.restore();
       }
-      // A shooting star every eleven seconds, and one wherever the reader touches the sky
-      const k = Math.floor(t / 11000);
-      if (!calm) shoot(w * (0.35 + ((k * 0.37) % 0.5)), h * (0.08 + ((k * 0.23) % 0.2)), (t % 11000) / 900, -1);
+      // A faint shooting star now and then, and one wherever the reader touches the sky
+      const k = Math.floor(t / 23000);
+      if (!calm) shoot(w * (0.35 + ((k * 0.37) % 0.5)), h * (0.08 + ((k * 0.23) % 0.2)), (t % 23000) / 1100, -1);
       wishes.current = wishes.current.filter((s) => t - s.at < 1300);
       for (const s of wishes.current) shoot(s.x, s.y, (t - s.at) / 1300, s.way, true);
       // Smoke: scraps of tissue paper leaving the chimneys
@@ -283,7 +273,7 @@ function Life({ scene, many, cats, alone }: { alone: boolean; scene: React.RefOb
       const [x, y] = [e.clientX - box.left, e.clientY - box.top];
       if (y > b.top - box.top + b.height * RIDGE) return;
       wishes.current.push({ x, y, at: performance.now(), way: x > w / 2 ? -1 : 1 });
-      if (getPrefs().sound) ring([1174.66, 1760, 2349.32], 0.35);
+      if (getPrefs().sound) fall();
     };
     stage.addEventListener("click", wish);
     return () => {

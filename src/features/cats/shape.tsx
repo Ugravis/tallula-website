@@ -1,10 +1,10 @@
 import css from "./cats.module.css";
 
-export type Pose = "assis" | "guet" | "dort";
+export type Pose = "assis" | "guet" | "tete" | "dort";
 
-const VIEW: Record<Pose, string> = { assis: "-104 -358 272 372", guet: "-72 -356 144 122", dort: "-150 -128 300 134" };
+const VIEW: Record<Pose, string> = { assis: "-104 -358 272 372", guet: "-72 -356 144 122", tete: "-76 -356 152 180", dort: "-150 -128 300 134" };
 
-/** A small cat in one sheet of paper: seated, peeping over an edge, or asleep. */
+/** A small cat in one sheet of paper: seated, peeping over an edge, only her head, or asleep. */
 export const CatShape = ({ pose }: { pose: Pose }) => (
   <svg viewBox={VIEW[pose]} className={css.shape} aria-hidden="true">
     {pose === "dort" ? (

@@ -18,13 +18,17 @@ const NAME = "tallula-pseudo";
 export function CommentForm({ passage, parentId, label = "Votre message", submit = "Publier", autoFocus, onSent }: Props) {
   const id = useId();
   const born = useRef(0);
+  const form = useRef<HTMLFormElement>(null);
   const [name, setName] = useState("");
   const [body, setBody] = useState("");
   const [state, setState] = useState<{ kind: "idle" | "busy" | "sent" | "held" | "error"; text?: string }>({ kind: "idle" });
   useEffect(() => {
-    born.current = performance.now();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the pseudo lives on the device, unknown to the server
-    setName(localStorage.getItem(NAME) ?? "");
+    // On a slow connection someone may have started writing before this code arrived: keep their words, and their time
+    const [early, words] = [form.current!.querySelector("input")!.value, form.current!.querySelector("textarea")!.value];
+    born.current = early || words ? 0 : performance.now();
+     
+    setName(early || (localStorage.getItem(NAME) ?? ""));
+    if (words) setBody(words);
   }, []);
 
   const send = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -42,7 +46,7 @@ export function CommentForm({ passage, parentId, label = "Votre message", submit
     }
   };
   return (
-    <form className={css.form} onSubmit={send}>
+    <form ref={form} className={css.form} onSubmit={send}>
       <Field><label htmlFor={`${id}n`}>Pseudo</label><input id={`${id}n`} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoComplete="nickname" /></Field>
       <Field><label htmlFor={`${id}b`}>{label}</label><textarea id={`${id}b`} value={body} onChange={(e) => setBody(e.target.value)} minLength={2} maxLength={1500} required autoFocus={autoFocus} aria-describedby={`${id}c`} /></Field>
       <div className={css.trap} aria-hidden="true"><label>Ne pas remplir<input name="site" tabIndex={-1} autoComplete="off" /></label></div>

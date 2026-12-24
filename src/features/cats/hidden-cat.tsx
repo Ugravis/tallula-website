@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Close } from "@/components/icons";
 import { CATS, find, useFound, type CatId } from "@/lib/cats";
 import { getPrefs } from "@/lib/prefs";
 import { ring } from "@/lib/sound";
@@ -33,8 +34,9 @@ export function HiddenCat({ id, pose, glass, className = "", style }: Props) {
       </button>
       {say > 0 && createPortal(
         <div role="status" className={css.say} style={{ "--c": mine.color } as React.CSSProperties}>
-          <CatShape pose="guet" />
+          <CatShape pose="tete" />
           {say === CATS.length ? <p>Le neuvième chat. <Link href="/les-toits">Ils vous attendent sur les toits</Link></p> : <p>{say === 1 ? "Un chat ! Il y en a huit autres, un par page." : `${say} chats sur ${CATS.length}.`}</p>}
+          <button type="button" className="icon" aria-label="Fermer" title="Fermer" onClick={() => setSay(0)}><Close /></button>
         </div>, document.body)}
     </>
   );
@@ -47,7 +49,7 @@ export function CatCount() {
   const all = found.length === CATS.length;
   return (
     <p className={css.tally}>
-      <span aria-hidden="true">{CATS.map((c) => <i key={c.id} data-on={found.includes(c.id) || undefined} style={{ "--c": c.color } as React.CSSProperties}><CatShape pose="guet" /></i>)}</span>
+      <span aria-hidden="true">{CATS.map((c) => <i key={c.id} data-on={found.includes(c.id) || undefined} style={{ "--c": c.color } as React.CSSProperties}><CatShape pose="tete" /></i>)}</span>
       {all ? <Link href="/les-toits">Les neuf chats sont sur les toits</Link> : <span>{found.length} {found.length > 1 ? "chats trouvés" : "chat trouvé"} sur {CATS.length}</span>}
     </p>
   );

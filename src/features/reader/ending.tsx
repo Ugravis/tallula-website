@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Gaze } from "@/components/gaze";
+import { media } from "@/lib/media";
 import { getPrefs, usePrefs } from "@/lib/prefs";
 import { ring } from "@/lib/sound";
 import css from "./ending.module.css";
@@ -61,7 +62,7 @@ export function Ending() {
       [cv.width, cv.height] = [whole.width, whole.height] = [size, Math.round(H * k)];
       const sheets = await Promise.all(LAYERS.map(async (n) => {
         const img = new Image();
-        img.src = `/media/${n}-${theme}-${size > 800 ? 1600 : 800}.avif`;
+        img.src = media(`${n}-${theme}-${size > 800 ? 1600 : 800}.avif`);
         await img.decode().catch(() => {});
         return img;
       }));

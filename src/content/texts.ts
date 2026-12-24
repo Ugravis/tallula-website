@@ -136,7 +136,7 @@ export const TEXTS = {
     attente: ["Quand la lune est visible", "Il y a trop de lumière. Ils ne sortent que les nuits sans lune."],
     scene: ["Quand la nuit est sans lune", "Ne bougez pas. Ils sont là."],
     constellation: ["Phrase sur la constellation", "Chaque mot du livre d’or allume une étoile."],
-    choeur: ["Quand les neuf chats cachés ont été trouvés", "Neuf vies, neuf chats, et vous les avez tous trouvés. Touchez-les : chacun tient une note."],
+    choeur: ["Quand les neuf chats cachés ont été trouvés", "Neuf vies, neuf chats, et vous les avez tous trouvés. Touchez-les, ou jouez avec les chiffres 1 à 9 du clavier : chacun tient une note."],
     grenierTitre: ["Grenier secret : titre", "Il y a une autre Talulla"],
     grenierTexte: ["Grenier secret : texte", "Elle s’écrit avec deux l au bout, et elle chante. Elle est arrivée un soir de décembre 2005, sur *Alice & June*, un disque d’Indochine.\n\nCe récit ne la cite nulle part. Il lui est pourtant dédié, à voix basse, sous les toits, là où l’on garde ce qu’on aime."],
   }),

@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = updatedAt ? new Date(updatedAt) : undefined;
   return [
     { url: absolute("/"), lastModified, priority: 1 },
-    ...NAV.map((l) => ({ url: absolute(l.href), lastModified, priority: l.href === "/recit" ? 1 : 0.7 })),
+    ...NAV.map((l) => ({ url: absolute(l.href), ...(l.href === "/recit" ? { lastModified, priority: 1 } : { priority: 0.7 }) })),
     ...LEGAL.map((l) => ({ url: absolute(l.href), priority: 0.2 })),
   ];
 }
