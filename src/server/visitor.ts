@@ -3,7 +3,19 @@ import { createHmac } from "node:crypto";
 import { secret } from "./settings";
 
 /** Address of the caller. The last entry is the one written by our own proxy (or by Next itself), so it cannot be forged through it. */
-export const addressOf = (h: Headers) => h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
+export const addressOf = (h: Headers) => network(h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown");
+
+/** One home or phone owns a whole /64 of IPv6 addresses: they count as one caller. */
+export function network(address: string): string {
+  const v4 = /(?:^|:)(\d+\.\d+\.\d+\.\d+)$/.exec(address);
+  if (v4) return v4[1]!;
+  if (!address.includes(":")) return address;
+  const [head, tail] = address.toLowerCase().split("::") as [string, string | undefined];
+  const start = head ? head.split(":") : [];
+  const end = tail ? tail.split(":") : [];
+  const all = tail === undefined ? start : [...start, ...Array<string>(Math.max(0, 8 - start.length - end.length)).fill("0"), ...end];
+  return all.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
 
 const mark = (...parts: string[]) => createHmac("sha256", secret()).update(parts.join("|")).digest("base64url").slice(0, 16);
 
@@ -16,9 +28,13 @@ export const parisDay = (d = new Date()) => d.toLocaleDateString("sv-SE", { time
 export const parisHour = (d = new Date()) => Number(d.toLocaleTimeString("sv-SE", { timeZone: "Europe/Paris" }).slice(0, 2));
 
 const hits = new Map<string, number[]>();
+let swept = 0;
 /** Sliding window kept in memory. True when the call is allowed. */
 export function allow(key: string, max: number, windowMs: number, now = Date.now()): boolean {
-  if (hits.size > 5000) for (const [k, t] of hits) if ((t.at(-1) ?? 0) < now - 36e5) hits.delete(k);
+  if (hits.size > 5000 && now - swept > 6e4) {
+    swept = now;
+    for (const [k, t] of hits) if ((t.at(-1) ?? 0) < now - 36e5) hits.delete(k);
+  }
   const recent = (hits.get(key) ?? []).filter((t) => t > now - windowMs);
   if (recent.length >= max) {
     hits.set(key, recent);

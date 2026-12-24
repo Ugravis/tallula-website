@@ -4,14 +4,14 @@
 .desk h2 { font-size: 1.7rem; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; padding: 0.6rem clamp(1.25rem, 3vw, 2.5rem); border-bottom: 1px solid var(--line); background: var(--bg-2); }
 .brand { font: 1.6rem/1 var(--title); text-decoration: none; }
-.bar nav { display: flex; overflow-x: auto; gap: 1.4rem; }
+.bar nav { display: flex; padding-right: 0.5rem; overflow-x: auto; gap: 1.4rem; }
 .bar nav a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; text-decoration: none; color: var(--soft); border-bottom: 2px solid transparent; white-space: nowrap; }
 .bar nav a[aria-current] { color: var(--ink); border-color: var(--accent); }
 .bar nav b { min-width: 1.4rem; padding: 0 0.35rem; border-radius: 9px; background: var(--warm); color: var(--bg); font-size: 0.85rem; text-align: center; }
 .end { margin-left: auto; display: flex; gap: 1.3rem; font-size: 0.95rem; }
 .end > *, .end button { min-height: 2.25rem; display: inline-flex; align-items: center; color: var(--soft); }
 .end button { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
-.main { width: min(100% - 2 * clamp(1.25rem, 5vw, 5rem), 80rem); margin: 2.5rem auto 0; display: grid; gap: 2.5rem; }
+.main { width: min(100% - 2 * clamp(1.25rem, 5vw, 5rem), 80rem); margin: 2.5rem auto 0; display: grid; gap: 2.5rem; align-content: start; }
 .main > * { min-width: 0; }
 .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -36,7 +36,7 @@
 .section { display: grid; gap: 1.5rem; align-content: start; }
 
 /* Door */
-.door { width: min(100% - 2.5rem, 24rem); margin: auto; padding-block: 4rem; display: grid; gap: 2rem; }
+.door { width: min(100% - 2.5rem, 24rem); margin: auto; padding-block: 4rem; display: grid; gap: 2rem; align-content: center; }
 .door h1 { text-align: center; }
 .door .row { justify-content: center; }
 .door .row .btn { width: 100%; }

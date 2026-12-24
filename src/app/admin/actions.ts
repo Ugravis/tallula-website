@@ -8,7 +8,7 @@ import { StoryError, storyToSource } from "@/lib/story";
 import { listAccess, login, setSignature } from "@/server/auth";
 import { addComment, ban, CommentError, deleteComment, setStatus, unban } from "@/server/comments";
 import { deletePerfume, setPerfumeHidden } from "@/server/perfumes";
-import { requireUser, signIn, signOut } from "@/server/session";
+import { fromKnownDevice, requireUser, signIn, signOut } from "@/server/session";
 import { saveSettings, Settings } from "@/server/settings";
 import { getVersion, saveStory, StaleVersionError } from "@/server/story-repo";
 import { isPage, saveTexts, textPast } from "@/server/texts";
@@ -25,7 +25,7 @@ const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 export async function enter(_: Result | null, form: FormData): Promise<Result> {
   const h = await headers();
   const name = text(form, "nom").slice(0, 80);
-  if (!allow(`login:${visitorOf(h)}`, 8, 9e5) || !allow(`login-name:${name.toLowerCase()}`, 20, 9e5)) return no("Trop d’essais. Réessayez dans un quart d’heure.");
+  if (!allow(`login:${visitorOf(h)}`, 8, 9e5) || (!(await fromKnownDevice(name)) && !allow(`login-name:${name.trim().toLowerCase()}`, 20, 9e5))) return no("Trop d’essais. Réessayez dans un quart d’heure.");
   const user = login(name, text(form, "motdepasse").slice(0, 200));
   if (!user) return no("Nom ou mot de passe incorrect.");
   await signIn(user);

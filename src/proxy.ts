@@ -23,6 +23,7 @@ export function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", csp);
+  if (process.env.PRODUCTION === "true") response.headers.set("Strict-Transport-Security", "max-age=31536000");
   if (process.env.PRODUCTION !== "true" || request.nextUrl.pathname.startsWith("/admin")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }

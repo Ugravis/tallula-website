@@ -5,10 +5,12 @@ import { db } from "./db";
 import { getSettings } from "./settings";
 import { currentStory } from "./story-repo";
 
-const oneLine = (max: number) => z.string().transform((s) => s.replace(/\s+/g, " ").trim()).pipe(z.string().min(1).max(max));
+/** Invisible characters, text direction tricks and piles of accents serve only to deceive or to break the page. */
+export const clean = (s: string) => s.normalize("NFC").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "").replace(/(\p{M}{2})\p{M}+/gu, "$1");
+export const oneLine = (max: number, min = 1) => z.string().transform((s) => clean(s).replace(/\s+/g, " ").trim()).pipe(z.string().min(min).max(max));
 export const NewComment = z.object({
   name: oneLine(40),
-  body: z.string().transform((s) => s.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim()).pipe(z.string().min(2).max(1500)),
+  body: z.string().transform((s) => clean(s).replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim()).pipe(z.string().min(2).max(1500)),
   parentId: z.number().int().positive().optional(),
   passage: z.object({ blockId: z.string().max(40), start: z.number().int().min(0), end: z.number().int().positive() }).optional(),
 });
@@ -22,6 +24,8 @@ export type CommentRow = {
 };
 const toPublic = (r: CommentRow): PublicComment => ({ id: r.id, parentId: r.parent_id, name: r.name, body: r.body, staff: r.staff === 1, at: r.created_at });
 
+/** Reader messages published in ten minutes before the next ones are held. */
+const WAVE = 60;
 export class CommentError extends Error {}
 
 /** Published at once. Only an obvious problem (blocked word, several links) keeps a message aside for a look. */
@@ -47,7 +51,9 @@ export function addComment(input: NewComment, visitor: string | null, staff = fa
   if (visitor && db().get("SELECT 1 FROM comments WHERE visitor = ? AND body = ? AND created_at > ?", visitor, input.body, Date.now() - 864e5))
     throw new CommentError("Vous avez déjà envoyé ce message.");
 
-  const reason = staff ? "" : suspicion(`${input.name} ${input.body}`, settings.blockedWords);
+  // A wave from many addresses at once waits for a look instead of filling the page
+  const wave = !staff && db().get<{ n: number }>("SELECT count(*) AS n FROM comments WHERE staff = 0 AND created_at > ?", Date.now() - 6e5)!.n >= WAVE;
+  const reason = staff ? "" : suspicion(`${input.name} ${input.body}`, settings.blockedWords) || (wave ? "afflux de messages" : "");
   const row = db().get<CommentRow>(
     `INSERT INTO comments (scope, parent_id, block_id, start_at, end_at, quote, name, body, staff, status, reason, visitor, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
@@ -57,7 +63,9 @@ export function addComment(input: NewComment, visitor: string | null, staff = fa
   return { comment: toPublic(row), held: reason !== "" };
 }
 
-const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+/** Cyrillic and Greek letters that pass for Latin ones. */
+const TWINS: Record<string, string> = { а: "a", е: "e", о: "o", р: "p", с: "c", у: "y", х: "x", і: "i", ѕ: "s", к: "k", м: "m", н: "h", т: "t", в: "b", α: "a", ε: "e", ο: "o", ρ: "p", ι: "i", κ: "k", ν: "v", τ: "t", υ: "u" };
+const fold = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[а-яіѕα-ω]/g, (c) => TWINS[c] ?? c).replace(/\p{M}/gu, "");
 export function suspicion(text: string, blockedWords: string): string {
   const words = ` ${fold(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
   const hit = blockedWords.split(/[\n,]+/).map((w) => fold(w).replace(/[^\p{L}\p{N}]+/gu, " ").trim()).find((w) => w && words.includes(` ${w} `));

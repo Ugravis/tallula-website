@@ -6,7 +6,8 @@ const config: NextConfig = {
   agentRules: false,
   reactStrictMode: true,
   typedRoutes: false,
-  images: { formats: ["image/avif", "image/webp"], deviceSizes: [420, 640, 828, 1080, 1280, 1600, 1920] },
+  // Pictures are prepared at the right sizes beforehand: the resizing endpoint stays closed
+  images: { unoptimized: true },
   async headers() {
     return [
       {
@@ -15,8 +16,9 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
         ],
       },
       { source: "/(media|audio)/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },

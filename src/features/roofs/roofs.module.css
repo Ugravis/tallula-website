@@ -16,7 +16,7 @@
 
 .attic { padding-top: clamp(2rem, 6vw, 5rem); display: grid; gap: 1.5rem; scroll-margin-top: 1rem; }
 .under { position: relative; width: max(min(100% - 2 * var(--gutter), 74rem), 38rem); aspect-ratio: 8 / 5; justify-self: center; }
-.attic { overflow: clip; justify-items: center; }
+.attic { overflow: clip; justify-items: center; grid-template-columns: minmax(0, 1fr); }
 .under > img { width: 100%; height: 100%; max-width: none; }
 .disc img { width: 100%; height: 100%; }
 .disc { position: absolute; left: 37.6%; top: 50.5%; width: 17.5%; aspect-ratio: 1; animation: spin 7s linear infinite; }

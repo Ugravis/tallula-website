@@ -80,7 +80,7 @@ test("an editor signs in, edits, moderates and restores", async ({ page }) => {
   await expect(reader.getByText("Merci de votre lecture.")).toHaveCount(1);
   await page.goto("/admin/moderation?voir=all&q=mod%C3%A9rer");
   await page.getByRole("button", { name: "Masquer" }).first().click();
-  await expect(page.getByText(/Masqué/).first()).toBeVisible();
+  await expect(page.getByText("masqué à la main").first()).toBeVisible();
   await reader.reload();
   await expect(reader.getByText("Message à modérer")).toHaveCount(0);
   await reader.close();

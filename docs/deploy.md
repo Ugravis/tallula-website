@@ -12,7 +12,7 @@ Web server :443 (Let's Encrypt)  →  127.0.0.1:3400  web (Next.js)  →  volume
 
 ## First install (once)
 
-1. Create the folder and the settings, then fill `SITE_URL` and the two admin accesses:
+1. Create the folder and the settings, then fill `SITE_URL` and the two admin accesses (`pnpm password` turns a password into a hash that is safer to store):
    ```bash
    ssh <server> 'mkdir -p /opt/tallula && chmod 700 /opt/tallula'
    scp deploy/.env.example <server>:/opt/tallula/.env
@@ -27,7 +27,6 @@ Web server :443 (Let's Encrypt)  →  127.0.0.1:3400  web (Next.js)  →  volume
    RequestHeader set X-Forwarded-Proto "https"
    ProxyPass        / http://127.0.0.1:3400/
    ProxyPassReverse / http://127.0.0.1:3400/
-   Header always set Strict-Transport-Security "max-age=31536000"
    ```
    Nginx: `proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto https;`
    Keep access logs short, or without addresses, to stay true to the privacy page.
