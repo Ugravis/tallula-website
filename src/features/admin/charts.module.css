@@ -1,0 +1,27 @@
+.figure { --chart: #4a8fd4; display: grid; gap: 1rem; align-content: start; min-width: 0; }
+:global([data-theme="aube"]) .figure { --chart: #4a56c0; }
+.figure figcaption { font-size: 1.15rem; font-weight: 600; }
+.plot, .columns { position: relative; }
+.plot svg { width: 100%; height: auto; touch-action: pan-y; overflow: visible; }
+.plot text { fill: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .plot text { font-size: 24px; } }
+.grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.line { fill: none; stroke: var(--chart); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.area { fill: var(--chart); opacity: 0.1; }
+.cross { stroke: var(--mute); vector-effect: non-scaling-stroke; }
+.dot { fill: var(--chart); stroke: var(--bg); stroke-width: 2; }
+.tip { position: absolute; top: 0; pointer-events: none; padding: 0.5rem 0.75rem; background: var(--bg-3); border-radius: 6px; font-size: 0.9rem; line-height: 1.4; white-space: nowrap; z-index: 2; }
+.tip b { font-size: 1.1rem; }
+.columns { display: flex; height: 11rem; padding-bottom: 1.6rem; border-bottom: 0; }
+.columns > div:not(.tip) { flex: 1; display: grid; align-items: end; justify-items: center; position: relative; border-bottom: 1px solid var(--line); }
+.columns i { width: min(1.5rem, calc(100% - 2px)); background: var(--chart); border-radius: 4px 4px 0 0; }
+.columns i[data-on] { background: var(--ink); }
+.columns span { position: absolute; top: calc(100% + 0.35rem); color: var(--mute); font-size: 0.85rem; white-space: nowrap; }
+.bars { border-collapse: collapse; width: 100%; }
+.bars th { text-align: left; font-weight: 400; padding: 0.45rem 0; overflow-wrap: anywhere; }
+.bars th i { display: block; height: 6px; margin-top: 0.3rem; min-width: 2px; background: var(--chart); border-radius: 0 4px 4px 0; }
+.bars td { width: 4rem; text-align: right; vertical-align: top; padding: 0.45rem 0; font-variant-numeric: tabular-nums; }
+.table summary { cursor: pointer; color: var(--mute); font-size: 0.92rem; min-height: 1.6rem; }
+.table > div { max-height: 16rem; overflow: auto; margin-top: 0.5rem; }
+.table table { border-collapse: collapse; width: 100%; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { text-align: left; font-weight: 400; padding: 0.3rem 0.5rem 0.3rem 0; border-bottom: 1px solid var(--line); }

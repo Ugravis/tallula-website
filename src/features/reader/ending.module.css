@@ -1,0 +1,3 @@
+/* The eyes are at 56 % of the drawing: the whole is moved so that they sit in the middle */
+.glass { position: relative; justify-self: center; width: min(150vw, 60rem); margin-inline: calc((100% - min(150vw, 60rem)) / 2); aspect-ratio: 4 / 3; translate: -6.25% 0; margin-bottom: -4%; mask: radial-gradient(43.5% 56% at 56.25% 46%, #000 72%, transparent); }
+.glass canvas { width: 100%; height: 100%; }

@@ -1,0 +1,14 @@
+.case { width: var(--page); margin-inline: auto; display: grid; gap: 1.75rem; align-items: center; scroll-margin-top: 5rem; }
+.case + .case { margin-top: clamp(4.5rem, 11vw, 9rem); }
+.view { width: min(100%, 38rem); aspect-ratio: 1; justify-self: center; touch-action: pan-y; }
+.card { display: grid; gap: 1rem; align-content: start; max-width: 28rem; }
+.card h2 { font-size: clamp(2.4rem, 5vw, 4rem); }
+.label { color: var(--mute); }
+.card blockquote { font-style: italic; color: var(--soft); padding-left: 1rem; border-left: 2px solid var(--warm); }
+.card a { justify-self: start; }
+@media (min-width: 900px) {
+  .case { grid-template-columns: 7fr 5fr; gap: 5rem; }
+  .case:nth-child(even) { grid-template-columns: 5fr 7fr; }
+  .case:nth-child(even) .view { order: 2; }
+  .case:nth-child(even) .card { justify-self: end; }
+}

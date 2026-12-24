@@ -1,0 +1,17 @@
+.list { display: grid; gap: clamp(4.5rem, 12vw, 9rem); }
+.one { display: grid; gap: 1.75rem; align-items: center; }
+.view { width: min(100%, 34rem); aspect-ratio: 1; justify-self: center; }
+.one h2 { font-size: clamp(2.4rem, 5vw, 4rem); }
+.words { display: grid; gap: 1.25rem; }
+.sheet { position: relative; }
+.words dl { display: grid; border-top: 1px solid var(--line); }
+.words dl div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.words dt { color: var(--mute); }
+.words > p { color: var(--soft); }
+.words .veiled { color: var(--mute); font-style: italic; }
+.words .lifted { color: var(--ink); padding-left: 1rem; border-left: 2px solid var(--lilac); animation: dawn 1.2s; }
+@media (min-width: 900px) {
+  .one { grid-template-columns: 1fr 1fr; gap: 5rem; }
+  .one:nth-child(even) { grid-template-columns: 1fr 1fr; }
+  .one:nth-child(even) .view { width: min(100%, 34rem); aspect-ratio: 1; justify-self: center; }
+}

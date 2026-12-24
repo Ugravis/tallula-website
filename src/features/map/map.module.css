@@ -1,0 +1,22 @@
+.page { width: var(--page); margin-inline: auto; display: grid; gap: 2rem; align-items: center; }
+.map { position: relative; width: min(100%, 48rem, 92svh); margin-inline: auto; aspect-ratio: 1; }
+.map canvas, .streets { position: absolute; inset: 0; width: 100%; height: 100%; }
+.streets { fill: none; stroke: var(--ink); stroke-width: 0.18; opacity: 0.5; }
+.streets circle { stroke-dasharray: 0.6 1; }
+.map li { position: absolute; transform: translate(-0.95rem, -50%); }
+.map button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.6rem; padding: 0 0.7rem 0 0.55rem; border-radius: 99px; background: rgb(var(--veil) / 0.74); white-space: nowrap; }
+.map li[data-flip] { transform: translate(calc(-100% + 0.95rem), -50%); }
+.map li[data-flip] button { flex-direction: row-reverse; padding: 0 0.55rem 0 0.7rem; }
+.map i, .smell i { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid var(--ink); }
+.map button:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
+.map button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.map button[aria-pressed="true"] i { border-color: var(--bg); }
+.scale { position: absolute; bottom: -0.4rem; left: 0; right: 0; text-align: center; color: var(--mute); font-size: 0.95rem; }
+.card { display: grid; gap: 1rem; align-content: start; max-width: 26rem; min-height: 15rem; animation: dawn 0.6s; }
+.card h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.smell { display: flex; align-items: center; gap: 0.7rem; color: var(--mute); }
+@media (min-width: 960px) { .page { grid-template-columns: 1fr 24rem; gap: 4rem; } }
+@media (max-width: 560px) {
+  .map { width: calc(100% + 1.5rem); margin-left: -0.75rem; }
+  .map button { font-size: 0.92rem; min-height: 2.25rem; padding: 0 0.5rem 0 0.4rem; gap: 0.35rem; }
+}

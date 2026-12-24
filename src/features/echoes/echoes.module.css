@@ -1,0 +1,19 @@
+.wall { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(3.5rem, 8vw, 7rem) clamp(1.5rem, 4vw, 3.5rem); align-items: end; }
+.wall li { position: relative; grid-column: 1 / -1; display: grid; gap: 1.25rem; }
+.frame { aspect-ratio: 5 / 6; overflow: hidden; }
+.frame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.75) brightness(0.8); transition: filter 1.2s var(--ease), scale 1.6s var(--ease); }
+[data-theme="aube"] .frame img { filter: saturate(0.8) brightness(1.12) opacity(0.88); }
+li:hover .frame img { filter: none !important; scale: 1.035; }
+@media (hover: none) { .frame img { filter: none !important; } }
+.wall h2 { font-size: 2rem; }
+.wall h2 + p { color: var(--mute); }
+.wall li > div:last-child { display: grid; gap: 0.5rem; }
+@media (min-width: 640px) {
+  .wall li { grid-column: span 6; }
+}
+@media (min-width: 960px) {
+  .wall li:nth-child(9n + 1), .wall li:nth-child(9n + 5) { grid-column: span 5; }
+  .wall li:nth-child(9n + 2), .wall li:nth-child(9n + 6) { grid-column: span 3; }
+  .wall li:nth-child(9n + 3), .wall li:nth-child(9n + 4) { grid-column: span 4; }
+  .wall li:nth-child(n + 7) { grid-column: span 4; }
+}

@@ -1,0 +1,9 @@
+/* A brick wall where the shop used to be; the outline of its door still glows a little */
+.wall { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: clip; isolation: isolate; margin-bottom: calc(-1 * clamp(5rem, 12vw, 9rem)); }
+.wall::before { content: ""; position: absolute; inset: 0; z-index: -2; background: #12131f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72'%3E%3Cpath d='M0 1.5h96M0 37.5h96M1.500 0v37M49.500 37v35' stroke='%230b0c13' stroke-width='3'/%3E%3C/svg%3E"); mask: radial-gradient(80% 90% at 72% 50%, #000, transparent); }
+[data-theme="aube"] .wall::before { background: #d6c6db url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72'%3E%3Cpath d='M0 1.5h96M0 37.5h96M1.500 0v37M49.500 37v35' stroke='%23bfadc8' stroke-width='3'/%3E%3C/svg%3E"); }
+.door { position: absolute; z-index: -1; right: 11%; top: 50%; translate: 0 -46%; width: min(36vw, 19rem); animation: fade 7s ease-in-out infinite alternate; }
+.door img { width: 100%; height: auto; }
+@keyframes fade { from { opacity: 1; } to { opacity: 0.06; } }
+.words { display: grid; gap: 1.5rem; padding-block: 8rem; }
+@media (max-width: 760px) { .door { opacity: 0.35; right: 4%; } }

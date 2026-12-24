@@ -1,0 +1,77 @@
+.scene { position: relative; min-height: 100svh; overflow: clip; isolation: isolate; display: grid; }
+.sky, .life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sky { z-index: -3; }
+.life { z-index: 0; }
+/* As wide as the screen, or wider on tall ones; always as high as three eighths of its width */
+.sheet { --w: max(104vw, 150svh); position: absolute; z-index: -1; bottom: 0; left: 50%; width: var(--w); aspect-ratio: 8 / 3; margin-left: calc(var(--w) * -0.5); will-change: transform; transform: translate3d(calc(var(--px, 0) * var(--near) * -1px), calc(var(--sy, 0) * var(--far) * 1px), 0); }
+.sheet { pointer-events: none; }
+.sheet a { pointer-events: auto; }
+.sheet img { width: 100%; height: 100%; max-width: none; }
+.moon { position: absolute; z-index: -2; top: 12svh; right: 11vw; width: min(32vw, 15rem); transform: translate3d(calc(var(--px, 0) * -4px), calc(var(--sy, 0) * 160px), 0); }
+.words { position: relative; z-index: 2; padding-top: clamp(6rem, 15vh, 10rem); padding-bottom: 42svh; display: grid; gap: 1.1rem; align-content: start; justify-items: start; }
+/* Clicks go through to the sky and to the red window */
+.words { pointer-events: none; }
+.words a { pointer-events: auto; }
+.words h1, .words p { text-shadow: 0 0 0.4em var(--bg), 0 0 0.8em var(--bg); }
+.words p { max-width: 24rem; font-size: 1.15em; }
+.words .next { font-size: 1em; color: var(--soft); }
+.next b { font-weight: 500; color: var(--ink); }
+.hatch { position: absolute; z-index: 2; bottom: 0.15rem; left: 50%; translate: -50% 0; padding: 0.4rem 1rem; color: var(--mute); white-space: nowrap; background: radial-gradient(closest-side, var(--bg) 60%, transparent); }
+@media (max-aspect-ratio: 1/1) { .moon { top: 5rem; right: 6vw; width: 6.8rem; } }
+
+.window { position: absolute; left: calc(1440% / 24); top: calc(641% / 9); width: calc(119% / 24); aspect-ratio: 88 / 106; translate: -50% 0; border-radius: 45% 45% 0 0; }
+.window::before { content: ""; position: absolute; inset: -90% -110%; background: radial-gradient(closest-side, rgb(255 60 50 / 0.42), transparent); animation: throb 0.9524s ease-in-out infinite alternate; pointer-events: none; }
+.window::after { content: ""; position: absolute; inset: -35% -40% -12%; }
+.window svg { position: relative; width: 100%; height: 100%; transition: scale 0.5s var(--ease); transform-origin: 50% 100%; }
+.window:hover svg { scale: 1.08; }
+.back { fill: #f0383a; animation: heat 1.905s steps(1) infinite; }
+@keyframes heat { 0% { fill: #f0383a; } 25% { fill: #ff5a45; } 50% { fill: #d01c38; } 75% { fill: #e8264a; } }
+.beam { fill: #ffe2a8; opacity: 0.6; transform-origin: 44px 0; animation: sway 1.4286s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.shade, .hands { fill: #1a0306; }
+.shade { transform-origin: 40px 106px; animation: nod 0.4762s ease-in-out infinite alternate; }
+@keyframes nod { from { transform: rotate(-5deg); } to { transform: translateY(3px) rotate(6deg); } }
+.hands { animation: hop 0.4762s ease-in-out -0.2s infinite alternate; }
+@keyframes hop { from { transform: translateY(7px); } to { transform: translateY(-5px); } }
+.lead { fill: none; stroke: #1a0306; stroke-width: 3.5; }
+@keyframes throb { from { opacity: 0.45; } to { opacity: 1; } }
+
+/* The whole room glows red: the tokens change, and with them the buttons and the links */
+.attic { --accent: #ff8f80; --field: #d8434a; --ink: #ffeceb; --soft: #f3c4c1; --glow: 214 28 44; position: relative; isolation: isolate; color: var(--ink); padding-top: clamp(4rem, 9vw, 8rem); padding-bottom: clamp(5rem, 10vw, 8rem); display: grid; gap: 1.5rem; scroll-margin-top: -2rem; }
+[data-theme="aube"] .attic { --accent: #a3122b; --field: #b3263c; --ink: #3a0a14; --soft: #64202c; --glow: 240 84 92; }
+[data-contrast="true"] .attic { --ink: #fff; --soft: #ffe3e0; }
+[data-theme="aube"][data-contrast="true"] .attic { --ink: #000; --soft: #2a060d; }
+.attic::before, .attic::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.attic::before { mask: linear-gradient(transparent, #000 32%, #000 70%, transparent); background: radial-gradient(75% 62% at 50% 40%, rgb(var(--glow) / 0.46), rgb(var(--glow) / 0.2) 55%, transparent 100%); }
+.attic::after { background: radial-gradient(48% 46% at 50% 38%, rgb(var(--glow) / 0.5), transparent); animation: throb 0.9524s ease-in-out infinite alternate; }
+[data-contrast="true"] .attic::before, [data-contrast="true"] .attic::after { opacity: 0.3; animation: none; }
+.mute { justify-self: center; width: max(min(100% - 2 * var(--gutter), 74rem), 30rem); max-width: 100%; display: flex; justify-content: flex-end; margin-top: -3.25rem; margin-bottom: -0.5rem; padding-inline: 1rem; z-index: 1; }
+.under { position: relative; width: max(min(100% - 2 * var(--gutter), 74rem), 30rem); aspect-ratio: 8 / 5; justify-self: center; }
+.attic { overflow: clip; justify-items: center; grid-template-columns: minmax(0, 1fr); }
+.under { mask: linear-gradient(#000 93%, transparent); overflow: clip; }
+.under img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.lights { position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0.45; animation: lights 1.905s ease-in-out infinite alternate; }
+[data-theme="aube"] .lights { mix-blend-mode: normal; }
+.off { animation-delay: -1.905s; }
+@keyframes lights { from { opacity: 0.15; } to { opacity: 1; } }
+/* One bounce a beat, at the 126 beats a minute of the music */
+.player { position: absolute; transform: translate3d(calc(var(--px, 0) * var(--near) * 1px), 0, 0); }
+.player img { transform-origin: 50% 96%; animation: beat 0.4762s ease-in-out infinite alternate; }
+.drums { left: 46.5%; top: 30%; width: 32.5%; aspect-ratio: 31 / 28; }
+.keys { left: -1%; top: 34%; width: 42.5%; aspect-ratio: 17 / 14; }
+.guitar { left: 24.5%; top: 34%; width: 30%; aspect-ratio: 6 / 7; }
+.bass { left: 66%; top: 34%; width: 30%; aspect-ratio: 6 / 7; scale: -1 1; --px: 0; }
+.voice { left: 38%; top: 35%; width: 30%; aspect-ratio: 6 / 7; }
+.keys img { --lean: 0.8deg; animation-delay: -0.35s; }
+.guitar img { --lean: -1.6deg; }
+.bass img { --lean: 1.2deg; animation-delay: -0.2s; }
+.voice img { --lean: 1.4deg; animation-duration: 0.9524s; }
+.drums img { --lean: 0.4deg; animation-duration: 0.2381s; }
+@keyframes beat { to { transform: translateY(0.9%) rotate(var(--lean)); } }
+.crowd { position: absolute; left: -2%; top: 66%; width: 104%; aspect-ratio: 80 / 21; transform: translate3d(calc(var(--px, 0) * var(--near) * -1px), 0, 0); }
+.crowd img { animation: beat 0.9524s ease-in-out infinite alternate; --lean: 0deg; }
+.attic:not([data-playing]) :is(.player, .crowd) img { animation-duration: 1.905s; }
+.song { display: grid; gap: 1.25rem; justify-items: center; text-align: center; max-width: 38rem; }
+.song .red { background: #b81430; border-color: #b81430; color: #fff; }
+.song .red:hover { background: #8f0d24; border-color: #ff8f80; }
+.song h2 { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }

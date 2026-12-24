@@ -1,0 +1,6 @@
+.moon { position: relative; aspect-ratio: 1; width: 100%; rotate: -12deg; }
+.moon > svg { position: absolute; }
+.moon > div { position: absolute; inset: 0; }
+.moon img { width: 100%; height: 100%; }
+.dark { opacity: 0.13; }
+[data-theme="aube"] .dark { opacity: 0.3; filter: grayscale(1); }

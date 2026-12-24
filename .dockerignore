@@ -1,0 +1,17 @@
+.git
+.github
+.next
+node_modules
+dist
+data
+private
+ressources
+maquettes
+assets
+docs
+e2e
+tests
+test-results
+*.md
+*.pdf
+.env*
