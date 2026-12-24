@@ -1,5 +1,5 @@
 "use client";
-export type Comment = { id: number; parentId: number | null; name: string; body: string; staff: boolean; at: number };
+export type Comment = { id: number; parentId: number | null; name: string; body: string; staff: boolean; at: number; hearts: number };
 export type Thread = { blockId: string; start: number; end: number; quote: string; comments: Comment[] };
 
 export class ApiError extends Error {}

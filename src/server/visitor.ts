@@ -21,6 +21,8 @@ const mark = (...parts: string[]) => createHmac("sha256", secret()).update(parts
 
 /** Lasting mark used against abuse only; the address itself is never stored. */
 export const visitorOf = (h: Headers) => mark("visitor", addressOf(h));
+/** Mark of one heart: it differs on every message, so the hearts of a reader cannot be put together. */
+export const heartOf = (commentId: number, reader: string) => mark("heart", String(commentId), reader);
 /** Audience mark: changes every day, so nobody can be followed from one day to the next. */
 export const dailyVisitorOf = (h: Headers, day: string) => mark("day", day, addressOf(h), h.get("user-agent") ?? "");
 

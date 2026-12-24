@@ -69,3 +69,5 @@
   .moon { grid-template-columns: 5fr 6fr; }
   .notes { grid-template-columns: 5fr 8fr; }
 }
+/* Ink on paper, in both themes */
+.heart { --mute: #5f5467; --ink: #2a2233; --heart: #a3122b; padding: 0 1.25rem 0.9rem; color: var(--ink); }

@@ -56,4 +56,10 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX readings_day ON readings(day);
   `,
   `ALTER TABLE perfumes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;`,
+  `
+  CREATE TABLE hearts (
+    comment_id INTEGER NOT NULL REFERENCES comments(id) ON DELETE CASCADE, reader TEXT NOT NULL,
+    visitor TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (comment_id, reader)
+  ) STRICT;
+  `,
 ];

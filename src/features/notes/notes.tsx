@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Folded } from "@/components/folded";
 import type { Comment } from "@/features/comments/api";
 import { CommentForm } from "@/features/comments/form";
+import { Heart } from "@/features/comments/heart";
 import { CommentItem, Report } from "@/features/comments/item";
 import { day } from "@/lib/format";
 import css from "./notes.module.css";
@@ -40,6 +41,7 @@ export function Notes({ initial, open, empty, cat }: { initial: Comment[]; open:
                   <div className={css.below}>
                     {replies.map((r) => <CommentItem key={r.id} comment={r} />)}
                     <div className={css.acts}>
+                      <Heart id={c.id} name={c.name} hearts={c.hearts} />
                       {open && <button type="button" aria-expanded={replyTo === c.id} onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}>Répondre</button>}
                       {!c.staff && <Report id={c.id} />}
                     </div>

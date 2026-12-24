@@ -47,6 +47,7 @@ function Messages({ tab, q, page, signature }: { tab: ModerationFilter; q: strin
               <span>{dayTime(c.created_at)}</span>
               <span>{c.scope === "passage" ? <Link href={`/recit#p-${c.block_id}`}>Sur un passage</Link> : <Link href="/livre-d-or">Livre d’or</Link>}{c.parent_id ? ", réponse" : ""}</span>
               {c.status === "hidden" && <span className={css.flag}>Masqué{c.reason && ` : ${c.reason}`}</span>}
+              {c.hearts > 0 && <span>{c.hearts} cœur{c.hearts > 1 ? "s" : ""}</span>}
               {c.reports > 0 && <span className={css.flag}>{c.reports} signalement{c.reports > 1 ? "s" : ""}</span>}
               {c.banned === 1 && <span className={css.flag}>Lecteur bloqué</span>}
             </div>
