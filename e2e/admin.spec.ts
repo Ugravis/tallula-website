@@ -60,7 +60,7 @@ test("an editor signs in, edits, moderates and restores", async ({ page }) => {
   await page.getByLabel(/Le nom affiché/).fill("La plume");
   await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await expect(page.getByText(/Signature enregistrée/)).toBeVisible();
-  const reader = await page.context().browser()!.newPage({ extraHTTPHeaders: { "x-forwarded-for": "203.0.113.9" } });
+  const reader = await (await page.context().browser()!.newContext({ extraHTTPHeaders: { "x-forwarded-for": "203.0.113.9" } })).newPage();
   await reader.goto("/livre-d-or");
   await reader.getByLabel("Pseudo").fill("La plume");
   await reader.getByLabel("Votre mot").fill("Je me fais passer pour quelqu’un.");
@@ -78,7 +78,19 @@ test("an editor signs in, edits, moderates and restores", async ({ page }) => {
   await expect(page.getByText("Réponse publiée.")).toBeVisible();
   await reader.reload();
   await expect(reader.getByText("Merci de votre lecture.")).toHaveCount(1);
+  // A report asks why, and the moderators read the answer
+  await reader.getByRole("listitem").filter({ hasText: "Message à modérer" }).getByRole("button", { name: "Signaler" }).click();
+  const why = reader.getByRole("dialog", { name: "Signaler ce message" });
+  await expect(why.getByRole("button", { name: "Envoyer le signalement" })).toBeDisabled();
+  await why.getByLabel("Autre raison").check();
+  await why.getByLabel("Votre raison").fill("Il se moque de moi");
+  const { violations } = await new AxeBuilder({ page: reader }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await why.getByRole("button", { name: "Envoyer le signalement" }).click();
+  await expect(reader.getByText("Signalé, merci")).toBeVisible();
+  await expect(why).toHaveCount(0);
   await page.goto("/admin/moderation?voir=all&q=mod%C3%A9rer");
+  await expect(page.getByRole("list", { name: "Raisons des signalements" })).toHaveText("Il se moque de moi");
   await page.getByRole("button", { name: "Masquer" }).first().click();
   await expect(page.getByText("masqué à la main").first()).toBeVisible();
   await reader.reload();

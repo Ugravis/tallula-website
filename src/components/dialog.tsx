@@ -22,7 +22,8 @@ export function Dialog({ open, onClose, title, kind = "side", children }: Props)
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className={`${css.dialog} ${css[kind]}`} aria-label={kept?.title ?? title} onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()}>
+    // A dialog opened from this one reports its own closing up to here: only ours counts
+    <dialog ref={ref} className={`${css.dialog} ${css[kind]}`} aria-label={kept?.title ?? title} onClose={(e) => e.target === ref.current && onClose()} onClick={(e) => e.target === ref.current && ref.current.close()}>
       <div className={css.body}>
         <header className={css.top}>
           <h2>{kept?.title ?? title}</h2>

@@ -105,10 +105,10 @@ export function passageThreads(story: Story = currentStory().story): PassageThre
 }
 
 /** Hides the message once enough different readers have reported it, until someone reviews it. */
-export function report(id: number, visitor: string): void {
+export function report(id: number, visitor: string, reason = ""): void {
   const row = db().get<CommentRow>("SELECT * FROM comments WHERE id = ? AND status = 'visible' AND staff = 0", id);
   if (!row) return;
-  db().run("INSERT INTO reports VALUES (?, ?, ?) ON CONFLICT DO NOTHING", id, visitor, Date.now());
+  db().run("INSERT INTO reports (comment_id, visitor, created_at, reason) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING", id, visitor, Date.now(), reason);
   const { n } = db().get<{ n: number }>("SELECT count(*) AS n FROM reports WHERE comment_id = ? AND created_at > ?", id, row.reviewed_at ?? 0)!;
   if (n >= getSettings().reportsToHide) db().run("UPDATE comments SET status = 'hidden', reason = ? WHERE id = ?", `signalé par ${n} lecteurs`, id);
 }
@@ -140,15 +140,17 @@ export const unban = (visitor: string) => db().run("DELETE FROM bans WHERE visit
 export const listBans = () => db().all<{ visitor: string; name: string; created_at: number }>("SELECT * FROM bans ORDER BY created_at DESC");
 
 export type ModerationFilter = "attention" | "visible" | "hidden" | "all";
-export type ModerationRow = CommentRow & { hearts: number; reports: number; banned: number };
+export type ModerationRow = CommentRow & { hearts: number; reports: number; reasons: string[]; banned: number };
 const ATTENTION = "((c.status = 'hidden' AND c.reviewed_at IS NULL) OR EXISTS (SELECT 1 FROM reports r WHERE r.comment_id = c.id AND r.created_at > coalesce(c.reviewed_at, 0)))";
 export function moderationList(filter: ModerationFilter, search = "", page = 0, size = 40): ModerationRow[] {
   const where = { attention: ATTENTION, visible: "c.status = 'visible'", hidden: "c.status = 'hidden'", all: "1" }[filter];
-  return db().all<ModerationRow>(
+  const rows = db().all<Omit<ModerationRow, "reasons"> & { reasons: string }>(
     `SELECT c.*, (SELECT count(*) FROM reports r WHERE r.comment_id = c.id AND r.created_at > coalesce(c.reviewed_at, 0)) AS reports, ${HEARTS},
+       (SELECT json_group_array(r.reason ORDER BY r.created_at) FROM reports r WHERE r.comment_id = c.id AND r.reason <> '' AND r.created_at > coalesce(c.reviewed_at, 0)) AS reasons,
        EXISTS (SELECT 1 FROM bans b WHERE b.visitor = c.visitor) AS banned
      FROM comments c WHERE ${where} AND (?1 = '' OR instr(lower(c.name || ' ' || c.body), lower(?1)) > 0) ORDER BY c.created_at DESC LIMIT ?2 OFFSET ?3`,
     search, size, page * size);
+  return rows.map((r) => ({ ...r, reasons: JSON.parse(r.reasons) as string[] }));
 }
 export const attentionCount = () => db().get<{ n: number }>(`SELECT count(*) AS n FROM comments c WHERE ${ATTENTION}`)!.n;
 export const setStatus = (id: number, status: "visible" | "hidden") =>

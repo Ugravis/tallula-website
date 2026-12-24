@@ -62,4 +62,5 @@ export const MIGRATIONS: string[] = [
     visitor TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (comment_id, reader)
   ) STRICT;
   `,
+  `ALTER TABLE reports ADD COLUMN reason TEXT NOT NULL DEFAULT '';`,
 ];
