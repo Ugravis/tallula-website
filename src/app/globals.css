@@ -53,7 +53,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-color: var(--field) var(--bg); }
-body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 calc(1.125rem * var(--size)) / 1.6 var(--serif); transition: background-color 0.9s, color 0.9s; overflow-x: clip; }
+body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 calc(1.125rem * var(--size)) / 1.6 var(--serif); overflow-x: clip; }
 main { flex: 1; }
 main:focus { outline: none; }
 h1, h2, h3 { font-family: var(--title); font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
@@ -113,14 +113,39 @@ dialog { color: inherit; border: 0; padding: 0; max-width: none; max-height: non
 dialog::backdrop { background: rgb(var(--veil) / 0.72); }
 
 @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+@keyframes drift { from { translate: 0 calc(-1 * var(--drift, 2.5rem)); } to { translate: 0 var(--drift, 2.5rem); } }
 @keyframes dawn { from { opacity: 0; } }
-.enter { animation: dawn 0.7s var(--ease); }
+.enter { animation: arrive 0.6s var(--ease); }
+.head > * { animation: arrive 0.9s var(--ease) both; }
+.head > :nth-child(n + 3) { animation-delay: 0.12s; }
+
+/* From one page to the next */
+@keyframes leave { to { opacity: 0; transform: translateY(-10px); } }
+::view-transition-group(root) { animation-duration: 0.5s; }
+::view-transition-old(.page-out) { animation: leave 0.22s ease-in both; }
+::view-transition-new(.page-in) { animation: arrive 0.55s var(--ease) 0.14s both; }
+/* From one theme to the other */
+@keyframes spread { from { clip-path: circle(0 at var(--from)); } to { clip-path: circle(150vmax at var(--from)); } }
+[data-switching]::view-transition-old(root) { animation: none; }
+[data-switching]::view-transition-new(root) { animation: spread 0.95s cubic-bezier(0.5, 0, 0.25, 1); mix-blend-mode: normal; }
+
+/* Details open and close instead of jumping */
+:root { interpolate-size: allow-keywords; }
+details::details-content { block-size: 0; opacity: 0; overflow: clip; transition: block-size 0.45s var(--ease), opacity 0.35s, content-visibility 0.45s allow-discrete; }
+details[open]::details-content { block-size: auto; opacity: 1; }
+.btn, .icon { transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.3s var(--ease); }
+.btn:active, .icon:active { transform: scale(0.96); }
+a { transition: color 0.3s, text-decoration-color 0.3s; }
 /* Sections rise as they come into view, where the browser can do it alone */
 @supports (animation-timeline: view()) {
   .rise { animation: arrive linear both; animation-timeline: view(); animation-range: entry 5% entry 45%; }
+  /* Depth: what is far moves less than what is near. `--drift` is how far a layer strays */
+  .drift { animation: drift linear both; animation-timeline: view(); }
 }
 [data-calm="true"] *, [data-calm="true"] *::before, [data-calm="true"] *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { html:not([data-calm]) * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+[data-calm="true"]::view-transition-group(*), [data-calm="true"]::view-transition-old(*), [data-calm="true"]::view-transition-new(*) { animation: none !important; }
 
 /* The story is for reading here, not for taking away */
 @media print { body > * { display: none !important; } body::after { content: "Ce récit se lit en ligne."; } }

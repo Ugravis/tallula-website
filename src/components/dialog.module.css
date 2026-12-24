@@ -1,5 +1,15 @@
 .dialog { background: var(--bg-2); color: var(--ink); font-size: 1.0625rem; }
-.dialog[open] { animation: dawn 0.3s var(--ease); }
+.dialog { opacity: 0; transition: opacity 0.4s, translate 0.5s var(--ease), display 0.5s allow-discrete, overlay 0.5s allow-discrete; }
+.dialog[open] { opacity: 1; translate: 0 0; }
+.dialog::backdrop { opacity: 0; transition: opacity 0.4s, display 0.5s allow-discrete, overlay 0.5s allow-discrete; }
+.dialog[open]::backdrop { opacity: 1; }
+.side:not([open]) { translate: 100% 0; }
+.center:not([open]) { translate: 0 2rem; }
+@starting-style {
+  .dialog[open], .dialog[open]::backdrop { opacity: 0; }
+  .side[open] { translate: 100% 0; }
+  .center[open] { translate: 0 2rem; }
+}
 .body { min-height: 100%; padding: 1.25rem clamp(1.1rem, 4vw, 2rem) 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .top h2 { font-size: 1.7rem; }
@@ -8,5 +18,7 @@
 .full { width: 100vw; height: 100dvh; background: var(--bg); }
 .full .top h2 { font-size: 1.1rem; font-family: var(--serif); color: var(--mute); }
 @media (max-width: 640px) {
+  .side:not([open]) { translate: 0 100%; }
+  @starting-style { .side[open] { translate: 0 100%; } }
   .side { margin: auto 0 0; width: 100vw; height: auto; max-height: 86dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
 }
