@@ -35,4 +35,11 @@ const work = async () => {
   }
 };
 await Promise.all(Array.from({ length: 4 }, work));
+// Where the light behind the glass may go: only the outline of the sky, so a tiny file
+if (names.includes("ciel")) {
+  const { data, info } = await sharp(`${OUT}/ciel-nuit-800.avif`).ensureAlpha().extractChannel("alpha").raw().toBuffer({ resolveWithObject: true });
+  const mask = Buffer.alloc(data.length * 4, 255);
+  data.forEach((a, i) => (mask[i * 4 + 3] = a));
+  await sharp(mask, { raw: { width: info.width, height: info.height, channels: 4 } }).avif({ quality: 30, effort: 6 }).toFile(`${OUT}/ciel-masque.avif`);
+}
 await browser.close();

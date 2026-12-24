@@ -6,7 +6,11 @@ import { SITE_URL, IS_PUBLIC } from "@/lib/site";
 import "./globals.css";
 
 const title = Bellefair({ weight: "400", subsets: ["latin"], variable: "--font-title", display: "swap" });
-const body = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-body", display: "swap" });
+// Four declarations of one family: only the plain weight, the one every page opens with, is fetched ahead
+const body = Newsreader({ weight: "400", subsets: ["latin"], variable: "--font-body", display: "swap" });
+const medium = Newsreader({ weight: "500", subsets: ["latin"], variable: "--font-medium", display: "swap", preload: false });
+const bold = Newsreader({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-bold", display: "swap", preload: false });
+const italic = Newsreader({ weight: "400", style: "italic", subsets: ["latin"], variable: "--font-italic", display: "swap", preload: false });
 const clear = Atkinson_Hyperlegible_Next({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-clear", display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -24,7 +28,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="fr" data-theme="nuit" className={`${title.variable} ${body.variable} ${clear.variable}`} suppressHydrationWarning>
+    <html lang="fr" data-theme="nuit" className={`${title.variable} ${body.variable} ${medium.variable} ${bold.variable} ${italic.variable} ${clear.variable}`} suppressHydrationWarning>
       <head><script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: BOOT }} /></head>
       <body>{children}</body>
     </html>

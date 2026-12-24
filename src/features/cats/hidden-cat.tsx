@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Close } from "@/components/icons";
-import { CATS, find, useFound, type CatId } from "@/lib/cats";
+import { CATS, find, hideAll, useFound, type CatId } from "@/lib/cats";
 import { getPrefs } from "@/lib/prefs";
 import { ring } from "@/lib/sound";
 import { CatShape, type Pose } from "./shape";
@@ -45,12 +45,14 @@ export function HiddenCat({ id, pose, glass, className = "", style }: Props) {
 /** In the footer, once a first cat has been found. */
 export function CatCount() {
   const found = useFound();
+  const [sure, setSure] = useState(false);
   if (!found.length) return null;
   const all = found.length === CATS.length;
   return (
     <p className={css.tally}>
       <span aria-hidden="true">{CATS.map((c) => <i key={c.id} data-on={found.includes(c.id) || undefined} style={{ "--c": c.color } as React.CSSProperties}><CatShape pose="tete" /></i>)}</span>
       {all ? <Link href="/les-toits">Les neuf chats sont sur les toits</Link> : <span>{found.length} {found.length > 1 ? "chats trouvés" : "chat trouvé"} sur {CATS.length}</span>}
+      <button type="button" className={css.reset} onBlur={() => setSure(false)} onClick={() => { if (sure) hideAll(); setSure(!sure); }}>{sure ? "Oui, cacher à nouveau les chats" : "Recommencer"}</button>
     </p>
   );
 }

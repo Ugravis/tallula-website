@@ -31,4 +31,10 @@ export function find(id: CatId): number {
   }
   return getFound().length;
 }
+/** Every cat goes back into hiding. */
+export function hideAll(): void {
+  current = NONE;
+  store(KEY, { found: [] });
+  listeners.forEach((l) => l());
+}
 export const useFound = (): readonly CatId[] => useSyncExternalStore((l) => (listeners.add(l), () => void listeners.delete(l)), getFound, () => NONE);

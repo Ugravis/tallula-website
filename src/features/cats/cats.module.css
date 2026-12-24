@@ -34,8 +34,12 @@
 .tally i { width: 1.35rem; line-height: 0; }
 .tally i:not([data-on]) { --fur: var(--line); }
 
+.reset { min-height: 1.9rem; color: var(--mute); font-size: 0.94em; text-decoration: underline; text-underline-offset: 0.2em; }
+.reset:hover { color: var(--ink); }
+
 /* On the ridge, the nine of them */
-.choir { position: absolute; z-index: 1; left: 3vw; right: 3vw; display: flex; justify-content: space-between; align-items: flex-end; }
+.choir { position: absolute; z-index: 1; left: 3vw; right: 3vw; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.choir button { pointer-events: auto; }
 .choir li { flex: 0 1 7.2vw; }
 .choir button, .choir button span { display: block; width: 100%; line-height: 0; }
 .choir button { --fur: #020308; --eye: var(--c); }

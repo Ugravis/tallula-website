@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useMedia } from "@/lib/browser";
+import { Heart } from "@/features/comments/heart";
 import css from "./constellation.module.css";
 
-export type Word = { id: number; name: string; body: string };
+export type Word = { id: number; name: string; body: string; hearts: number };
 const PANES = ["#fff4d0", "#ffdc8c", "#f0a0c8", "#b9a4ff", "#8fb6ff", "#9fe0f0"];
 
 type Star = Word & { x: number; y: number; size: number };
@@ -58,9 +59,9 @@ export function Constellation({ words }: { words: Word[] }) {
       {stars.slice(linked.length).map((s) => <i key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%`, "--c": PANES[s.id % 6], "--s": s.size * 0.7 } as React.CSSProperties} />)}
       <ul ref={list} aria-label="Constellation des lecteurs">
         {linked.map((s) => (
-          <li key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%`, "--c": PANES[s.id % 6], "--s": s.size } as React.CSSProperties} data-side={s.x > 60 ? "left" : undefined} data-open={open === s.id || undefined}>
+          <li key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%`, "--at": s.x, "--c": PANES[s.id % 6], "--s": s.size } as React.CSSProperties} data-side={s.x > 60 ? "left" : undefined} data-up={s.y > 45 || undefined} data-open={open === s.id || undefined}>
             <button type="button" aria-expanded={open === s.id} aria-label={`Le mot de ${s.name}`} onClick={() => setOpen(open === s.id ? 0 : s.id)}><i /></button>
-            <div className={css.word}><b>{s.name}</b><p>{s.body}</p><Link href={`/livre-d-or#mot-${s.id}`}>Lire dans le livre d’or</Link></div>
+            <div className={css.word}><b>{s.name}</b><p>{s.body}</p><footer><Heart id={s.id} name={s.name} hearts={s.hearts} /><Link href={`/livre-d-or#mot-${s.id}`}>Lire dans le livre d’or</Link></footer></div>
           </li>
         ))}
       </ul>

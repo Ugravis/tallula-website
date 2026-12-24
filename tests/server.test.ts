@@ -3,7 +3,7 @@ import { z } from "zod";
 import { hashPassword } from "@/lib/password";
 import { closeSession, deviceMark, isKnownDevice, login, openSession, userOf } from "@/server/auth";
 import { dashboard, record, sourceOf } from "@/server/audience";
-import { addComment, ban, bookComments, moderationList, NewComment, passageThreads, report, setStatus, suspicion } from "@/server/comments";
+import { addComment, ban, bookComments, heart, moderationList, NewComment, passageThreads, report, setStatus, suspicion } from "@/server/comments";
 import { db } from "@/server/db";
 import { addPerfume, latestPerfumes, NewPerfume } from "@/server/perfumes";
 import { getSettings, saveSettings } from "@/server/settings";
@@ -15,7 +15,7 @@ const TEXT = "@elle\n\nLa rue dort et je marche sans bruit vers la grille.\n\n--
 const headers = (ip = "1.2.3.4", more = {}) => new Headers({ "x-forwarded-for": ip, "user-agent": "Mozilla/5.0 Firefox", host: "site.test", ...more });
 
 beforeEach(() => {
-  for (const t of ["comments", "reports", "bans", "perfumes", "views", "readings", "sessions", "users", "story_versions", "settings"]) db().run(`DELETE FROM ${t}`);
+  for (const t of ["hearts", "comments", "reports", "bans", "perfumes", "views", "readings", "sessions", "users", "story_versions", "settings"]) db().run(`DELETE FROM ${t}`);
 });
 
 describe("access", () => {
@@ -79,6 +79,20 @@ describe("comments", () => {
     expect(bookComments()).toHaveLength(3);
     setStatus(a.id, "hidden");
     expect(bookComments()).toHaveLength(0);
+  });
+  it("counts one heart per reader, taken back at will, and stops one address from piling them up", () => {
+    const { id } = say("Un mot").comment;
+    const reader = (n: number) => `reader-number-${n}-xxxx`;
+    expect(heart(id, reader(1), "home", true)).toBe(1);
+    expect(heart(id, reader(1), "home", true)).toBe(1);
+    expect(heart(id, reader(2), "home", true)).toBe(2);
+    expect(bookComments()[0]!.hearts).toBe(2);
+    expect(heart(id, reader(1), "elsewhere", false)).toBe(1);
+    for (const n of [3, 4, 5, 6]) heart(id, reader(n), "home", true);
+    expect(() => heart(id, reader(7), "home", true)).toThrow(/beaucoup/);
+    expect(heart(id, reader(7), "other", true)).toBe(6);
+    setStatus(id, "hidden");
+    expect(() => heart(id, reader(8), "other", true)).toThrow(/plus/);
   });
   it("ties a comment to a passage and follows it through edits", () => {
     saveStory(TEXT, "Ada");

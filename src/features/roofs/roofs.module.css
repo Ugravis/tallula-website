@@ -11,7 +11,7 @@
 .words { position: relative; z-index: 2; padding-top: clamp(6rem, 15vh, 10rem); padding-bottom: 42svh; display: grid; gap: 1.1rem; align-content: start; justify-items: start; }
 /* Clicks go through to the sky and to the red window */
 .words { pointer-events: none; }
-.words > * { pointer-events: auto; }
+.words a { pointer-events: auto; }
 .words h1, .words p { text-shadow: 0 0 0.4em var(--bg), 0 0 0.8em var(--bg); }
 .words p { max-width: 24rem; font-size: 1.15em; }
 .words .next { font-size: 1em; color: var(--soft); }

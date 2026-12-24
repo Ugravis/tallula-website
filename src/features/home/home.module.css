@@ -2,9 +2,10 @@
 /* The stage keeps the shape of the drawing. Wide screens show it on the right, tall ones above the words */
 .stage { position: absolute; z-index: -1; top: 3.4rem; right: max(-7vw, -7rem); height: max(100svh, 40rem); width: auto; mask: linear-gradient(#000 74%, transparent 93%); }
 /* Light walking behind the glass */
-.sweep { position: absolute; inset: 0; mask-size: 100% 100%; }
+.sweep { position: absolute; inset: 0; mask-size: 100% 100%; animation: glow 2.5s ease-out; }
 .sweep i { position: absolute; left: 56.25%; top: 45.4%; width: 170%; aspect-ratio: 1; margin: -85% 0 0 -85%; background: conic-gradient(transparent 0 8%, rgb(255 250 230 / 0.42) 15%, transparent 22% 52%, rgb(255 230 250 / 0.3) 60%, transparent 68%); animation: turn 38s linear infinite; }
 [data-calm="true"] .sweep { display: none; }
+@keyframes glow { from { opacity: 0; } }
 @keyframes turn { to { rotate: 1turn; } }
 .words { display: grid; gap: 1.4rem; justify-items: start; padding-bottom: clamp(2.5rem, 9vh, 6rem); }
 .words h1 { font-size: clamp(5rem, 14vw, 13rem); line-height: 0.82; margin-left: -0.04em; text-shadow: 0 0 0.18em var(--bg), 0 0 0.35em var(--bg); }
@@ -68,3 +69,5 @@
   .moon { grid-template-columns: 5fr 6fr; }
   .notes { grid-template-columns: 5fr 8fr; }
 }
+/* Ink on paper, in both themes */
+.heart { --mute: #5f5467; --ink: #2a2233; --heart: #a3122b; padding: 0 1.25rem 0.9rem; color: var(--ink); }

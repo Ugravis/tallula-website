@@ -4,6 +4,7 @@ import { locate, plainText, type Story } from "@/lib/story";
 import { db } from "./db";
 import { getSettings } from "./settings";
 import { currentStory } from "./story-repo";
+import { heartOf } from "./visitor";
 
 /** Invisible characters, text direction tricks and piles of accents serve only to deceive or to break the page. */
 export const clean = (s: string) => s.normalize("NFC").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "").replace(/(\p{M}{2})\p{M}+/gu, "$1");
@@ -16,13 +17,14 @@ export const NewComment = z.object({
 });
 export type NewComment = z.infer<typeof NewComment>;
 
-export type PublicComment = { id: number; parentId: number | null; name: string; body: string; staff: boolean; at: number };
+export type PublicComment = { id: number; parentId: number | null; name: string; body: string; staff: boolean; at: number; hearts: number };
 export type PassageThread = { blockId: string; start: number; end: number; quote: string; comments: PublicComment[] };
 export type CommentRow = {
   id: number; scope: "book" | "passage"; parent_id: number | null; block_id: string | null; start_at: number | null; end_at: number | null; quote: string | null;
-  name: string; body: string; staff: number; status: "visible" | "hidden"; reason: string; visitor: string | null; created_at: number; reviewed_at: number | null;
+  name: string; body: string; staff: number; status: "visible" | "hidden"; reason: string; visitor: string | null; created_at: number; reviewed_at: number | null; hearts?: number;
 };
-const toPublic = (r: CommentRow): PublicComment => ({ id: r.id, parentId: r.parent_id, name: r.name, body: r.body, staff: r.staff === 1, at: r.created_at });
+const toPublic = (r: CommentRow): PublicComment => ({ id: r.id, parentId: r.parent_id, name: r.name, body: r.body, staff: r.staff === 1, at: r.created_at, hearts: r.hearts ?? 0 });
+const HEARTS = "(SELECT count(*) FROM hearts h WHERE h.comment_id = c.id) AS hearts";
 
 /** Reader messages published in ten minutes before the next ones are held. */
 const WAVE = 60;
@@ -81,14 +83,14 @@ function isReservedName(name: string): boolean {
 
 export function bookComments(limit = 200): PublicComment[] {
   return db().all<CommentRow>(
-    `SELECT * FROM comments c WHERE scope = 'book' AND status = 'visible'
+    `SELECT c.*, ${HEARTS} FROM comments c WHERE scope = 'book' AND status = 'visible'
        AND (parent_id IS NULL OR EXISTS (SELECT 1 FROM comments p WHERE p.id = c.parent_id AND p.status = 'visible'))
      ORDER BY created_at DESC LIMIT ?`, limit).map(toPublic);
 }
 
 /** Passage threads placed on the current text; the ones whose passage was cut are left out. */
 export function passageThreads(story: Story = currentStory().story): PassageThread[] {
-  const rows = db().all<CommentRow>("SELECT * FROM comments WHERE scope = 'passage' AND status = 'visible' ORDER BY created_at");
+  const rows = db().all<CommentRow>(`SELECT c.*, ${HEARTS} FROM comments c WHERE scope = 'passage' AND status = 'visible' ORDER BY created_at`);
   const threads = new Map<string, PassageThread>();
   const roots = new Set(rows.filter((r) => !r.parent_id).map((r) => r.id));
   for (const r of rows) {
@@ -111,6 +113,20 @@ export function report(id: number, visitor: string): void {
   if (n >= getSettings().reportsToHide) db().run("UPDATE comments SET status = 'hidden', reason = ? WHERE id = ?", `signalé par ${n} lecteurs`, id);
 }
 
+/** Hearts one address may leave on one message: enough for a home, too few to push a message forward. */
+const HOME = 5;
+export function heart(id: number, reader: string, visitor: string, on: boolean): number {
+  if (!db().get("SELECT 1 FROM comments WHERE id = ? AND status = 'visible'", id)) throw new CommentError("Ce message n’existe plus.");
+  if (isBanned(visitor)) throw new CommentError("Ce cœur n’a pas pu être envoyé.");
+  const mark = heartOf(id, reader);
+  db().tx(() => {
+    if (!on) db().run("DELETE FROM hearts WHERE comment_id = ? AND reader = ?", id, mark);
+    else if (db().get<{ n: number }>("SELECT count(*) AS n FROM hearts WHERE comment_id = ? AND visitor = ? AND reader <> ?", id, visitor, mark)!.n >= HOME) throw new CommentError("Déjà beaucoup de cœurs d’ici sur ce message.");
+    else db().run("INSERT INTO hearts VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING", id, mark, visitor, Date.now());
+  });
+  return db().get<{ n: number }>("SELECT count(*) AS n FROM hearts WHERE comment_id = ?", id)!.n;
+}
+
 export const isBanned = (visitor: string) => !!db().get("SELECT 1 FROM bans WHERE visitor = ?", visitor);
 export function ban(commentId: number): void {
   db().tx(() => {
@@ -124,12 +140,12 @@ export const unban = (visitor: string) => db().run("DELETE FROM bans WHERE visit
 export const listBans = () => db().all<{ visitor: string; name: string; created_at: number }>("SELECT * FROM bans ORDER BY created_at DESC");
 
 export type ModerationFilter = "attention" | "visible" | "hidden" | "all";
-export type ModerationRow = CommentRow & { reports: number; banned: number };
+export type ModerationRow = CommentRow & { hearts: number; reports: number; banned: number };
 const ATTENTION = "((c.status = 'hidden' AND c.reviewed_at IS NULL) OR EXISTS (SELECT 1 FROM reports r WHERE r.comment_id = c.id AND r.created_at > coalesce(c.reviewed_at, 0)))";
 export function moderationList(filter: ModerationFilter, search = "", page = 0, size = 40): ModerationRow[] {
   const where = { attention: ATTENTION, visible: "c.status = 'visible'", hidden: "c.status = 'hidden'", all: "1" }[filter];
   return db().all<ModerationRow>(
-    `SELECT c.*, (SELECT count(*) FROM reports r WHERE r.comment_id = c.id AND r.created_at > coalesce(c.reviewed_at, 0)) AS reports,
+    `SELECT c.*, (SELECT count(*) FROM reports r WHERE r.comment_id = c.id AND r.created_at > coalesce(c.reviewed_at, 0)) AS reports, ${HEARTS},
        EXISTS (SELECT 1 FROM bans b WHERE b.visitor = c.visitor) AS banned
      FROM comments c WHERE ${where} AND (?1 = '' OR instr(lower(c.name || ' ' || c.body), lower(?1)) > 0) ORDER BY c.created_at DESC LIMIT ?2 OFFSET ?3`,
     search, size, page * size);
@@ -144,6 +160,7 @@ export function forgetOldMarks(now = Date.now()): void {
   const limit = now - 365 * 864e5;
   db().run("UPDATE comments SET visitor = NULL WHERE visitor IS NOT NULL AND created_at < ?", limit);
   db().run("UPDATE perfumes SET visitor = NULL WHERE visitor IS NOT NULL AND created_at < ?", limit);
+  db().run("UPDATE hearts SET visitor = NULL WHERE visitor IS NOT NULL AND created_at < ?", limit);
   db().run("DELETE FROM reports WHERE created_at < ?", limit);
   db().run("DELETE FROM bans WHERE created_at < ?", limit);
 }

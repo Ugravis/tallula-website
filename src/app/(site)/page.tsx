@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bottle } from "@/components/bottle";
+import { Heart } from "@/features/comments/heart";
 import { Folded } from "@/components/folded";
 import { Layers } from "@/components/layers";
 import { Lamp } from "@/components/lamp";
@@ -54,7 +55,7 @@ export default function Home() {
       </section>
 
       <section className={css.gate}>
-        <Layers className={css.street} ratio={[8, 5]} widths={[800, 1600, 2800]} sizes="(max-aspect-ratio: 1/1) 175vw, 100vw" sheets={[
+        <Layers className={css.street} ratio={[8, 5]} widths={[800, 1280, 1600, 2800]} sizes="(max-aspect-ratio: 1/1) 175vw, 100vw" sheets={[
           { name: "rue", near: 8, far: 90, alt: "Une rue la nuit, et une seule fenêtre allumée." },
           { name: "grille", near: 34, far: -20, alt: "Une grille en fer, prise dans une glycine en fleur." },
         ]} />
@@ -104,7 +105,7 @@ export default function Home() {
           <p><Inline text={t.motsTexte} /></p>
           <Link className="btn" href="/livre-d-or">Lire et écrire</Link>
         </div>
-        {notes.length > 0 && <ul>{notes.map((n) => <li key={n.id}><Folded name={n.name} body={n.body} date={day(n.at)} staff={n.staff} /></li>)}</ul>}
+        {notes.length > 0 && <ul>{notes.map((n) => <li key={n.id}><Folded name={n.name} body={n.body} date={day(n.at)} staff={n.staff}><div className={css.heart}><Heart id={n.id} name={n.name} hearts={n.hearts} /></div></Folded></li>)}</ul>}
       </section>
     </>
   );

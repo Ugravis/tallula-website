@@ -56,10 +56,24 @@ test("a reader leaves a word, gets an answer slot, it shows at once and becomes 
   // It has also lit a star above the roofs, which leads back to it
   await page.goto("/les-toits");
   const star = page.getByRole("list", { name: "Constellation des lecteurs" }).getByRole("listitem").filter({ hasText: body });
-  await star.getByRole("button").focus();
+  await star.getByRole("button").first().focus();
   await page.keyboard.press("Enter");
   await expect(star.getByText(body)).toBeVisible();
+  // Nothing of the scene covers the word, and its heart is counted, kept and taken back
+  const heart = star.getByRole("button", { name: "Cœur pour le mot de Lectrice" });
+  await heart.click();
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await expect(heart).toHaveText(/1$/);
   await star.getByRole("link", { name: "Lire dans le livre d’or" }).click();
+  await expect(page).toHaveURL(/livre-d-or#mot-\d+/);
+  const same = page.getByRole("listitem").filter({ hasText: body }).getByRole("button", { name: "Cœur pour le mot de Lectrice" });
+  await expect(same).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(same).toHaveAttribute("aria-pressed", "true");
+  await expect(same).toHaveText(/1$/);
+  await same.click();
+  await expect(same).toHaveAttribute("aria-pressed", "false");
+  await expect(same).toHaveText(/0$/);
   await expect(page).toHaveURL(/livre-d-or#mot-\d+/);
   await expect(page.getByText(body)).toBeVisible();
 });
@@ -177,6 +191,11 @@ test("nine hidden cats, one per page, bring a choir to the roofs", async ({ page
   await expect(choir.nth(2).locator("[data-sing]")).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  await page.getByRole("button", { name: "Recommencer" }).click();
+  await page.getByRole("button", { name: "Oui, cacher à nouveau les chats" }).click();
+  await expect(page.getByText("Les neuf chats sont sur les toits")).toHaveCount(0);
+  await page.goto("/personnages");
+  await expect(page.getByRole("button", { name: "Un chat caché" })).toBeVisible();
 });
 
 test("the cat hour follows the reader's clock, and the sky follows the moon", async ({ page }) => {
