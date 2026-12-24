@@ -1,3 +1,12 @@
-.bottle { display: block; }
-.bottle img { width: 100%; height: auto; mix-blend-mode: lighten; }
-[data-theme="aube"] .bottle img { mix-blend-mode: multiply; }
+.bottle { display: block; width: 100%; height: auto; overflow: visible; --lead: #05040c; }
+[data-theme="aube"] .bottle { --lead: #21163a; }
+.halo { fill: var(--c); filter: blur(9px); opacity: 0.4; transition: opacity 0.5s; }
+:is(button, a):hover .halo { opacity: 0.85; }
+.lead { fill: var(--lead); stroke: var(--lead); stroke-width: 3; stroke-linejoin: round; }
+.air { fill: color-mix(in srgb, var(--c) 22%, #e9f1ff); opacity: 0.82; }
+.liquid { fill: var(--c); }
+.liquid[data-k="1"] { fill: color-mix(in srgb, var(--c), #fff 24%); }
+.liquid[data-k="2"] { fill: color-mix(in srgb, var(--c), #2a1048 26%); }
+.rim { fill: none; stroke: var(--lead); stroke-width: 7; }
+.cap { fill: color-mix(in srgb, var(--c), #ffe9b0 55%); stroke: var(--lead); stroke-width: 4; stroke-linejoin: round; }
+.collar { fill: #f3c463; }

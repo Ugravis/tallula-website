@@ -1,18 +1,14 @@
-.case { position: relative; display: grid; isolation: isolate; scroll-margin-top: 0; }
-.case + .case { margin-top: clamp(3rem, 8vw, 6rem); }
-.view { width: 100%; height: min(56.25vw, 92svh); touch-action: pan-y; }
-.card { display: grid; gap: 1rem; align-content: start; max-width: 27rem; }
+.case { width: var(--page); margin-inline: auto; display: grid; gap: 1.75rem; align-items: center; scroll-margin-top: 5rem; }
+.case + .case { margin-top: clamp(4.5rem, 11vw, 9rem); }
+.view { width: min(100%, 38rem); aspect-ratio: 1; justify-self: center; touch-action: pan-y; }
+.card { display: grid; gap: 1rem; align-content: start; max-width: 28rem; }
 .card h2 { font-size: clamp(2.4rem, 5vw, 4rem); }
 .label { color: var(--mute); }
 .card blockquote { font-style: italic; color: var(--soft); padding-left: 1rem; border-left: 2px solid var(--warm); }
 .card a { justify-self: start; }
 @media (min-width: 900px) {
-  .case > * { grid-area: 1 / 1; }
-  .case .card { align-self: end; z-index: 1; margin-bottom: 4rem; margin-left: max(1.25rem, (100% - 76rem) / 2); }
-  .case:nth-child(even) .card { justify-self: end; margin-left: 0; margin-right: max(1.25rem, (100% - 76rem) / 2); }
-  .view img { object-position: 0 50%; transform: translateX(15%) scale(0.84); mask: linear-gradient(90deg, transparent, #000 16% 84%, transparent), linear-gradient(transparent, #000 14% 86%, transparent); mask-composite: intersect; }
-  .case:nth-child(even) .view img { transform: translateX(-15%) scale(0.84); }
-  .case::after { content: ""; pointer-events: none; background: linear-gradient(90deg, var(--bg), rgb(var(--veil) / 0.88) 30%, transparent 55%); }
-  .case:nth-child(even)::after { background: linear-gradient(270deg, var(--bg), rgb(var(--veil) / 0.88) 30%, transparent 55%); }
+  .case { grid-template-columns: 7fr 5fr; gap: 5rem; }
+  .case:nth-child(even) { grid-template-columns: 5fr 7fr; }
+  .case:nth-child(even) .view { order: 2; }
+  .case:nth-child(even) .card { justify-self: end; }
 }
-@media (max-width: 899px) { .card { width: var(--page); max-width: 34rem; margin: 1.5rem auto 0; } .view { height: 62vw; } }

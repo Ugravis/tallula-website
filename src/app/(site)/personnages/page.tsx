@@ -13,13 +13,13 @@ export const metadata = pageMeta("Les personnages de la nouvelle", "Elle, lui, l
 const VIEW: Record<(typeof PRESENCES)[number], [name: string, alt: string]> = {
   elle: ["barrette", "Une barrette argentée en forme de vague, couverte de strass."],
   chatte: ["chat", "Une chatte noire aux yeux bleus, de face."],
-  lui: ["grille", "Une fenêtre éclairée derrière une glycine, la nuit."],
+  lui: ["livres", "Une étagère de livres d’art, l’un d’eux penché."],
   biscuits: ["cookies", "Une assiette de cookies dont un est entamé."],
   boutique: ["miroir", "Un petit miroir au cadre couvert de feuilles dorées."],
   enfant: ["bol", "Un bol de croquettes et quelques-unes tombées à côté."],
   sonne: ["cles", "Deux grosses clefs anciennes sur un anneau."],
-  quinze: ["toits", "Des toits d’ardoise et de tuile à perte de vue."],
-  dix: ["barrette", "Des strass vus de tout près."],
+  quinze: ["fenetre", "Une fenêtre à rideaux qui donne sur des toits, une tasse fumante au bord."],
+  dix: ["ongles", "Une main aux longs ongles incrustés de pierres."],
 };
 
 export default function Page() {
@@ -31,11 +31,8 @@ export default function Page() {
         <ul className={`wrap ${css.list}`}>
           {PRESENCES.map((id) => (
             <li key={id} id={id} className={css.one}>
-              <Lamp className={`${css.view}`} of={id}>
-                {id === "chatte"
-                   
-                  ? <img src="/media/chat-800.webp" srcSet="/media/chat-800.webp 800w, /media/chat-1280.webp 1280w" sizes="(min-width: 900px) 44rem, 100vw" width={1280} height={720} alt={VIEW[id][1]} loading="lazy" />
-                  : <Themed name={VIEW[id][0]} alt={VIEW[id][1]} sizes={id === "lui" || id === "dix" || id === "quinze" ? "110rem" : "(min-width: 900px) 44rem, 100vw"} {...(id === "quinze" ? { widths: [1100, 2200], ratio: [100, 34] as [number, number] } : {})} />}
+              <Lamp className={`${css.view} drift`}>
+                <Themed name={VIEW[id][0]} alt={VIEW[id][1]} sizes="(min-width: 900px) 34rem, 92vw" />
               </Lamp>
               <div className={css.words}>
                 <h2>{t[`${id}.nom`]}</h2>

@@ -66,10 +66,10 @@
 .thread details { border-top: 1px solid var(--line); padding-top: 0.8rem; }
 .thread summary { cursor: pointer; min-height: 2.5rem; }
 
-.cover { min-height: 92svh; display: grid; align-content: end; justify-items: center; text-align: center; gap: 1.25rem; padding: 7rem 1.25rem 12vh; background: radial-gradient(60% 60% at 50% 30%, var(--bg-3), transparent 70%); }
-.cover h1 { font-size: clamp(5rem, 19vw, 13rem); line-height: 0.85; }
-.cover figure { width: min(78vw, 25rem); aspect-ratio: 25 / 7; overflow: hidden; border-radius: 50%; mask: radial-gradient(closest-side, #000 55%, transparent); }
-.cover figure img { width: 250%; height: auto; max-width: none; margin: -56% 0 0 -76%; }
+.cover { min-height: 92svh; display: grid; align-content: end; justify-items: center; text-align: center; gap: 1.25rem; padding: 5.5rem 1.25rem max(12vh, 7.5rem); }
+.cover h1 { font-size: clamp(4.6rem, min(19vw, 22svh), 13rem); line-height: 0.85; }
+.cover figure { width: min(74vw, 24rem, 40svh); aspect-ratio: 1; margin-bottom: clamp(-3.5rem, -6vw, -1.5rem); mask: linear-gradient(#000 78%, transparent 97%); }
+.cover figure img { width: 100%; height: 100%; }
 .cover p { max-width: 30rem; color: var(--soft); }
 .end { width: min(100% - 2 * var(--gutter), 41rem); margin: clamp(6rem, 18vh, 10rem) auto 0; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
 .end > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }

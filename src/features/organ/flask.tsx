@@ -40,6 +40,8 @@ export function Flask({ color, level, ref }: { color: string; level: number; ref
     const g = cv.getContext("2d")!;
     g.scale(d, d);
     const glass = outline();
+    const lead = new Path2D("M178 170H242M210 96V440M50 262Q210 226 370 262M50 330Q210 300 370 330M50 392Q210 372 370 392M128 200Q92 320 140 440M292 200Q328 320 280 440");
+    const paper = getComputedStyle(document.documentElement).getPropertyValue("--bg");
     const N = 48;
     const y = new Float32Array(N);
     const v = new Float32Array(N);
@@ -66,7 +68,7 @@ export function Flask({ color, level, ref }: { color: string; level: number; ref
       g.clearRect(0, 0, W, H);
       g.save();
       g.clip(glass);
-      g.fillStyle = night ? "rgba(150,180,230,.05)" : "rgba(255,255,255,.35)";
+      g.fillStyle = night ? "rgba(168,190,255,.2)" : "rgba(255,255,255,.75)";
       g.fillRect(0, 0, W, H);
       const [r, gg, b] = tint.map(Math.round);
       if (fill > 0.004) {
@@ -116,33 +118,26 @@ export function Flask({ color, level, ref }: { color: string; level: number; ref
       }
       falling.current = falling.current.filter((q) => q.y <= Math.min(top, 430));
 
-      // Glass: edge, reflections, collar
-      const edge = night ? "205,224,255" : "70,60,110";
-      g.lineWidth = 2;
-      g.strokeStyle = `rgba(${edge},.55)`;
-      g.stroke(glass);
+      // The paper between the panes, in the colour of the page, and the gold collar
       g.save();
       g.clip(glass);
-      g.strokeStyle = night ? "rgba(235,244,255,.62)" : "rgba(255,255,255,.95)";
-      g.lineCap = "round";
-      g.lineWidth = 9;
-      g.beginPath();
-      g.moveTo(92, 372);
-      g.bezierCurveTo(74, 318, 92, 262, 146, 230);
-      g.stroke();
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(334, 288);
-      g.bezierCurveTo(346, 330, 336, 372, 312, 398);
-      g.stroke();
-      g.fillStyle = night ? "rgba(225,238,255,.2)" : "rgba(255,255,255,.6)";
-      g.fillRect(188, 100, 9, 74);
+      g.strokeStyle = paper;
+      g.lineWidth = 6;
+      g.stroke(lead);
       g.restore();
-      g.strokeStyle = `rgba(${edge},.7)`;
-      g.lineWidth = 2;
+      g.fillStyle = night ? "#f3c463" : "#c98a2e";
+      for (let i = 0; i < 4; i++) g.fillRect(172 + i * 20, 78, 15, 13);
+      g.fillStyle = night ? "#ffe3a0" : "#e0a748";
       g.beginPath();
-      g.ellipse(210, 94, 42, 9, 0, 0, 7);
-      g.stroke();
+      g.moveTo(186, 72);
+      g.lineTo(178, 44);
+      g.lineTo(207, 24);
+      g.lineTo(207, 72);
+      g.moveTo(213, 72);
+      g.lineTo(213, 24);
+      g.lineTo(242, 44);
+      g.lineTo(234, 72);
+      g.fill();
 
       const still = Math.abs(goal.current.level - fill) < 0.002 && !ink.length && !falling.current.length && Math.abs(tint[0] - want[0]) + Math.abs(tint[1] - want[1]) + Math.abs(tint[2] - want[2]) < 2;
       rest = still ? rest + 1 : 0;

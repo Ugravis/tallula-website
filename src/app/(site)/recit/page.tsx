@@ -2,6 +2,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { MoonShape } from "@/components/moon";
 import { Rich } from "@/components/rich";
+import { Themed } from "@/components/themed";
 import { Resume } from "@/features/reader/resume";
 import { Reader } from "@/features/reader/reader";
 import css from "@/features/reader/reader.module.css";
@@ -26,7 +27,7 @@ export default function Page() {
         commentsOpen={getSettings().commentsOpen}
         intro={
           <header className={css.cover}>
-            <figure aria-hidden="true"><img src="/media/chat-1280.webp" srcSet="/media/chat-800.webp 800w, /media/chat-1280.webp 1280w, /media/chat-1600.webp 1600w" sizes="(max-width: 700px) 36rem, 62rem" width={1600} height={900} alt="" /></figure>
+            <figure aria-hidden="true"><Themed name="chat" alt="" sizes="(max-width: 700px) 74vw, 24rem" eager /></figure>
             <h1>Tallula</h1>
             <Rich text={t.intro} />
             <Resume />

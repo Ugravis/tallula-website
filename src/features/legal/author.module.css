@@ -1,6 +1,5 @@
 .page { min-height: 100svh; display: grid; align-items: center; gap: 2rem; padding-top: 6rem; }
-.view { aspect-ratio: 16 / 11; border-radius: 3px; }
-.view img { object-position: 60% 50%; transform: scale(1.25); }
+.view { width: min(100%, 36rem); aspect-ratio: 1; justify-self: center; }
 .words { display: grid; gap: 1.5rem; justify-items: start; }
 .words h1 { font-size: clamp(2.8rem, 6.4vw, 5rem); }
 @media (min-width: 900px) { .page { grid-template-columns: 6fr 6fr; gap: 5rem; } }

@@ -42,7 +42,7 @@ export const TEXTS = {
     fin: ["Fin : texte", "Vous connaissez l’histoire. Certains personnages ont levé leur voile, et une porte s’est ouverte vers les toits."],
   }),
   presences: page("Les personnages", "/personnages", {
-    intro: ["Introduction", "Neuf personnages, et aucun visage. Chacun est venu avec un objet, une odeur et un geste. Promenez la lumière pour les apercevoir."],
+    intro: ["Introduction", "Neuf personnages, et aucun visage. Chacun est venu avec un objet, une odeur et un geste. Promenez la lumière pour les approcher."],
     voile: ["Texte des personnages voilés", "Une part de ce personnage reste dans l’ombre jusqu’à la dernière page."],
     ...flat(
       {
@@ -119,6 +119,8 @@ export const TEXTS = {
     ferme: ["Avant la fin de la lecture", "On n’arrive pas ici par hasard. Le chemin passe par la dernière page du récit."],
     attente: ["Quand la lune est visible", "Il y a trop de lumière. Ils ne sortent que les nuits sans lune."],
     scene: ["Quand la nuit est sans lune", "Ne bougez pas. Ils sont là."],
+    grenierTitre: ["Grenier secret : titre", "Il y a une autre Talulla"],
+    grenierTexte: ["Grenier secret : texte", "Elle s’écrit avec deux l au bout, et elle chante. Elle est arrivée un soir de décembre 2005, sur *Alice & June*, un disque d’Indochine.\n\nCe récit ne la cite nulle part. Il lui est pourtant dédié, à voix basse, sous les toits, là où l’on garde ce qu’on aime."],
   }),
   autrice: page("L’autrice", "/autrice", {
     titre: ["Titre", "J’écris sans dire mon nom"],
@@ -131,7 +133,7 @@ export const TEXTS = {
   mentions: page("Mentions légales", "/mentions-legales", {
     edition: ["Édition", "J’édite ce site à titre non professionnel et j’ai choisi de garder l’anonymat, comme la loi pour la confiance dans l’économie numérique le permet. Mon identité est connue de l’hébergeur."],
     droits: ["Droits d’auteur", "Le texte de *Tallula* est protégé par le droit d’auteur. Il est offert à la lecture sur ce site uniquement. Toute reproduction, diffusion, adaptation ou utilisation pour entraîner un système d’intelligence artificielle est interdite sans mon accord écrit. Une courte citation reste permise, avec la mention du titre et un lien vers ce site."],
-    images: ["Images et sons", "Les images ont été créées pour ce site, par modélisation 3D et génération assistée. La musique et les ambiances sonores ont été composées pour lui."],
+    images: ["Images et sons", "Les images ont été créées pour ce site, comme des papiers découpés éclairés par-derrière, et elles sont dessinées par du code. La musique et les ambiances sonores ont été composées pour lui."],
   }),
   introuvable: page("Page introuvable", "/boutique-introuvable", {
     titre: ["Titre", "Boutique introuvable"],
