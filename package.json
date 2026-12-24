@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:scripts": "esbuild scripts/seed.ts scripts/backup.ts --bundle --platform=node --format=esm --conditions=react-server --out-extension:.js=.mjs --outdir=dist",
+    "build:scripts": "esbuild scripts/seed.ts scripts/backup.ts scripts/password.ts --bundle --platform=node --format=esm --conditions=react-server --out-extension:.js=.mjs --outdir=dist",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
