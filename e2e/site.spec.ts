@@ -257,3 +257,43 @@ test("every page carries what search engines and shared links need", async ({ re
   expect(roofs).toMatch(/<meta name="robots" content="noindex/);
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain("les-toits");
 });
+
+test("the home page opens on the cat, with the title and the button in sight", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("main").getByRole("link", { name: /Lire|Commencer|Reprendre/ }).first()).toBeInViewport({ ratio: 1 });
+  // The pictures are laid behind the words, not stacked above them
+  for (const img of ["buste", "rue"]) {
+    const stage = page.locator(`img[src*="/${img}-nuit"]`).locator("xpath=ancestor::div[2]");
+    await expect(stage).toHaveCSS("position", "absolute");
+  }
+});
+
+test("the roofs open at the top, never by way of the hidden scene", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("tallula-lecture", JSON.stringify({ block: "", pct: 100, done: true })));
+  for (const from of ["/", "/recit", "/livre-d-or"]) {
+    await page.goto(from);
+    const link = page.getByRole("contentinfo").getByRole("link", { name: "Les toits" });
+    await link.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      const seen: number[] = ((window as unknown as { seen: number[] }).seen = []);
+      const look = () => {
+        if (document.querySelector("#grenier")) seen.push(scrollY);
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await link.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Les toits" })).toBeVisible();
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => Math.max(...(window as unknown as { seen: number[] }).seen))).toBe(0);
+  }
+  // Coming back to them does not move either; asking for the scene still leads to it
+  await page.getByRole("banner").getByRole("link", { name: "Tallula, accueil" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "Les toits" })).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.getByRole("link", { name: "Entrer par la lucarne rouge" }).click();
+  await expect(page.locator("#grenier")).toBeInViewport({ ratio: 0.3 });
+});

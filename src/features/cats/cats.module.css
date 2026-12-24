@@ -1,4 +1,6 @@
-.cat { position: absolute; z-index: 1; width: 3.4rem; min-height: 1.5rem; line-height: 0; }
+/* No weight: the page that places it always wins, whatever order the build puts the files in */
+:where(.cat) { position: absolute; z-index: 1; width: 3.4rem; min-height: 1.5rem; }
+.cat { line-height: 0; }
 .cat svg, .say .shape, .tally svg, .choir svg { width: 100%; height: auto; overflow: visible; }
 .cat svg { transition: transform 0.5s var(--ease); transform-origin: 50% 100%; }
 /* Barely lighter than the page: the eyes give them away */
