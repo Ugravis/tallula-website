@@ -64,6 +64,21 @@ test("a reader leaves a word, gets an answer slot, it shows at once and becomes 
   await expect(page.getByText(body)).toBeVisible();
 });
 
+test("words typed before the page has finished loading are kept", async ({ page }) => {
+  await page.route("**/_next/static/chunks/*.js", async (r) => {
+    await new Promise((done) => setTimeout(done, 900));
+    await r.continue();
+  });
+  await page.goto("/livre-d-or", { waitUntil: "commit" });
+  await page.getByLabel("Pseudo").fill("Pressée");
+  await page.getByLabel("Votre mot").fill("a");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Votre mot").press("End");
+  await page.getByLabel("Votre mot").pressSequentially("bc");
+  await expect(page.getByLabel("Votre mot")).toHaveValue("abc");
+  await expect(page.getByLabel("Pseudo")).toHaveValue("Pressée");
+});
+
 test("a passage can be commented without a mouse", async ({ page }, info) => {
   const body = `Passage ${info.project.name} ${Date.now()}`;
   await page.goto("/recit");
