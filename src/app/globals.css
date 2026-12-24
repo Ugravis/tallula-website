@@ -83,8 +83,8 @@ blockquote, figure, fieldset, dl, dd { margin: 0; padding: 0; border: 0; }
 .prose h2 { margin-top: 2em; font-size: 2rem; }
 .head { padding: clamp(8rem, 20vh, 12rem) 0 clamp(2.5rem, 6vw, 4.5rem); display: grid; gap: 1.5rem; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.65rem 1.5rem; border: 1px solid var(--field); border-radius: 99px; text-decoration: none; line-height: 1.25; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
-.btn:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.65rem 1.5rem; border: 2px solid var(--field); border-radius: 99px; text-decoration: none; background: color-mix(in srgb, var(--bg) 78%, transparent); line-height: 1.25; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+.btn:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, var(--bg)); }
 .btn.full { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.full:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .btn.small { min-height: 2.5rem; padding: 0.4rem 1rem; font-size: 0.94em; }

@@ -95,3 +95,14 @@ test("foreign origins, oversized and malformed writes are refused", async ({ req
   expect((await request.post("/api/comments", { data: { ...ok, body: "a".repeat(20000) }, headers: { origin } })).status()).toBeGreaterThanOrEqual(400);
   expect((await request.post("/api/comments", { data: { name: "" }, headers: { origin } })).status()).toBe(400);
 });
+
+test("the music changes near the band under the roof", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => void (r.url().includes("/audio/") && asked.push(r.url().split("/").pop()!)));
+  await page.goto("/les-toits");
+  await page.getByRole("link", { name: "Une lucarne est restée ouverte" }).click();
+  await page.getByRole("button", { name: "Monter le son" }).click();
+  await expect.poll(() => asked).toContain("concert.m4a");
+  await page.getByRole("button", { name: "Couper le son" }).click();
+  await expect(page.getByRole("button", { name: "Monter le son" })).toBeVisible();
+});

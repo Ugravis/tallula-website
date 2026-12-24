@@ -15,7 +15,7 @@ export default function Page() {
       <ul className={`wrap ${css.wall}`}>
         {ECHOS.map((id) => (
           <li key={id}>
-            <div className={css.frame}><img src={`/media/echo-${id}-nuit-840.webp`} srcSet={`/media/echo-${id}-nuit-420.webp 420w, /media/echo-${id}-nuit-840.webp 840w`} sizes="(max-width: 640px) 90vw, 30rem" width={840} height={1008} alt="" loading="lazy" decoding="async" /></div>
+            <div className={css.frame}><img src={`/media/echo-${id}-nuit-840.avif`} srcSet={`/media/echo-${id}-nuit-420.avif 420w, /media/echo-${id}-nuit-840.avif 840w`} sizes="(max-width: 640px) 90vw, 30rem" width={840} height={1008} alt="" loading="lazy" decoding="async" /></div>
             <div><h2>{t[`${id}.nom`]}</h2><p>{t[`${id}.auteur`]}</p><p><Inline text={t[`${id}.texte`]} /></p></div>
           </li>
         ))}

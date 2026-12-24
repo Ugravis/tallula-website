@@ -35,7 +35,7 @@
 .count { position: absolute; right: -3rem; top: 0.25em; min-width: 2rem; height: 1.75rem; padding: 0 0.5rem; border-radius: 1rem 1rem 1rem 0.2rem; background: color-mix(in srgb, var(--lilac) 26%, var(--bg)); color: var(--ink); font: 500 0.95rem/1.75rem var(--serif); text-align: center; font-variant-numeric: tabular-nums; transition: background-color 0.3s, transform 0.3s var(--ease); }
 .count:hover, .count:focus-visible { background: color-mix(in srgb, var(--lilac) 55%, var(--bg)); transform: scale(1.1); }
 .count + .whole { top: 2.4rem; }
-.whole { position: absolute; right: -3rem; top: 0.1em; transition: color 0.3s, border-color 0.3s; width: 2rem; height: 2rem; border: 1px solid var(--line); border-radius: 50%; color: var(--mute); font: 1.2rem/1 var(--serif); }
+.whole { position: absolute; right: -3rem; top: 0.1em; transition: color 0.3s, border-color 0.3s; width: 2rem; height: 2rem; border: 2px solid var(--line); border-radius: 50%; color: var(--mute); font: 1.2rem/1 var(--serif); }
 .whole:hover, .whole:focus-visible { color: var(--ink); border-color: var(--ink); }
 @media (max-width: 820px) { .whole { position: static; display: block; margin: 0.25rem 0 0 auto; } .count { position: static; display: block; margin: 0.4rem 0 0 auto; } .line:has(.count + .whole) { display: grid; grid-template-columns: 1fr auto; column-gap: 0.75rem; } .line:has(.count + .whole) p { grid-column: 1 / -1; } }
 

@@ -1,22 +1,33 @@
-import { CAT, MOODS, arch, at, blob, cat, catEyes, disc, glass, glazed, mix, move, n, reseed, rings, sheet, shards, step, svg, tiles, town, U, R, wisteria } from "./lib.mjs";
+import { CAT, FACE, MOODS, arch, at, blob, cat, disc, glass, glazed, mix, move, n, pane, reseed, rings, sheet, shards, step, svg, tiles, town, U, R, wisteria } from "./lib.mjs";
 
 /** name: { w, h, widths, draw(mood, name of the mood) } ; one file per mood. */
 export const SCENES = {};
 const add = (name, w, h, widths, draw, k) => (SCENES[name] = { w, h, widths, body: draw, draw: (mood) => svg(MOODS[mood], w, h, draw(MOODS[mood], mood), k) });
 
-// ---- Home: five sheets, one behind the other
-const W = 1600, H = 1200, MOON = [1000, 430], BIG = [700, 1400];
-const ridge = (x) => 905 - Math.max(0, 1 - Math.abs(x - 880) / 1000) * 70;
-add("ciel", W, H, BIG, (m) => glass(`<circle cx="${MOON[0]}" cy="${MOON[1]}" r="118" fill="${m.sky[0]}"/>` + rings({ x: MOON[0], y: MOON[1], radii: [130, 190, 262, 346, 442, 552, 676, 812, 960], count: (k) => [12, 15, 19, 23, 27, 31, 36, 40][k], stops: m.sky.slice(1),
-  gap: (r, x, y) => 8 + step(420, 960, r) * 92 + step(215, 105, y) * 130 + step(420, 150, x) * 60 + step(1420, 1600, x) * 60 })));
-const island = (x) => step(250, 620, x) * step(1600, 1330, x);
-for (const [i, name, o] of [[0, "loin", { y: 800, lo: 120, hi: 260, w0: 80, w1: 150, s: 21 }], [1, "pres", { y: 880, lo: 110, hi: 240, w0: 120, w1: 210, s: 44 }]]) add(name, W, H, BIG, (m) => {
-  const t = town({ x0: 240, x1: 1590, floor: 1000, tall: island, ...o });
-  return sheet(`<path d="${t.d}"/>`, m.town[i]) + glass(`<g fill="${m.lamp[i]}">${t.win.map((w) => `<path d="${arch(w)}"/>`).join("")}</g>`);
+const EYE = "M-19 2Q-6-15 17-4Q8 14-8 12Q-16 10-19 2Z";
+// ---- Home: the cat close up, in four sheets that slide over each other when she turns to look
+const W = 1600, H = 1200, BIG = [800, 1600, 2800], FX = 900, FY = 34, U1 = 1.72;
+const both = (one) => [1, -1].map(one).join("");
+const face = (inner) => `<g transform="translate(${FX} ${FY}) scale(${U1})">${inner}</g>`;
+const half = (d) => both((s) => `<path transform="scale(${s} 1)" d="${d}"/>`);
+/** Fur is dark glass: the light only catches it at the edges of the face. */
+const fur = (m, poly, i, far) => { const [x, y] = [0, 1].map((k) => poly.reduce((a, p) => a + p[k], 0) / poly.length); const night = m.paper === "#05070d"; return at(night ? ["#121130", "#181843", "#22215f", "#34358f", "#5463cf"] : ["#2b2050", "#352862", "#43357d", "#5a4a9f", "#8071c9"], x / far + (i % 3) * 0.07 - 0.05 + (y < 200 ? 0.08 : 0)); };
+const mirrored = (m, panes, far, g = 2.1) => both((s) => panes.map((p, i) => pane(p.map(([x, y]) => [x * s, y]), g, fur(m, p, i, far))).join(""));
+add("ciel", W, H, BIG, (m) => glass(rings({ x: FX, y: 545, radii: [330, 425, 520, 625, 740, 870, 1010], count: (k) => [20, 24, 28, 32, 37, 42][k], stops: m.sky.slice(1, 8),
+  gap: (r, x, y) => 9 + step(560, 1000, r) * 84 + step(170, 60, y) * 120 + step(420, 130, x) * 90, s: 31 })));
+add("buste", W, H, BIG, (m) => face(sheet(`<g>${half(FACE.body)}</g>`, m.ink)) + face(glass(mirrored(m, FACE.chest, 330))));
+add("tete", W, H, BIG, (m) => face(sheet(`<g stroke="${m.ink}" stroke-width="7" stroke-linejoin="round">${half(FACE.outline)}</g>`, m.ink)) +
+  face(glass(mirrored(m, FACE.panes, 250) + both((s) => FACE.ears.map(([c, p]) => pane(p.map(([x, y]) => [x * s, y]), 2.4, c)).join("")))));
+const WHISKERS = [[66, 398, 210, 352, 372, 348], [72, 410, 220, 392, 392, 412], [70, 422, 208, 432, 372, 482], [60, 434, 176, 470, 312, 540]];
+const BROWS = [[78, 240, 116, 176, 176, 128], [92, 236, 138, 190, 206, 160]];
+add("museau", W, H, BIG, (m) => {
+  const strand = (w) => ([x, y, cx, cy, ex, ey]) => `<path d="M${x} ${y - w}Q${cx} ${cy - w} ${ex} ${ey}Q${cx} ${cy + w} ${x} ${y + w}Z"/>`;
+  const puff = "M4 428C18 440 42 448 66 440C98 430 112 408 100 390C88 374 58 374 40 384C24 392 10 408 4 428Z";
+  return face(sheet(`<g>${half("M0 380H44C70 366 104 372 112 394C118 418 96 446 62 454C36 460 14 450 0 440Z")}</g>`, m.ink)) +
+    face(sheet(`<g>${both((s) => `<g transform="scale(${s} 1)">${WHISKERS.map(strand(1.9)).join("")}${BROWS.map(strand(1.1)).join("")}</g>`)}</g>`, m.paper === "#05070d" ? "#ffd9a8" : "#ffb98a")) +
+    face(glass(both((s) => `<g transform="scale(${s} 1)"><path d="${puff}" fill="${m.paper === "#05070d" ? "#403a9c" : "#5f4fa8"}"/></g>`) + `<path fill="#ff8a94" d="M-33 385Q0 377 33 385C30 402 14 414 0 420C-14 414-30 402-33 385Z"/><path fill="#ffc0b8" d="M-24 388Q0 382 24 388Q0 394-24 388Z"/>`)) +
+    face(`<g fill="${m.ink}">${both((s) => [[60, 398], [76, 404], [66, 414], [84, 418], [56, 426]].map(([x, y]) => `<circle cx="${x * s}" cy="${y}" r="2.4"/>`).join(""))}</g>`);
 });
-add("toit", W, H, BIG, (m) => `<path d="M-20 ${H + 20}V${ridge(-20)}L880 ${ridge(880)}L${W + 20} ${ridge(W + 20)}V${H + 20}Z" fill="${m.paper}"/>` + glass(tiles({ x0: 60, x1: W, y: ridge, rows: 8, w: 56, h: 38, stops: m.tiles, gap: (x, y, r) => 5 + r * 5 + step(620, 160, x) * 60 + step(1330, 1600, x) * 60 })) +
-  move(880, ridge(880) + 14, 1.42, 0, cat(m, { eyes: false })));
-add("glycine", W, H, BIG, (m) => wisteria(m, [[1540, 150, 330, 100], [1440, 128, 210, 84], [1345, 118, 260, 80], [1240, 112, 130, 62], [1140, 110, 170, 60], [560, 112, 120, 56], [470, 118, 200, 70]], { n: 40, x0: 430, x1: 1600, y: (x) => 128 - Math.sin(x / 160) * 12 }, 9, 1.12));
 
 // ---- Things, each in front of its own small sun
 const S = 1000;
@@ -104,7 +115,7 @@ const things = {
   chat: ["nuit", (m) => `<g transform="translate(0 590) scale(2.35)">${cat(m, { belt: true })}</g>`, 0, 1],
 };
 const shardsStrip = (s) => { let o = ""; for (let i = 0; i < 9; i++) o += `<path fill="${i % 2 ? "#ffd46e" : "#f0a63c"}" d="M${s * (14 + i * 37)} ${n(176 - 14 * Math.sin(i / 2.9))}h${s * 31}v18h${-s * 31}Z"/>`; return o; };
-for (const [name, [hue, draw, turn, scale]] of Object.entries(things)) add(name, S, S, [480, 960], (m, mood) => {
+for (const [name, [hue, draw, turn, scale]] of Object.entries(things)) add(name, S, S, [480, 900, 1400], (m, mood) => {
   const body = move(500, 500, scale, turn, draw(m, mood));
   return halo(m, HUES[hue][mood]) + (name === "chat" ? `<clipPath id="round"><path d="M0 0H1000V640A500 500 0 0 1 0 640Z"/></clipPath><g clip-path="url(#round)">${body}</g>` : body);
 });
@@ -129,7 +140,7 @@ add("grille", W, 1000, BIG, (m) => {
 });
 
 // ---- The roofs: three sheets as wide as the sky
-const L = 2400, LH = 900, WIDE = [1200, 2400];
+const L = 2400, LH = 900, WIDE = [1200, 2400, 3600];
 add("toits-loin", L, LH, WIDE, (m, mood) => {
   const t = town({ x0: -20, x1: L + 20, y: 640, lo: 150, hi: 300, w0: 90, w1: 170, s: 64, floor: 900 }), night = mood === "nuit";
   const spire = "M1610 900V300H1626L1660 90L1694 300H1710V900Z";
@@ -148,22 +159,50 @@ add("toits-devant", L, LH, WIDE, (m) => {
 }, 1.1);
 
 // ---- Under the roofs, a song
-add("grenier", W, 1000, BIG, (m, mood) => {
-  const night = mood === "nuit", inside = night ? "#0c0d20" : "#f8f1f7", wood = night ? "#3a2447" : "#8d6aa3";
-  const beam = (x1, y1, x2, y2, w) => { const d = Math.hypot(x2 - x1, y2 - y1), a = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI; return move(x1, y1, 1, n(a), sheet(`<path d="M0 ${-w / 2}H${n(d)}V${w / 2}H0Z"/>`, wood) + Array.from({ length: Math.floor(d / 120) }, (_, i) => `<path d="M${30 + i * 120} ${-w * 0.2}q40 ${i % 2 ? 8 : -6} 74 0" stroke="${m.ink}" stroke-opacity=".5" stroke-width="3" fill="none"/>`).join("")); };
-  const petals = Array.from({ length: 9 }, (_, i) => `<path transform="rotate(${i * 40 + 8})" d="M0-26C46-50 58-126 0-168C-58-126-46-50 0-26Z"/>`).join("");
-  const horn = move(1010, 470, 1, 0, sheet(petals + `<path d="${disc(0, 0, 44)}"/>`, m.ink) + glass(Array.from({ length: 9 }, (_, i) => `<g transform="rotate(${i * 40 + 8})">${[-1, 1].map((s) => `<path fill="${at(["#ffd98a", "#ff8f6a", "#e8487e"], (i % 3) / 2.2 + (s > 0 ? 0.12 : 0))}" d="M${s * 5}-42C${s * 32}-62 ${s * 40}-116 ${s * 5}-148Z"/>`).join("")}</g>`).join("") + `<path fill="#fff0b4" d="${disc(0, 0, 30)}"/>`));
-  const curl = move(330, 716, 1, 0, sheet(`<path d="M-128 0C-140-70-70-116 10-112C96-108 140-60 128 0Z"/><g transform="translate(-74 72) scale(.52) rotate(-8)"><path d="${CAT.head}"/></g><path d="M120-20C150 10 60 26-10 10" fill="none" stroke="${m.ink}" stroke-width="26" stroke-linecap="round"/>`, m.ink) + glass(`<path fill="#5a50cf" d="M-10-92C40-94 80-74 96-40C60-60 20-66-14-60ZM-6-46C40-50 76-34 92-14C56-26 20-28-8-24Z"/><g transform="translate(-74 72) scale(.52) rotate(-8)" fill="#e0608e"><path d="${CAT.ears}"/></g>`) + `<g transform="translate(-74 72) scale(.52) rotate(-8)" fill="none" stroke="#8fd8ff" stroke-width="7" stroke-linecap="round"><path d="M-44-246q17 14 34 0M12-246q17 14 34 0"/></g>`);
-  const boards = Array.from({ length: 12 }, (_, i) => `<path fill="${at(night ? ["#6a3f8c", "#8a4a7c", "#4a3f94"] : ["#cfa9e4", "#e9b6cf", "#b9b2f4"], R())}" d="M${66 + i * 124} 916h112v34h-112Z"/>`).join("");
-  const discs = Array.from({ length: 13 }, (_, i) => `<path fill="${at(["#e25d5d", "#f2b45c", "#4e7fe0", "#8a5bd0", "#3fb59c", "#d9487e"], R())}" d="M${1200 + i * 17} ${726 + (i % 3) * 5}h11v${132 - (i % 3) * 5}h-11Z"/>`).join("");
-  return sheet(`<path d="M800 20L1590 910H10Z"/>`, inside) + `<path d="M735 226L865 226L1230 900H370Z" fill="${night ? "#8b6be6" : "#ffe9a8"}" opacity="${night ? 0.13 : 0.4}"/>` +
-    sheet(`<path d="${disc(800, 226, 112)}"/>`, m.ink) + glass(`<path fill="${m.sky[0]}" d="${disc(800, 226, 24)}"/>` + rings({ x: 800, y: 226, radii: [30, 62, 98], count: (k) => [8, 14][k], stops: [m.sky[2], m.sky[5]], gap: () => 7, wob: 0, s: 12 })) +
-    beam(800, 34, 40, 892, 42) + beam(800, 34, 1560, 892, 42) + beam(330, 566, 560, 566, 26) + beam(1130, 566, 1270, 566, 26) + `<path d="M0 0H1600V60H0Z" fill="none"/>` +
-    sheet(`<path d="M20 900H1580V960H20Z"/>`, m.ink) + glass(boards) + glazed(m, "M190 724H470V892H190Z", [190, 724, 470, 892], { size: 62, gap: 8, rim: 20, colors: ["#3f8f9c", "#2f6fae", "#57b6a0"], s: 6 }) + sheet(`<path d="M176 700H484V742H176ZM300 742H360V790H300Z"/>`, m.ink) + curl +
-    sheet(`<path d="M1184 704H1440V886H1184ZM1196 866V900H1220V866ZM1404 866V900H1428V866Z"/>`, m.ink) + glass(discs) + `<path d="M900 790C980 770 1010 700 1010 560" fill="none" stroke="${m.ink}" stroke-width="30" stroke-linecap="round"/>` + horn +
-    glazed(m, "M610 790H930L956 894H584Z", [584, 790, 956, 894], { size: 60, gap: 8, rim: 20, colors: ["#c97b3a", "#e8a458", "#a8503c"], s: 15 });
-});
-add("vinyle", 600, 600, [320, 600], (m) => sheet(`<path d="${disc(300, 300, 286)}"/>`, m.ink) + glass(rings({ x: 300, y: 300, radii: [96, 124, 152, 180, 208, 236, 264, 280], count: (k) => 5 + k * 2, stops: ["#ffd98a", "#ff9a68", "#f0668c", "#b052c4", "#6647d2", "#3f66dc", "#4aa8e0"], gap: () => 13, wob: 0, jit: 0.1, s: 9 }) + rings({ x: 300, y: 300, radii: [16, 48, 82], count: (k) => [6, 12][k], stops: ["#fff0b4", "#e8487e"], gap: () => 7, wob: 0, s: 2 })), 0.8);
+// The concert under the roof. Reds only, and nobody in particular: four players cut in paper, cats in the front row
+const RED = (m) => (m.paper === "#05070d" ? { deep: "#1c0508", wood: "#4a1019", beams: ["#fff0c8", "#ffc27a", "#ff7a4d", "#f03a3a", "#c01530", "#7d0d28", "#42081d"], cloth: ["#ff5a45", "#e02438", "#a81030", "#ff8f5c"] } : { deep: "#f6d3d0", wood: "#8f2f3c", beams: ["#fffaf0", "#ffe2b8", "#ffb48f", "#ff8a7a", "#f0606c", "#dd5a78", "#d98aa4"], cloth: ["#ff6a55", "#e23a4c", "#b8203e", "#ff9f70"] });
+const limb = (pts, w0, w1) => pts.slice(1).map((q, i) => { const p = pts[i], k = pts.length - 1, a = w0 + ((w1 - w0) * i) / k, b = w0 + ((w1 - w0) * (i + 1)) / k, t = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2, [c, v] = [Math.cos(t), Math.sin(t)]; return `<path d="M${n(p[0] + c * a)} ${n(p[1] + v * a)}L${n(q[0] + c * b)} ${n(q[1] + v * b)}L${n(q[0] - c * b)} ${n(q[1] - v * b)}L${n(p[0] - c * a)} ${n(p[1] - v * a)}Z"/><path d="${disc(q[0], q[1], b)}"/>`; }).join("");
+/** legs, arms: polylines; hair: path around the head, whose centre is `head`. */
+const player = (m, { head, hair, neck, torso, legs, arms, cuts = "", more = "", over = "", boots = "" }) => sheet(`<path d="${disc(...head, 27)}"/><path d="${hair}"/>${limb([neck, head], 11, 9)}<path d="${torso}"/>${legs.map((l) => limb(l, 24, 12)).join("")}${boots}${more}`, m.ink) + glass(cuts) + sheet(arms.map((l) => limb(l, 14, 9)).join(""), m.ink) + over;
+const boot = (x, y, s) => `<path d="M${x - 14} ${y - 26}H${x + 14}L${x + 14 + 22 * Math.max(0, s)} ${y}H${x - 14 - 22 * Math.max(0, -s)}Z"/>`;
+const GUITAR = "M-66 4C-74-34-38-46-14-26C4-14 18-34 42-26C62-18 58 0 40 6C60 20 48 44 22 38C2 34-8 26-24 38C-46 50-62 34-66 4Z";
+const guitar = (m, x, y, a, long, c) => move(x, y, 1, a, sheet(`<path d="${GUITAR}"/><path d="M30-7H${long}V7H30ZM${long - 4}-13L${long + 40}-17L${long + 46} 3L${long - 4} 11Z"/>`, m.ink) + glass(`<path fill="${c[0]}" d="M-56 2C-62-26-36-36-16-18C-14-4-20 12-26 28C-42 38-54 26-56 2Z"/><path fill="${c[1]}" d="M-8-16C6-8 18-24 40-17C50-12 46-2 34 2L-6 8C-10 0-10-8-8-16Z"/><path fill="${c[2]}" d="M-14 26C-8 16-6 14 0 14L34 12C48 22 40 34 24 30C8 26 0 20-14 26Z"/>`) + `<path d="M-30-2H${long + 6}M-30 3H${long + 6}" stroke="#ffd9a8" stroke-width="1.3" stroke-opacity=".8"/>`);
+const PW = 480, PH = 560, on = (inner) => `<g transform="translate(240 540)">${inner}</g>`;
+add("scene-chant", PW, PH, [480, 1000], (m) => { const c = RED(m).cloth; return on(player(m, {
+  head: [6, -414], neck: [2, -372], hair: "M-24-398C-40-430-26-462 6-458C34-464 50-438 40-412C36-420 30-430 22-434C6-428-12-426-18-414Z",
+  torso: "M-46-366L-6-378L46-366L38-292L34-212H-32L-38-292Z", legs: [[[-16, -214], [-50, -112], [-84, -14]], [[18, -214], [48, -116], [66, -14]]], boots: boot(-86, 0, -1) + boot(68, 0, 1),
+  arms: [[[42, -354], [92, -414], [84, -500]], [[-42, -354], [-84, -296], [-28, -372]]],
+  cuts: `<path fill="${c[0]}" d="M-38-358L-10-368L-6-300L-10-222H-26L-32-292Z"/><path fill="${c[1]}" d="M38-358L12-368L6-300L10-222H28L32-292Z"/><path fill="${c[2]}" d="M-14-204L-28-200L-52-122L-42-116ZM16-204L28-200L50-122L40-118Z"/>`,
+  over: sheet(`<path d="M-32-396L-22-404L-16-394L-26-386ZM-28-388L-92 0H-86L-22-384ZM-128 0H-50V8H-128Z"/>`, m.ink) })); });
+add("scene-guitare", PW, PH, [480, 1000], (m) => { const c = RED(m).cloth; return on(player(m, {
+  head: [22, -398], neck: [10, -360], hair: "M-4-384C-22-404-22-440 10-448C40-454 66-432 60-398C58-372 66-352 78-340C54-338 40-356 42-380C36-400 26-414 12-416C6-404 0-394-4-384Z",
+  torso: "M-38-352L4-366L50-346L34-280L30-204H-36L-32-280Z", legs: [[[-16, -206], [-30, -106], [-52, -14]], [[14, -206], [66, -124], [84, -14]]], boots: boot(-54, 0, -1) + boot(86, 0, 1),
+  cuts: `<path fill="${c[3]}" d="M-30-344L-2-354L-2-284L-8-216H-28L-24-280Z"/><path fill="${c[1]}" d="M40-342L8-354L8-284L8-216H22L26-280Z"/><path fill="${c[2]}" d="M12-196L26-198L66-128L56-118Z"/>`,
+  more: `<path d="M-34-352L44-206L36-200L-42-346Z"/>`, arms: [],
+  over: guitar(m, 6, -226, -152, 150, [c[1], c[0], c[2]]) + sheet(limb([[46, -338], [84, -262], [22, -222]], 14, 9) + limb([[-36, -340], [-84, -286], [-104, -296]], 14, 9), m.ink) })); });
+// Drawn facing the same way as the guitar player: the page turns this one around
+add("scene-basse", PW, PH, [480, 1000], (m) => { const c = RED(m).cloth; return on(player(m, {
+  head: [-4, -412], neck: [0, -372], hair: "M-34-400C-44-436-20-462 6-456C34-452 42-424 34-398L46-330C28-334 22-350 24-392C16-410-2-418-16-420C-22-404-22-372-30-338C-48-344-48-366-34-400Z",
+  torso: "M-42-364L0-376L42-364L34-290L48-196H-46L-34-290Z", legs: [[[-18, -200], [-22, -104], [-26, -14]], [[20, -200], [34, -104], [44, -14]]], boots: boot(-28, 0, -1) + boot(46, 0, 1),
+  cuts: `<path fill="${c[2]}" d="M-34-356L-4-366L-4-290L-10-206H-36L-26-290Z"/><path fill="${c[0]}" d="M34-356L4-366L4-290L8-206H38L26-290Z"/>`,
+  more: "", arms: [],
+  over: guitar(m, 8, -232, -146, 190, [c[0], c[3], c[1]]) + sheet(limb([[40, -350], [80, -278], [26, -230]], 14, 9) + limb([[-40, -350], [-92, -300], [-118, -318]], 14, 9), m.ink) })); });
+add("scene-batterie", 620, PH, [620, 1240], (m) => { const c = RED(m).cloth, f = RED(m).beams;
+  const cymbal = (x, y, a) => `<path d="M${x - 3} ${y}H${x + 3}L${x + 5} -10H${x - 5}Z"/><g transform="translate(${x} ${y}) rotate(${a})"><path d="M-66 0Q0-20 66 0Q0 8-66 0Z"/></g>`, shine = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path fill="${f[1]}" d="M-56-1Q0-15 56-1Q0 3-56-1Z"/></g>`;
+  const drum = (x, y, w, h) => [`<path d="M${x - w} ${y}Q${x} ${y - 16} ${x + w} ${y}L${x + w * 0.92} ${y + h}Q${x} ${y + h + 14} ${x - w * 0.92} ${y + h}Z"/>`, Array.from({ length: 4 }, (_, i) => { const [a, b] = [x - w * 0.88 + (i * w * 1.76) / 4 + 3, x - w * 0.88 + ((i + 1) * w * 1.76) / 4 - 3]; return `<path fill="${c[(i + (x > 0 ? 1 : 0)) % 4]}" d="M${n(a)} ${y + 8}H${n(b)}V${y + h - 5}H${n(a)}Z"/>`; }).join("")];
+  const toms = [drum(-70, -262, 54, 62), drum(62, -266, 54, 62), drum(-178, -176, 58, 120), drum(180, -186, 50, 62)];
+  return `<g transform="translate(310 540)">${sheet(`<path d="${disc(0, -426, 27)}"/><path d="M-32-420C-44-458-16-474 4-468C34-472 46-440 32-418C24-434 10-440-4-438C-18-438-26-432-32-420Z"/><path d="M-12-404H12V-376H-12ZM-50-376L0-388L50-376L42-230H-42Z"/>`, m.ink)}${glass(`<path fill="${c[1]}" d="M-40-368L-6-377V-280H-34Z"/><path fill="${c[3]}" d="M40-368L6-377V-280H34Z"/>`)}${sheet(limb([[-46, -364], [-108, -330], [-90, -402]], 14, 9) + limb([[46, -364], [104, -318], [86, -300]], 14, 9) + `<path d="M-94-408L-150-476L-145-480L-86-406ZM84-306L46-286L44-290L82-312Z"/>` + cymbal(-222, -372, 10) + cymbal(224, -388, -12), m.ink)}${glass(shine(-222, -372, 10) + shine(224, -388, -12))}${sheet(toms.map((t) => t[0]).join("") + `<path d="${disc(0, -104, 108)}"/><path d="M-250 0H250V10H-250ZM-92-20L-120 4H-106L-80-14ZM92-20L120 4H106L80-14Z"/>`, m.ink)}${glass(toms.map((t) => t[1]).join("") + rings({ x: 0, y: -104, radii: [24, 58, 94], count: (k) => [9, 15][k], stops: [f[2], f[3], f[4]], gap: () => 6, wob: 0, s: 5 }) + `<path fill="${f[0]}" d="${disc(0, -104, 18)}"/>`)}</g>`; });
+add("scene-fond", W, 1000, BIG, (m) => { const c = RED(m);
+  const beam = (x1, y1, x2, y2, w) => { const d = Math.hypot(x2 - x1, y2 - y1), a = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI; return move(x1, y1, 1, n(a), sheet(`<path d="M${-w * 0.3} ${-w / 2}H${n(d + w * 0.3)}V${w / 2}H${-w * 0.3}Z"/>`, c.wood)); };
+  const attic = "M800 22L1290 268L1560 880H40L310 268Z";
+  const amp = (x, y, w, h, s) => glazed(m, `M${x} ${y}h${w}v${h}h${-w}Z`, [x, y, x + w, y + h], { size: 44, gap: 6, rim: 16, colors: [c.beams[5], c.beams[6], c.beams[4]], s });
+  return sheet(`<path d="${attic}"/>`, c.deep) + `<clipPath id="toit"><path d="${attic}"/></clipPath>` + glass(`<g clip-path="url(#toit)">${rings({ x: 800, y: 560, radii: [60, 150, 250, 360, 480, 620, 780], count: (k) => [14, 18, 22, 26, 32, 38][k], stops: c.beams.slice(1), gap: (r) => 9 + step(420, 780, r) * 16, wob: 0.012, s: 61 })}<path fill="${c.beams[0]}" d="${disc(800, 560, 52)}"/></g>`) +
+    [[800, 34, 300, 276], [800, 34, 1300, 276], [306, 262, 44, 880], [1294, 262, 1556, 880], [306, 270, 1294, 270]].map((b, i) => beam(...b, i === 4 ? 26 : 40)).join("") +
+    amp(150, 700, 130, 170, 3) + amp(1320, 700, 130, 170, 4) + sheet(`<path d="M10 872H1590V1000H10Z"/>`, m.ink) + glass(Array.from({ length: 12 }, (_, i) => `<path fill="${at(c.beams.slice(3), R())}" d="M${40 + i * 128} 888h116v26h-116Z"/>`).join("")); });
+/** Two sets of beams, lit in turn on the beat. */
+for (const [name, odd] of [["scene-feux-a", 0], ["scene-feux-b", 1]]) add(name, W, 1000, [800, 1600], (m) => { const c = RED(m); return `<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.beams[0]}" stop-opacity=".75"/><stop offset="1" stop-color="${c.beams[2]}" stop-opacity="0"/></linearGradient></defs>` + [420, 610, 800, 990, 1180].filter((_, i) => i % 2 === odd).map((x) => { const to = 800 + (800 - x) * 0.55; return `<path fill="url(#f)" d="M${x - 13} 292L${x + 13} 292L${to + 120} 880H${to - 120}Z"/>`; }).join("") + sheet([420, 610, 800, 990, 1180].filter((_, i) => i % 2 === odd).map((x) => `<path d="M${x - 20} 262H${x + 20}L${x + 26} 300H${x - 26}Z"/>`).join(""), m.ink) + glass([420, 610, 800, 990, 1180].filter((_, i) => i % 2 === odd).map((x) => `<path fill="${c.beams[0]}" d="M${x - 19} 291H${x + 19}V299H${x - 19}Z"/>`).join("")); });
+add("scene-public", W, 420, BIG, (m) => { reseed(8); const c = RED(m); const heads = Array.from({ length: 9 }, (_, i) => [90 + i * 178 + U(-24, 24), 330 + (i % 2) * 56 + U(-14, 14), U(0.86, 1.12), U(-7, 7)]).sort((a, b) => a[1] - b[1]);
+  return heads.map(([x, y, s, a]) => move(x, y + 180 * s, s, n(a), sheet(`<path d="${CAT.head}"/><path d="M-104 20C-104-120-62-200 0-200C62-200 104-120 104 20Z"/>`, m.ink) + glass(`<path fill="${c.cloth[2]}" d="${CAT.ears}"/><path fill="${c.beams[4]}" d="M-6-176L-44-160L-70-90L-10-110ZM6-176L44-160L70-90L10-110Z"/>`))).join(""); });
 
 // ---- The moon, the vanished door, the echoes
 add("lune", 600, 600, [360, 600], (m) => { reseed(3); const sea = [[-80, -100, 74], [30, -118, 50], [110, -40, 48], [-130, 20, 86], [-60, 110, 62], [50, 40, 50]]; return `<clipPath id="ln"><circle cx="300" cy="300" r="284"/></clipPath>` + glass(`<g clip-path="url(#ln)">${shards([0, 0, 600, 600], 74, 7, (x, y) => (sea.some(([a, b, r]) => Math.hypot(x - 300 - a, y - 300 - b) < r) ? at(["#b9bfdc", "#a5b3dd", "#c9b8dc"], R()) : at(m.paper === MOODS.nuit.paper ? ["#fffdf2", "#fff3d0", "#f3ecff"] : ["#fff3b8", "#ffe28c", "#ffd9a8"], R())), 6)}</g>`); }, 0.9);
@@ -183,8 +222,9 @@ const WORKS = {
 for (const [id, w] of Object.entries(WORKS)) { add(`echo-${id}`, 1000, 1200, [420, 840], () => { const K = [10, 1200 / 140]; return glass(shards([10, 10, 990, 1190], 74, 9, (x, y) => { let c = at(w.ground, y / 1200 + U(-0.16, 0.16)); for (const [cx, cy, rx, ry, q, turn = 0] of w.shapes) { const a = (-turn * Math.PI) / 180, [dx, dy] = [x / K[0] - cx, y / K[1] - cy], [px, py] = [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; if ((px / rx) ** 2 + (py / ry) ** 2 < 1.08) c = q; } const v = mix(c, "#ffffff", 0.1 + U(0, 0.12)); return mix(v, "#3a2f8a", U(0, 0.08)); }, id.length + 3)); }); SCENES[`echo-${id}`].moods = ["nuit"]; }
 
 // ---- Sharing picture and icons
-const hero = (m) => ["ciel", "loin", "pres", "toit", "glycine"].map((k) => SCENES[k].body(m)).join("") + move(880, ridge(880) + 14, 1.42, 0, catEyes(m));
-SCENES.og = { w: 1200, h: 630, widths: [1200], moods: ["nuit"], file: "../og.jpg", type: "image/jpeg", font: true, draw: () => { const m = MOODS.nuit; return svg(m, W, H, `<rect width="1600" height="1200" fill="${m.paper}"/><g transform="translate(-60 -60) scale(.82)">${hero(m)}</g><text x="66" y="430" font-family="Titre" font-size="190" fill="#f3efff" letter-spacing="-3">Tallula</text><text x="76" y="496" font-family="Titre" font-size="42" fill="#c9c3ea">Une nouvelle à lire en ligne</text>`, 1).replace(`viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"`, 'viewBox="0 0 1200 630" width="1200" height="630"'); } };
+const bigEyes = (m) => face(both((s) => `<g transform="translate(${98 * s} 300) scale(${s * 2.25} 2.25)">${glass(`<path d="${EYE}" fill="#58c8ff"/><path d="M-13 3Q-3-10 12-3Q5 10-5 9Z" fill="#c9f0ff"/>`)}<ellipse cx="0" cy="0" rx="3" ry="10" fill="${m.ink}"/></g>`));
+const hero = (m) => ["ciel", "buste", "tete", "museau"].map((k) => SCENES[k].body(m)).join("") + bigEyes(m);
+SCENES.og = { w: 1200, h: 630, widths: [1200], moods: ["nuit"], file: "../og.jpg", type: "image/jpeg", font: true, draw: () => { const m = MOODS.nuit; return svg(m, W, H, `<rect width="1600" height="1200" fill="${m.paper}"/><g transform="translate(242 -14) scale(.66)">${hero(m)}</g><text x="66" y="430" font-family="Titre" font-size="190" fill="#f3efff" letter-spacing="-3">Tallula</text><text x="76" y="496" font-family="Titre" font-size="42" fill="#c9c3ea">Une nouvelle à lire en ligne</text>`, 1).replace(`viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"`, 'viewBox="0 0 1200 630" width="1200" height="630"'); } };
 const icon = (full) => () => { const m = MOODS.nuit; return svg(m, 512, 512, `<rect width="512" height="512" ${full ? "" : 'rx="112"'} fill="${m.paper}"/>` + glass(`<circle cx="256" cy="256" r="90" fill="${m.sky[0]}"/>` + rings({ x: 256, y: 256, radii: [98, 160, 226], count: (k) => [10, 15][k], stops: [m.sky[2], m.sky[4]], gap: () => 11, wob: 0, s: 5 })) + `<clipPath id="ic"><path d="M0 0H512V512H0Z"/></clipPath><g clip-path="url(#ic)"><g transform="translate(256 640) scale(1.42)">${cat(m)}</g></g>`, 0.8); };
 SCENES.icon = { w: 512, h: 512, widths: [192, 512], moods: ["nuit"], file: "../icon-{w}.png", type: "image/png", draw: icon(false) };
 SCENES["apple-icon"] = { w: 512, h: 512, widths: [180], moods: ["nuit"], file: "../../src/app/apple-icon.png", type: "image/png", draw: icon(true) };

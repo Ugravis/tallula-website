@@ -1,16 +1,20 @@
 .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; }
 /* The stage keeps the shape of the drawing. Wide screens show it on the right, tall ones above the words */
-.stage { position: absolute; z-index: -1; top: 2.5rem; right: max(-7vw, -7rem); height: max(100svh, 40rem); width: auto; }
+.stage { position: absolute; z-index: -1; top: 3.4rem; right: max(-7vw, -7rem); height: max(100svh, 40rem); width: auto; mask: linear-gradient(#000 74%, transparent 93%); }
 .eyes { overflow: visible; }
-.iris { fill: #58c8ff; }
+.white { fill: #0b2a4a; }
+.iris0 { fill: #7fd4ff; }
+.iris1 { fill: #4db4f4; }
+.iris2 { fill: #a9e5ff; }
+.iris3 { fill: #5fc3fb; }
+.slit { fill: #05040c; }
+.spark { fill: #fff; }
 .pupil { translate: var(--gx, 0) var(--gy, 0); transition: translate 0.28s var(--ease); }
-.pupil ellipse:first-child { fill: #c9f0ff; }
-.pupil ellipse:last-child { fill: #05040c; }
 .eye { animation: blink 6.5s infinite; }
 @keyframes blink { 0%, 93%, 97%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.06); } }
 /* Light walking behind the glass */
-.sweep { position: absolute; inset: 0; mask: url("/media/ciel-nuit-700.webp") 0 0 / 100% 100%; }
-.sweep i { position: absolute; left: 62.5%; top: 35.8%; width: 170%; aspect-ratio: 1; margin: -85% 0 0 -85%; background: conic-gradient(transparent 0 8%, rgb(255 250 230 / 0.42) 15%, transparent 22% 52%, rgb(255 230 250 / 0.3) 60%, transparent 68%); animation: turn 38s linear infinite; }
+.sweep { position: absolute; inset: 0; mask: url("/media/ciel-nuit-800.avif") 0 0 / 100% 100%; }
+.sweep i { position: absolute; left: 56.25%; top: 45.4%; width: 170%; aspect-ratio: 1; margin: -85% 0 0 -85%; background: conic-gradient(transparent 0 8%, rgb(255 250 230 / 0.42) 15%, transparent 22% 52%, rgb(255 230 250 / 0.3) 60%, transparent 68%); animation: turn 38s linear infinite; }
 [data-calm="true"] .sweep { display: none; }
 @keyframes turn { to { rotate: 1turn; } }
 .words { display: grid; gap: 1.4rem; justify-items: start; padding-bottom: clamp(2.5rem, 9vh, 6rem); }
@@ -19,9 +23,9 @@
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.25rem; }
 .go span { color: var(--mute); text-shadow: 0 0 0.5em var(--bg); }
 @media (max-aspect-ratio: 1/1) {
-  .hero { --w: max(40rem, min(175vw, 100svh)); }
-  .stage { height: auto; width: var(--w); right: auto; left: 50%; margin-left: calc(var(--w) * -0.575); top: 3.25rem; }
-  .words { gap: 1.1rem; padding-top: calc(var(--w) * 0.62); padding-bottom: 2.75rem; }
+  .hero { --w: max(36rem, min(164vw, 104svh)); }
+  .stage { height: auto; width: var(--w); right: auto; left: 50%; margin-left: calc(var(--w) * -0.5625); top: 3.25rem; }
+  .words { gap: 1.1rem; padding-top: calc(var(--w) * 0.66); padding-bottom: 2.75rem; }
   .words h1 { font-size: clamp(4.6rem, 24vw, 11rem); }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) { .words h1 { font-size: 6rem; } .words { padding-top: 5rem; } }

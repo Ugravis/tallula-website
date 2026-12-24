@@ -1,6 +1,7 @@
 // Draws the pictures of the site: node assets/paper/render.mjs [name ...]   (Chromium from Playwright)
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
+import sharp from "sharp";
 import { SCENES } from "./scenes.mjs";
 
 const OUT = process.env.OUT ?? new URL("../../public/media/", import.meta.url).pathname;
@@ -16,22 +17,17 @@ const jobs = names.flatMap((name) => (SCENES[name].moods ?? ["nuit", "aube"]).ma
 const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM });
 const work = async () => {
   for (let job; (job = jobs.shift()); ) {
-    const { w, h, widths, draw, quality = 0.72, file: where, type = "image/webp" } = SCENES[job.name];
+    const { w, h, widths, draw, quality = 56, file: where, type = "image/avif" } = SCENES[job.name];
     const big = Math.max(...widths);
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: big / w });
     await page.setContent(`<style>${FONT}body{margin:0;background:transparent}</style>${draw(job.mood)}`);
     await page.evaluate(() => document.fonts.ready);
     const png = (await page.screenshot({ omitBackground: true })).toString("base64");
     for (const width of widths) {
-      // Chromium writes the WebP files itself
-      const data = await page.evaluate(async ([src, width, ratio, q, type]) => {
-        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob(), { resizeWidth: width, resizeHeight: Math.round(width * ratio), resizeQuality: "high" });
-        const c = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
-        c.getContext("2d").drawImage(image, 0, 0);
-        return c.toDataURL(type, type === "image/jpeg" ? 0.86 : q).split(",")[1];
-      }, [png, width, h / w, quality, type]);
-      const file = where?.replace("{w}", width) ?? `${job.name}-${job.mood}-${width}.webp`;
-      const bytes = Buffer.from(data, "base64");
+      const image = sharp(Buffer.from(png, "base64")).resize({ width, kernel: "lanczos3" });
+      // AVIF without colour subsampling: thin coloured edges on black stay sharp, which WebP cannot do
+      const bytes = await (type === "image/jpeg" ? image.flatten().jpeg({ quality: 86 }) : type === "image/png" ? image.png() : image.avif({ quality, chromaSubsampling: "4:4:4", effort: 4 })).toBuffer();
+      const file = where?.replace("{w}", width) ?? `${job.name}-${job.mood}-${width}.avif`;
       writeFileSync(`${OUT}/${file}`, bytes);
       console.log(file, `${Math.round(bytes.length / 1024)} kB`);
     }

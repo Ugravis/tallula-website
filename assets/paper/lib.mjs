@@ -21,8 +21,8 @@ export const defs = (m, W, H, k = 1) => {
   const box = `filterUnits="userSpaceOnUse" x="${-W}" y="${-H}" width="${2 * W}" height="${2 * H}" color-interpolation-filters="sRGB"`;
   const grey = (a, b) => `<feColorMatrix values="${a} 0 0 0 ${b} ${a} 0 0 0 ${b} ${a} 0 0 0 ${b} 0 0 0 0 1"`;
   return `<filter id="glass" ${box}><feTurbulence type="fractalNoise" baseFrequency="${n(100 * 0.014 / k) / 100} ${n(100 * 0.03 / k) / 100}" numOctaves="3" seed="8"/>${grey(...m.fold)} result="n"/><feBlend in="SourceGraphic" in2="n" mode="multiply" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in" result="m"/>
-<feFlood flood-color="#05030f" flood-opacity="${m.shadow}"/><feComposite in2="SourceAlpha" operator="out"/><feGaussianBlur stdDeviation="${3.2 * k}"/><feOffset dx="${2.5 * k}" dy="${4.5 * k}"/><feComposite in2="SourceAlpha" operator="in" result="s"/>
-<feGaussianBlur in="SourceGraphic" stdDeviation="${17 * k}"/><feComponentTransfer result="b"><feFuncA type="linear" slope="${m.bloom}"/></feComponentTransfer><feMerge><feMergeNode in="b"/><feMergeNode in="m"/><feMergeNode in="s"/></feMerge></filter>
+<feFlood flood-color="#05030f" flood-opacity="${m.shadow * 0.7}"/><feComposite in2="SourceAlpha" operator="out"/><feGaussianBlur stdDeviation="${1.6 * k}"/><feOffset dx="${1.6 * k}" dy="${2.8 * k}"/><feComposite in2="SourceAlpha" operator="in" result="s"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="${20 * k}"/><feComponentTransfer result="b"><feFuncA type="linear" slope="${m.bloom * 0.8}"/></feComponentTransfer><feMerge><feMergeNode in="b"/><feMergeNode in="m"/><feMergeNode in="s"/></feMerge></filter>
 <filter id="sheet" ${box}><feTurbulence type="fractalNoise" baseFrequency=".6 .45" numOctaves="3" seed="4" result="n"/><feDiffuseLighting in="n" surfaceScale=".5" lighting-color="#fff"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting><feComposite in="SourceGraphic" operator="arithmetic" k1="1.12" result="p"/><feComposite in="p" in2="SourceAlpha" operator="in" result="p"/>
 <feOffset in="SourceAlpha" dx="${1.3 * k}" dy="${1.7 * k}" result="o"/><feFlood flood-color="${m.edge}" flood-opacity=".5"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="o" operator="out" result="e"/>
 <feDropShadow in="SourceAlpha" dx="${3 * k}" dy="${8 * k}" stdDeviation="${7 * k}" flood-color="#05030f" flood-opacity="${m.shadow * 0.8}" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="p"/><feMergeNode in="e"/></feMerge></filter>`;
@@ -139,3 +139,21 @@ export function tiles({ x0, x1, y, rows, stops, gap, w = 44, h = 30, s = 40 }) {
   }
   return o;
 }
+
+/** A straight-edged pane drawn back from its outline by half the gap, corners included. */
+export function inset(poly, g) {
+  const N = poly.length, area = poly.reduce((a, p, i) => { const q = poly[(i + 1) % N]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), way = Math.sign(area);
+  const lines = poly.map((p, i) => { const q = poly[(i + 1) % N], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; return { p: [p[0] - u[1] * g * way, p[1] + u[0] * g * way], u }; });
+  return lines.map((b, i) => { const a = lines[(i - 1 + N) % N], x = a.u[0] * b.u[1] - a.u[1] * b.u[0]; if (Math.abs(x) < 0.02) return b.p; const t = ((b.p[0] - a.p[0]) * b.u[1] - (b.p[1] - a.p[1]) * b.u[0]) / x; return [a.p[0] + a.u[0] * t, a.p[1] + a.u[1] * t]; });
+}
+export const pane = (poly, g, fill) => `<path fill="${fill}" d="M${inset(poly, g).map((p) => `${n(p[0])} ${n(p[1])}`).join("L")}Z"/>`;
+
+/** The cat's face, close up. Right half only, in its own units: 0 is the middle of the face, the page mirrors it. */
+export const FACE = {
+  outline: "M0 112C30 108 62 112 96 121C132 62 188 18 248 6C262 62 250 132 230 188C250 226 256 270 246 306C254 348 232 396 206 424C186 452 150 474 118 486C80 502 40 506 0 506",
+  ears: [["#e0608e", [[132, 124], [186, 66], [198, 146], [168, 152]]], ["#f58aa6", [[186, 66], [238, 28], [232, 104], [198, 146]]], ["#b8478c", [[168, 152], [198, 146], [232, 104], [218, 172]]]],
+  panes: [[[0, 118], [50, 118], [38, 196], [0, 208]], [[50, 118], [98, 127], [90, 196], [38, 196]], [[98, 127], [162, 164], [150, 215], [90, 196]], [[162, 164], [226, 192], [208, 246], [150, 215]], [[0, 208], [38, 196], [46, 250], [0, 270]], [[38, 196], [90, 196], [98, 238], [46, 250]], [[90, 196], [150, 215], [152, 252], [98, 238]], [[150, 215], [208, 246], [176, 284], [152, 252]], [[0, 270], [46, 250], [38, 290], [28, 334], [0, 334]], [[38, 290], [56, 330], [64, 370], [34, 386], [28, 334]],
+    [[56, 330], [104, 346], [102, 382], [64, 370]], [[104, 346], [150, 322], [168, 360], [102, 382]], [[176, 284], [208, 246], [240, 302], [192, 324]], [[150, 322], [176, 284], [192, 324], [168, 360]], [[192, 324], [240, 302], [230, 366], [168, 360]], [[168, 360], [230, 366], [202, 420], [142, 402]], [[102, 382], [168, 360], [142, 402], [108, 424]], [[142, 402], [202, 420], [150, 458], [112, 478], [108, 424]], [[0, 334], [28, 334], [34, 386], [0, 386]], [[58, 458], [108, 424], [112, 478], [52, 494]]],
+  chest: [[[0, 512], [58, 506], [50, 566], [0, 596]], [[58, 506], [118, 492], [146, 546], [50, 566]], [[118, 492], [178, 466], [232, 524], [146, 546]], [[0, 596], [50, 566], [64, 660], [0, 672]], [[50, 566], [146, 546], [162, 660], [64, 660]], [[146, 546], [232, 524], [246, 660], [162, 660]], [[232, 524], [296, 596], [324, 660], [246, 660]]],
+  body: "M0 470H176C214 494 262 530 296 580C322 618 336 650 342 690H0Z",
+};

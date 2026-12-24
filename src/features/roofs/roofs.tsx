@@ -7,6 +7,7 @@ import { Themed } from "@/components/themed";
 import { useParallax } from "@/lib/parallax";
 import { usePrefs } from "@/lib/prefs";
 import { useReading } from "@/lib/reading";
+import { setMood, toggleSound, useSound } from "@/lib/sound";
 import { drawCat } from "./walk";
 import css from "./roofs.module.css";
 
@@ -28,7 +29,7 @@ export function Roofs({ phase, moonName, dark, next, days, texts }: Props) {
         {!dark && <div className={css.moon}><PaperMoon phase={phase} label={`La lune de ce soir, ${moonName}.`} /></div>}
         {SHEETS.map((s) => (
           <div key={s.name} className={css.sheet} style={{ "--near": s.near, "--far": s.far } as React.CSSProperties}>
-            <Themed name={s.name} alt={s.alt} sizes="max(100vw, 150svh)" widths={[1200, 2400]} ratio={[8, 3]} />
+            <Themed name={s.name} alt={s.alt} sizes="max(100vw, 150svh)" widths={[1200, 2400, 3600]} ratio={[8, 3]} />
           </div>
         ))}
         <canvas className={css.life} aria-hidden="true" />
@@ -43,19 +44,48 @@ export function Roofs({ phase, moonName, dark, next, days, texts }: Props) {
         </div>
         <a className={css.hatch} href="#grenier">Une lucarne est restée ouverte</a>
       </section>
-      <section id="grenier" className={css.attic} aria-labelledby="grenier-titre">
-        <div className={css.under}>
-          <Themed name="grenier" alt="Un grenier sous les toits. Un chat dort sur une malle, un vieux gramophone fait tourner un disque de verre coloré." sizes="(max-width: 700px) 150vw, 74rem" widths={[700, 1400]} ratio={[8, 5]} />
-          <div className={css.disc}><Themed name="vinyle" alt="" sizes="16rem" widths={[320, 600]} /></div>
-          <div className={css.notes} aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}</div>
-        </div>
-        <div className={`wrap ${css.song}`}>
-          <h2 id="grenier-titre">{texts.grenierTitre}</h2>
-          <div className="prose lede"><Rich text={texts.grenierTexte} /></div>
-          <a className="btn" href="https://indo.fr/" target="_blank" rel="noopener noreferrer">Le site officiel d’Indochine<span className="sr"> (nouvel onglet)</span></a>
-        </div>
-      </section>
+      <Concert title={texts.grenierTitre} text={texts.grenierTexte} />
     </>
+  );
+}
+
+const BAND = [
+  { name: "scene-batterie", at: css.drums, near: 6, ratio: [31, 28], widths: [620, 1240] },
+  { name: "scene-guitare", at: css.guitar, near: 12, ratio: [6, 7], widths: [480, 1000] },
+  { name: "scene-basse", at: css.bass, near: 12, ratio: [6, 7], widths: [480, 1000] },
+  { name: "scene-chant", at: css.voice, near: 18, ratio: [6, 7], widths: [480, 1000] },
+] as const;
+
+/** Under the roof, a band plays for the cats. Coming near changes the music of the whole site. */
+function Concert({ title, text }: { title: string; text: string }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const playing = useSound();
+  useParallax(stage);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => setMood(e!.isIntersecting ? "concert" : "toits"), { rootMargin: "-35% 0px" });
+    watch.observe(stage.current!.parentElement!);
+    return () => watch.disconnect();
+  }, []);
+  const near = (v: number) => ({ "--near": v }) as React.CSSProperties;
+  return (
+    <section id="grenier" className={css.attic} aria-labelledby="grenier-titre" data-playing={playing || undefined}>
+      <div ref={stage} className={css.under}>
+        <Themed name="scene-fond" alt="Un grenier transformé en salle de concert, tout en verre rouge. Un groupe de rock en ombres chinoises joue devant un premier rang de chats." sizes="(max-width: 700px) 38rem, 74rem" widths={[800, 1600, 2800]} ratio={[8, 5]} />
+        {["a", "b"].map((x) => <div key={x} className={`${css.lights} ${x === "b" ? css.off : ""}`}><Themed name={`scene-feux-${x}`} alt="" sizes="(max-width: 700px) 38rem, 74rem" widths={[800, 1600]} ratio={[8, 5]} /></div>)}
+        {BAND.map((p) => (
+          <div key={p.name} className={`${css.player} ${p.at}`} style={near(p.near)}>
+            <Themed name={p.name} alt="" sizes="(max-width: 700px) 12rem, 24rem" widths={[...p.widths]} ratio={[...p.ratio]} />
+          </div>
+        ))}
+        <div className={css.crowd} style={near(34)}><Themed name="scene-public" alt="" sizes="(max-width: 700px) 38rem, 74rem" widths={[800, 1600, 2800]} ratio={[80, 21]} /></div>
+      </div>
+      <div className={`wrap ${css.song}`}>
+        <button type="button" className="btn full" aria-pressed={playing} onClick={() => void toggleSound()}>{playing ? "Couper le son" : "Monter le son"}</button>
+        <h2 id="grenier-titre">{title}</h2>
+        <div className="prose lede"><Rich text={text} /></div>
+        <a className="btn" href="https://indo.fr/" target="_blank" rel="noopener noreferrer">Le site officiel d’Indochine<span className="sr"> (nouvel onglet)</span></a>
+      </div>
+    </section>
   );
 }
 

@@ -11,9 +11,9 @@
 .tier li[data-on] .key > span:last-child { color: var(--accent); }
 .count { display: flex; align-items: center; justify-content: center; gap: 0.6rem; height: 2rem; }
 .count > span:first-child { display: flex; gap: 0.3rem; }
-.count i { width: 0.55rem; height: 0.55rem; border-radius: 50% 50% 50% 0; rotate: -45deg; border: 1px solid var(--field); }
+.count i { width: 0.55rem; height: 0.55rem; border-radius: 50% 50% 50% 0; rotate: -45deg; border: 1.5px solid var(--field); }
 .count i[data-full] { background: var(--c); border-color: var(--soft); }
-.count button { width: 2rem; height: 2rem; border: 1px solid var(--field); border-radius: 50%; line-height: 1; }
+.count button { width: 2rem; height: 2rem; border: 1.5px solid var(--field); border-radius: 50%; line-height: 1; }
 .result { display: grid; gap: 1.1rem; justify-items: center; text-align: center; align-content: start; }
 .flask { width: min(80vw, 22rem); }
 .words { font: 1.5rem/1.35 var(--title); max-width: 22rem; min-height: 4em; }
