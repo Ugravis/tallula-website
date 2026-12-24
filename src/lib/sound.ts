@@ -1,25 +1,29 @@
 "use client";
+import type { Cue } from "./senses";
 import type { Voice } from "./story";
 import { NOTES } from "./perfume";
 import { getPrefs, onPrefs, setPrefs, usePrefs } from "./prefs";
 import { getWorn, onWorn } from "./worn";
 
 /** Loops and their exact length in seconds: some decoders add silence at the end of a file. */
-const LOOPS = { nuit: 73.44, aube: 57.6, pluie: 23, vent: 37, ronron: 15, concert: 60.952 } as const;
+const LOOPS = { nuit: 73.44, aube: 57.6, pluie: 23, vent: 37, ronron: 15, pas: 16, rue: 30, concert: 60.952 } as const;
 type Layer = keyof typeof LOOPS;
 export type Mood = Voice | "site" | "toits" | "concert";
-type Mix = { musique: number; pluie?: number; vent?: number; ronron?: number; concert?: number };
+type Mix = { musique: number; pluie?: number; vent?: number; ronron?: number; pas?: number; rue?: number; concert?: number };
 
 const MIX: Record<Mood, Mix> = {
   site: { musique: 0.75, vent: 0.35 },
   elle: { musique: 0.55, vent: 0.45 },
   lune: { musique: 0.95, vent: 0.15 },
-  chatte: { musique: 0.4, vent: 0.4, ronron: 0.4 },
-  coureur: { musique: 0.35, pluie: 0.5, vent: 0.15 },
-  nuit: { musique: 0.7, ronron: 0.35, vent: 0.2 },
+  chatte: { musique: 0.4, vent: 0.4, ronron: 0.12 },
+  coureur: { musique: 0.35, pluie: 0.18, pas: 0.12, vent: 0.15 },
+  nuit: { musique: 0.7, ronron: 0.12, vent: 0.2 },
   toits: { musique: 0.6, vent: 0.6, ronron: 0.3 },
   concert: { musique: 0, concert: 0.62 },
 };
+
+/** A passage that speaks of rain or of a car lets it be heard, softly, while it is being read. */
+const CUE: Record<Cue, number> = { pluie: 0.42, pas: 0.3, ronron: 0.36, rue: 0.3 };
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -27,6 +31,7 @@ let master: GainNode | null = null;
 let tone: BiquadFilterNode | null = null;
 const layers = new Map<Layer, Promise<GainNode | null>>();
 let mood: Mood = "site";
+let heard: Cue[] = [];
 const level = () => (getPrefs().volume / 100) ** 1.6;
 
 function layer(name: Layer): Promise<GainNode | null> {
@@ -69,14 +74,17 @@ function mix(): void {
   if (!document.hidden) void ctx.resume();
   const m = MIX[mood];
   const s = mood === "concert" ? null : scent();
+  const near = (c: Cue) => Math.max(m[c] ?? 0, heard.includes(c) ? CUE[c] : 0);
   const music = m.musique * (s ? 0.7 : 1);
   const dawn = getPrefs().theme === "aube";
   const want: Record<Layer, number> = {
     nuit: dawn ? 0 : music,
     aube: dawn ? music : 0,
-    pluie: Math.max(m.pluie ?? 0, (s?.notes.pluie ?? 0) * 0.16),
+    pluie: Math.max(near("pluie"), (s?.notes.pluie ?? 0) * 0.16),
     vent: m.vent ?? 0,
-    ronron: Math.max(m.ronron ?? 0, (s?.notes.peau ?? 0) * 0.13),
+    ronron: Math.max(near("ronron"), (s?.notes.peau ?? 0) * 0.13),
+    pas: near("pas"),
+    rue: near("rue"),
     concert: m.concert ?? 0,
   };
   for (const name of Object.keys(LOOPS) as Layer[]) {
@@ -133,9 +141,9 @@ function voice(f: number, at: number, rise: number, long: number, gain: number, 
 
 let present = false;
 let started = false;
-export function setMood(next: Mood): void {
-  if (next === mood) return;
-  mood = next;
+export function setMood(next: Mood, cues: Cue[] = []): void {
+  if (next === mood && cues.join() === heard.join()) return;
+  [mood, heard] = [next, cues];
   mix();
 }
 function build(): void {

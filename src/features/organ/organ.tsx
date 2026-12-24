@@ -1,5 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
+import { HiddenCat } from "@/features/cats/hidden-cat";
+import { Dialog } from "@/components/dialog";
 import { Bottle } from "@/components/bottle";
 import { ApiError, post } from "@/features/comments/api";
 import { Themed } from "@/components/themed";
@@ -8,6 +10,7 @@ import { blend, describe, FAMILIES, inkOn, judge, MAX_NOTES, NOTES, type Judge, 
 import { ring, setSound } from "@/lib/sound";
 import { useWorn, wear, type Worn } from "@/lib/worn";
 import { Flask } from "./flask";
+import { PaneMaker } from "./pane-maker";
 import { Field } from "@/components/field";
 import css from "./organ.module.css";
 
@@ -16,12 +19,13 @@ export type Opinions = Record<Judge, { nom: string; leger: string; fort: string 
 const MAX_DROPS = 3;
 const chord = (r: Recipe) => NOTES.filter((n) => r[n.id]).map((n) => n.tone).sort((a, b) => a - b);
 
-export function Organ({ kept: initial, open, wallTitle, opinions }: { kept: Kept[]; open: boolean; wallTitle: string; opinions: Opinions }) {
+export function Organ({ kept: initial, open, wallTitle, opinions, sign }: { sign: string; kept: Kept[]; open: boolean; wallTitle: string; opinions: Opinions }) {
   const [recipe, setRecipe] = useState<Recipe>({});
   const [name, setName] = useState("");
   const [kept, setKept] = useState(initial);
   const [say, setSay] = useState<{ text: string; bad?: boolean }>({ text: "" });
   const [busy, setBusy] = useState(false);
+  const [pane, setPane] = useState(false);
   const worn = useWorn();
   const flask = useRef<{ drop: (color: string) => void }>(null);
   const used = Object.keys(recipe).length;
@@ -72,6 +76,7 @@ export function Organ({ kept: initial, open, wallTitle, opinions }: { kept: Kept
           {(Object.keys(FAMILIES) as (keyof typeof FAMILIES)[]).map((f) => (
             <fieldset key={f} className={css.tier}>
               <legend>{FAMILIES[f]}</legend>
+              {f === "fond" && <HiddenCat id="orgue" pose="guet" className={css.cat} />}
               <ul>
                 {NOTES.filter((n) => n.family === f).map((n) => (
                   <li key={n.id} style={{ "--c": n.color } as React.CSSProperties} data-on={!!recipe[n.id] || undefined}>
@@ -106,6 +111,7 @@ export function Organ({ kept: initial, open, wallTitle, opinions }: { kept: Kept
             ) : <p>Avec deux notes, quelqu’un du récit viendra donner son avis.</p>}
           </div>
           <button type="button" className={`btn ${css.wear}`} disabled={used < 2} aria-pressed={used >= 2 && same(recipe)} onClick={() => dress({ name: name.trim() || "votre parfum", notes: recipe })}>{used >= 2 && same(recipe) ? "Rendre sa musique au site" : "Accorder la musique du site"}</button>
+          <button type="button" className="btn" disabled={used < 2} aria-haspopup="dialog" onClick={() => setPane(true)}>En faire un vitrail</button>
           {open && (
             <form onSubmit={keep} className={css.name}>
               <Field><label htmlFor="parfum">Son nom</label><input id="parfum" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={50} required disabled={used < 2} autoComplete="off" /></Field>
@@ -115,6 +121,9 @@ export function Organ({ kept: initial, open, wallTitle, opinions }: { kept: Kept
           <p role="status" className={`${css.say} ${say.bad ? "error" : "note"}`}>{say.text}</p>
         </div>
       </div>
+      <Dialog open={pane} onClose={() => setPane(false)} title="Votre vitrail" kind="center">
+        <PaneMaker recipe={recipe} name={name.trim()} sign={sign} phrases={[{ label: "Son odeur", text: describe(recipe) }, ...(verdict ? [{ label: opinions[verdict.who].nom, text: opinions[verdict.who][verdict.strong ? "fort" : "leger"] }] : [])]} />
+      </Dialog>
       {kept.length > 0 && (
         <section className={`wrap ${css.wall}`}>
           <h2>{wallTitle}</h2>

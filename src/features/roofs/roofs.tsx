@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PaperMoon } from "@/components/paper-moon";
+import { Choir } from "@/features/cats/choir";
+import { CATS, useFound } from "@/lib/cats";
 import { Rich } from "@/components/rich";
 import { Themed } from "@/components/themed";
 import { useParallax } from "@/lib/parallax";
@@ -9,18 +11,20 @@ import { getPrefs, usePrefs } from "@/lib/prefs";
 import { useReading } from "@/lib/reading";
 import { SoundSwitch } from "@/components/sound";
 import { ring, setMood, useSound } from "@/lib/sound";
+import { Constellation, type Word } from "./constellation";
 import { drawCat } from "./walk";
 import css from "./roofs.module.css";
 
-type Props = { phase: number; moonName: string; dark: boolean; next: string; days: number; texts: { ferme: string; attente: string; scene: string; grenierTitre: string; grenierTexte: string } };
+type Props = { phase: number; moonName: string; dark: boolean; next: string; days: number; words: Word[]; texts: { choeur: string; constellation: string; ferme: string; attente: string; scene: string; grenierTitre: string; grenierTexte: string } };
 const SHEETS = [
   { name: "toits-loin", near: 7, far: 90, alt: "Des toits de verre et de papier à perte de vue, un clocher et quelques fenêtres allumées." },
   { name: "toits-milieu", near: 16, far: 45, alt: "" },
   { name: "toits-devant", near: 30, far: 0, alt: "" },
 ];
 
-export function Roofs({ phase, moonName, dark, next, days, texts }: Props) {
+export function Roofs({ phase, moonName, dark, next, days, words, texts }: Props) {
   const { done } = useReading();
+  const nine = useFound().length === CATS.length;
   const scene = useRef<HTMLElement>(null);
   useParallax(scene);
   return (
@@ -34,15 +38,19 @@ export function Roofs({ phase, moonName, dark, next, days, texts }: Props) {
             {s.name === "toits-devant" && <RedWindow />}
           </div>
         ))}
+        {words.length > 0 && <Constellation words={words} />}
+        {nine && <Choir style={{ bottom: "calc(max(104vw, 150svh) * 0.1416)" }} />}
         <canvas className={css.life} aria-hidden="true" />
-        <Life scene={scene} many={dark} cats={dark && done} />
+        <Life scene={scene} many={dark} cats={dark && done} alone={!nine} />
         <div className={`wrap ${css.words}`}>
           <h1>Les toits</h1>
+          {nine && <p>{texts.choeur}</p>}
           {!done ? (
             <><p>{texts.ferme}</p><Link className="btn" href="/recit">Aller au récit</Link></>
           ) : dark ? <p>{texts.scene}</p> : (
             <><p>{texts.attente}</p><p className={css.next}>Prochaine nuit sans lune : <b>{next}</b>, {days <= 1 ? "demain" : `dans ${days} jours`}.</p></>
           )}
+          {texts.constellation && <p className={css.next}>{texts.constellation} <Link href="/livre-d-or">Allumer la vôtre</Link></p>}
         </div>
         <a className={css.hatch} href="#grenier">Une lucarne est restée ouverte</a>
       </section>
@@ -113,7 +121,7 @@ const RIDGE = 560 / 900;
 const CHIMNEYS = [[0.1383, 0.361], [0.18, 0.361], [0.4687, 0.405], [0.8292, 0.328], [0.8604, 0.328]] as const;
 
 /** What moves above the roofs: panes of starlight, smoke, a shooting star, eyes in the dark, and on moonless nights the cats. */
-function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null>; many: boolean; cats: boolean }) {
+function Life({ scene, many, cats, alone }: { alone: boolean; scene: React.RefObject<HTMLElement | null>; many: boolean; cats: boolean }) {
   const { calm, theme } = usePrefs();
   const wishes = useRef<{ x: number; y: number; at: number; way: number }[]>([]);
   useEffect(() => {
@@ -222,7 +230,7 @@ function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null
       });
       // Someone is watching from behind a chimney
       const watch = (t % 14000) / 1000;
-      if (!cats && watch > 4 && watch < 9.5) {
+      if (!cats && alone && watch > 4 && watch < 9.5) {
         const open = Math.min(1, (watch - 4) * 4, (9.5 - watch) * 4) * (watch > 6.4 && watch < 6.6 ? 0.1 : 1);
         const x = left + b.width * [0.262, 0.52, 0.795][Math.floor(t / 14000) % 3]!;
         const r = Math.max(3, b.width * 0.0026);
@@ -265,7 +273,8 @@ function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null
       if (seen && !calm) raf ||= requestAnimationFrame(draw);
     });
     watch.observe(sky!);
-    addEventListener("resize", size);
+    const grown = new ResizeObserver(size);
+    grown.observe(sky!);
     const stage = scene.current!;
     const wish = (e: MouseEvent) => {
       if ((e.target as Element).closest("a, button") || calm) return;
@@ -280,9 +289,9 @@ function Life({ scene, many, cats }: { scene: React.RefObject<HTMLElement | null
     return () => {
       cancelAnimationFrame(raf);
       watch.disconnect();
-      removeEventListener("resize", size);
+      grown.disconnect();
       stage.removeEventListener("click", wish);
     };
-  }, [scene, many, cats, calm, theme]);
+  }, [scene, many, cats, alone, calm, theme]);
   return null;
 }

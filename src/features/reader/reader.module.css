@@ -4,17 +4,47 @@
 .sky i[data-on] { opacity: 1; }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: #c4d8f2; mask: linear-gradient(90deg, #000 12%, rgb(0 0 0 / 0.28) 32% 68%, #000 88%); }
 .sky [data-tint="elle"] { background: radial-gradient(80% 60% at 82% 12%, #2a1826, transparent 70%), radial-gradient(60% 50% at 5% 95%, #1a1118, transparent 70%); }
-.sky [data-tint="chatte"] { background: radial-gradient(75% 60% at 12% 88%, #0e2230, transparent 70%), radial-gradient(55% 45% at 92% 20%, #101d33, transparent 70%); }
-.sky [data-tint="coureur"] { background: linear-gradient(#131a22, transparent 65%); }
+.sky [data-tint="chatte"] { background: radial-gradient(46% 70% at 50% 48%, #0d2c4d, transparent 78%), radial-gradient(75% 60% at 12% 88%, #0b2f42, transparent 70%), radial-gradient(55% 45% at 92% 20%, #14265a, transparent 70%); }
+.sky [data-tint="coureur"] { background: radial-gradient(70% 55% at 82% 8%, #3d2410, transparent 72%), radial-gradient(80% 50% at 20% 100%, #24160e, transparent 72%); }
 .sky [data-tint="lune"] { background: radial-gradient(60% 55% at 50% 34%, #26304f, transparent 75%); }
 .sky [data-tint="nuit"] { background: radial-gradient(75% 60% at 50% 105%, #2a2050, transparent 72%); }
 [data-theme="aube"] .sky canvas { color: #3d3560; }
 [data-theme="aube"] .sky [data-tint="elle"] { background: radial-gradient(80% 60% at 82% 12%, #fbdcd6, transparent 70%); }
-[data-theme="aube"] .sky [data-tint="chatte"] { background: radial-gradient(75% 60% at 12% 88%, #cbdcf0, transparent 70%); }
-[data-theme="aube"] .sky [data-tint="coureur"] { background: linear-gradient(#ccd2dd, transparent 65%); }
+[data-theme="aube"] .sky [data-tint="chatte"] { background: radial-gradient(46% 70% at 50% 48%, #d3e4fa, transparent 80%), radial-gradient(75% 60% at 12% 88%, #b7d3f2, transparent 70%); }
+[data-theme="aube"] .sky [data-tint="coureur"] { background: radial-gradient(70% 55% at 82% 8%, #ffdcae, transparent 72%), radial-gradient(80% 50% at 20% 100%, #fbe3cd, transparent 72%); }
 [data-theme="aube"] .sky [data-tint="lune"] { background: radial-gradient(60% 55% at 50% 34%, #fdf6ee, transparent 75%); }
 [data-theme="aube"] .sky [data-tint="nuit"] { background: radial-gradient(75% 60% at 50% 105%, #cdb9ee, transparent 72%); }
 [data-contrast="true"] .sky { display: none; }
+/* He runs: the street lamps go by, and the light bounces with his stride */
+.lamps { position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s linear; animation: stride 0.364s ease-in-out infinite alternate; }
+.lamps[data-on] { opacity: 1; }
+.lamps:not([data-on]), .lamps:not([data-on]) b { animation-play-state: paused; }
+.lamps b { position: absolute; top: -30svh; left: 0; width: 60svh; height: 100svh; background: radial-gradient(closest-side, rgb(255 176 92 / 0.2), transparent); animation: pass 5.8s linear infinite; }
+.lamps b + b { animation-delay: -2.9s; }
+[data-theme="aube"] .lamps b { background: radial-gradient(closest-side, rgb(255 170 70 / 0.34), transparent); }
+@keyframes stride { to { transform: translateY(7px); } }
+@keyframes pass { from { transform: translateX(100vw); } to { transform: translateX(-60svh); } }
+[data-calm="true"] .lamps { display: none; }
+/* She sees in the dark: the page turns blue and only what she perceives stands out */
+.scene[data-voice="chatte"] .line p { color: color-mix(in srgb, #8fbce8 52%, var(--soft)); }
+.lit { color: #e4f5ff; text-shadow: 0 0 0.55em rgb(110 200 255 / 0.75); }
+.scene[data-voice="coureur"] .line p { color: color-mix(in srgb, #ffd9ae 38%, var(--ink)); }
+[data-theme="aube"] .scene[data-voice="chatte"] .line p { color: #41587e; }
+[data-theme="aube"] .lit { color: #06224d; text-shadow: 0 0 0.6em rgb(80 160 240 / 0.6); }
+[data-theme="aube"] .scene[data-voice="coureur"] .line p { color: #3d2413; }
+[data-contrast="true"] .scene .line p, [data-contrast="true"] .lit { color: var(--ink); text-shadow: none; }
+@supports (animation-timeline: view()) {
+  .lit { animation: notice linear both; animation-timeline: view(); animation-range: cover 18% cover 82%; }
+  @keyframes notice { 0%, 100% { text-shadow: 0 0 0.3em transparent; } 40%, 60% { text-shadow: 0 0 0.6em rgb(110 200 255 / 0.95); } }
+}
+/* A smell in the margin */
+.wisp { position: absolute; z-index: -1; right: calc(100% - 0.5rem); bottom: 0; width: clamp(5rem, 11vw, 9rem); height: max(100%, 20rem); max-width: none; overflow: visible; pointer-events: none; filter: blur(9px); }
+.wisp path { fill: none; stroke-width: 15; stroke-linecap: round; stroke-dasharray: 190 620; stroke-dashoffset: 190; opacity: 0; }
+.wisp[data-on] path { animation: waft 8s ease-out both; }
+@keyframes waft { 0% { stroke-dashoffset: 190; opacity: 0; } 22% { opacity: 0.55; } 60% { opacity: 0.4; } 100% { stroke-dashoffset: -480; opacity: 0; transform: translateX(5rem); } }
+[data-contrast="true"] .wisp, [data-calm="true"] .wisp { display: none; }
+.scene { position: relative; }
+.cat { right: 0; top: clamp(2.4rem, calc(14vh - 2.6rem), 5.4rem); width: 5.6rem; }
 
 .text { width: min(100% - 2 * var(--gutter), 41rem); margin-inline: auto; font: calc(1.22rem * var(--size)) / var(--leading) var(--read); font-optical-sizing: auto; }
 .scene { padding-top: clamp(5rem, 14vh, 8rem); scroll-margin-top: 0; }
@@ -68,7 +98,7 @@
 
 .cover { min-height: 92svh; display: grid; align-content: end; justify-items: center; text-align: center; gap: 1.25rem; padding: 5.5rem 1.25rem max(12vh, 7.5rem); }
 .cover h1 { font-size: clamp(4.6rem, min(19vw, 22svh), 13rem); line-height: 0.85; }
-.cover figure { width: min(74vw, 24rem, 40svh); aspect-ratio: 1; margin-bottom: clamp(-3.5rem, -6vw, -1.5rem); mask: linear-gradient(#000 78%, transparent 97%); }
+.cover figure { position: relative; width: min(74vw, 24rem, 40svh); aspect-ratio: 1; margin-bottom: clamp(-3.5rem, -6vw, -1.5rem); mask: linear-gradient(#000 78%, transparent 97%); }
 .cover figure img { width: 100%; height: 100%; }
 .cover p { max-width: 30rem; color: var(--soft); }
 .end { width: min(100% - 2 * var(--gutter), 41rem); margin: clamp(6rem, 18vh, 10rem) auto 0; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }

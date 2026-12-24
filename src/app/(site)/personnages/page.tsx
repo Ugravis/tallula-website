@@ -1,3 +1,4 @@
+import { HiddenCat } from "@/features/cats/hidden-cat";
 import { Lamp } from "@/components/lamp";
 import { PageHead } from "@/components/page-head";
 import { Inline } from "@/components/rich";
@@ -25,11 +26,14 @@ export default function Page() {
               </Lamp>
               <div className={css.words}>
                 <h2>{t[`${id}.nom`]}</h2>
+                <div className={css.sheet}>
+                {id === "quinze" && <HiddenCat id="personnages" pose="dort" style={{ right: "6%", bottom: "calc(100% - 1px)", width: "5.5rem" }} />}
                 <dl>
                   <div><dt>Objet</dt><dd>{t[`${id}.objet`]}</dd></div>
                   <div><dt>Odeur</dt><dd>{t[`${id}.odeur`]}</dd></div>
                   <div><dt>Geste</dt><dd>{t[`${id}.geste`]}</dd></div>
                 </dl>
+                </div>
                 <p><Inline text={t[`${id}.texte`]} /></p>
                 <Veil id={id} closed={t.voile} />
               </div>

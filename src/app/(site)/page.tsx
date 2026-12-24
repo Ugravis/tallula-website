@@ -4,7 +4,9 @@ import { Folded } from "@/components/folded";
 import { Layers } from "@/components/layers";
 import { Lamp } from "@/components/lamp";
 import { PaperMoon } from "@/components/paper-moon";
-import { Inline } from "@/components/rich";
+import { HiddenCat } from "@/features/cats/hidden-cat";
+import { CatHour } from "@/features/home/cat-hour";
+import { Inline, Rich } from "@/components/rich";
 import { JsonLd } from "@/components/json-ld";
 import { Themed } from "@/components/themed";
 import { OBJETS } from "@/content/texts";
@@ -42,6 +44,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {t.heureTexte && <CatHour title={t.heureTitre}><Rich text={t.heureTexte} /></CatHour>}
 
       <section className={`wrap ${css.pact}`} aria-label="L’histoire">
         <p className="rise"><Inline text={t.pacte} /></p>
@@ -82,7 +86,7 @@ export default function Home() {
       </section>
 
       <section className={`wrap ${css.moon}`}>
-        <figure className="rise"><PaperMoon phase={moon.phase} label={`Lune de ce soir : ${moon.name}, éclairée à ${Math.round(moon.lit * 100)} %.`} /></figure>
+        <figure className="rise"><PaperMoon phase={moon.phase} label={`Lune de ce soir : ${moon.name}, éclairée à ${Math.round(moon.lit * 100)} %.`} /><HiddenCat id="accueil" pose="assis" glass style={{ left: "40%", bottom: "-3%", width: "19%" }} /></figure>
         <div className={css.block}>
           <h2>{t.luneTitre}</h2>
           <p><Inline text={t.luneTexte} /></p>

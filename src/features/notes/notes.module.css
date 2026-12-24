@@ -1,5 +1,7 @@
 .page { display: grid; gap: 3.5rem; align-items: start; }
-.write { display: grid; gap: 1.25rem; }
+.list li { scroll-margin-top: 6rem; }
+.list li:target { animation: arrive 1.2s var(--ease); }
+.write { position: relative; display: grid; gap: 1.25rem; }
 .write h2 { font-size: 2rem; }
 .read { display: grid; gap: 2rem; justify-items: center; }
 .list { width: 100%; columns: 17rem; column-gap: 1.5rem; }

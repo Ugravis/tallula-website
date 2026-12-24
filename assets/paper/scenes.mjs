@@ -113,11 +113,13 @@ const things = {
     return sheet(`<path d="M-190 210C-176 84 160 84 196 230C214 300 150 350 118 380V520H-104V390C-150 350-210 290-190 210Z"/>`, m.ink) + F.map(([x, y, a, s], i) => move(x, y, s, a, sheet(`<path d="M-58-70C-58-150 58-150 58-70L62 210Q0 260-62 210Z"/>`, m.ink) + glazed(m, "M-44-30C-50-120-34-236 0-262C34-236 50-120 44-30C30-4-30-4-44-30Z", [-50, -265, 50, 0], { size: 46, gap: 6, rim: 14, colors: cols[i % 2], s: i + 2 }) + sheet(`<path d="${disc(0, -70, 26)}${disc(0, -128, 19)}${disc(0, -176, 14)}"/>`, m.ink) + glass(`<path fill="#fff" d="M0-90L18-70L0-50L-18-70Z"/><path fill="#c8ecff" d="M0-142L13-128L0-114L-13-128Z"/><path fill="#fff3b0" d="${disc(0, -176, 8)}"/>` + [-1, 1].map((q) => `<path fill="${q > 0 ? "#6e5fd6" : "#5a50cf"}" d="M${q * 24} 40Q${q * 40} 70 ${q * 36} 150Q${q * 24} 100 ${q * 24} 40Z"/>`).join("")))).join("") + glass(rings({ x: 0, y: 262, radii: [18, 52, 88], count: (k) => [8, 14][k], stops: ["#ffd98a", "#8b6be6"], gap: () => 9, wob: 0, s: 3 }) + Array.from({ length: 9 }, (_, i) => `<path fill="#ffcf70" d="${disc(-88 + i * 24, 424, 8)}"/>`).join(""));
   }, 0, 0.92],
   chat: ["nuit", (m) => `<g transform="translate(0 590) scale(2.35)">${cat(m, { belt: true })}</g>`, 0, 1],
+  // The same cat without her eyes: the page draws them, so that they can look around
+  "chat-couverture": ["nuit", (m) => `<g transform="translate(0 590) scale(2.35)">${cat(m, { belt: true, eyes: false })}</g>`, 0, 1],
 };
 const shardsStrip = (s) => { let o = ""; for (let i = 0; i < 9; i++) o += `<path fill="${i % 2 ? "#ffd46e" : "#f0a63c"}" d="M${s * (14 + i * 37)} ${n(176 - 14 * Math.sin(i / 2.9))}h${s * 31}v18h${-s * 31}Z"/>`; return o; };
 for (const [name, [hue, draw, turn, scale]] of Object.entries(things)) add(name, S, S, [480, 900, 1400], (m, mood) => {
   const body = move(500, 500, scale, turn, draw(m, mood));
-  return halo(m, HUES[hue][mood]) + (name === "chat" ? `<clipPath id="round"><path d="M0 0H1000V640A500 500 0 0 1 0 640Z"/></clipPath><g clip-path="url(#round)">${body}</g>` : body);
+  return halo(m, HUES[hue][mood]) + (name.startsWith("chat") ? `<clipPath id="round"><path d="M0 0H1000V640A500 500 0 0 1 0 640Z"/></clipPath><g clip-path="url(#round)">${body}</g>` : body);
 });
 
 // ---- The gate and the street behind it

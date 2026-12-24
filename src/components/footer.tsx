@@ -3,6 +3,7 @@ import { COLUMNS, LEGAL, NAV } from "@/content/nav";
 import { getSettings } from "@/server/settings";
 import { portraitUrl } from "@/server/portrait";
 import { version } from "../../package.json";
+import { CatCount } from "@/features/cats/hidden-cat";
 import { Instagram } from "./icons";
 import { Portrait } from "./portrait";
 import { Themed } from "./themed";
@@ -33,6 +34,7 @@ export function Footer() {
           {s.instagram && <a className={css.insta} href={`https://www.instagram.com/${s.instagram}/`} rel="me noopener" target="_blank"><Instagram />@{s.instagram}<span className="sr"> sur Instagram (nouvel onglet)</span></a>}
         </div>
       </div>
+      <div className="wrap"><CatCount /></div>
       <div className={`wrap ${css.low}`}>
         <nav aria-label="Informations"><ul>{LEGAL.map((l) => <li key={l.href}><Link href={l.href}>{l.name}</Link></li>)}</ul></nav>
         <p>

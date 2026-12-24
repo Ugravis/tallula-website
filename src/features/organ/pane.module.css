@@ -1,0 +1,5 @@
+.maker { display: grid; gap: 1.1rem; }
+.maker canvas { justify-self: center; width: auto; height: auto; max-width: 100%; max-height: 46dvh; border-radius: 6px; animation: dawn 0.8s; }
+.maker textarea { min-height: 4.6rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.row [aria-pressed="true"] { border-color: var(--ink); }

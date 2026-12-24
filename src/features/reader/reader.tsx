@@ -11,6 +11,7 @@ import { CommentList } from "@/features/comments/thread";
 import type { Mark } from "@/lib/passage";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { saveReading } from "@/lib/reading";
+import { HiddenCat } from "@/features/cats/hidden-cat";
 import { plainText, VOICES, type Story, type Voice } from "@/lib/story";
 import { Block } from "./block";
 import { Sky } from "./sky";
@@ -79,8 +80,9 @@ export function Reader({ story, minutes, commentsOpen, intro, end, after }: Prop
         {story.map((s, i) => (
           <section key={s.id} id={`scene-${i + 1}`} data-voice={s.voice} data-scene={i} className={css.scene} aria-label={`Scène ${i + 1}, ${VOICES[s.voice].name}`}>
             <p className={css.voice} aria-hidden="true"><MoonShape phase={((i + 1) / story.length) * 0.5} size={26} /><span>{VOICES[s.voice].name}</span></p>
+            {i === Math.floor(story.length / 2) && <HiddenCat id="recit" pose="dort" className={css.cat} />}
             {s.blocks.map((b, j) => (
-              <Block key={b.id} block={b} first={j === 0} marks={marks.get(b.id)} traces={perBlock.get(b.id)} onOpen={openMarks} onWhole={traces && commentsOpen ? whole : undefined} />
+              <Block key={b.id} block={b} voice={s.voice} first={j === 0} marks={marks.get(b.id)} traces={perBlock.get(b.id)} onOpen={openMarks} onWhole={traces && commentsOpen ? whole : undefined} />
             ))}
           </section>
         ))}

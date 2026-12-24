@@ -1,5 +1,7 @@
 .bench { display: grid; gap: 3rem; }
 .tiers { display: grid; gap: 1.5rem; }
+.tier { position: relative; }
+.cat { left: 50%; bottom: 5.4rem; translate: -50% 0; width: 2.9rem; }
 .tier legend { width: 100%; color: var(--mute); padding-bottom: 0.25rem; }
 .tier ul { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); padding-bottom: 0.9rem; }
 .tier li { display: grid; justify-items: center; align-content: start; }

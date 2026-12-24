@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/json-ld";
+import { HiddenCat } from "@/features/cats/hidden-cat";
 import { Portrait } from "@/components/portrait";
 import { Lamp } from "@/components/lamp";
 import { Inline, Rich } from "@/components/rich";
@@ -23,7 +24,7 @@ export default function Page() {
         <div className="lede prose"><Rich text={t.texte} /></div>
         {instagram && <><p><Inline text={t.instagram} /></p><a className="btn" href={`https://www.instagram.com/${instagram}/`} rel="me noopener" target="_blank">@{instagram}<span className="sr"> sur Instagram (nouvel onglet)</span></a></>}
       </div>
-      <Lamp className={css.view}>{portrait ? <Portrait src={portrait} alt="Mon image de profil : une grotte rose et violette, en papier vitrail." eager /> : <Themed name="parfum" alt="Un flacon de parfum dont l’étiquette est restée vierge." sizes="(min-width: 900px) 50vw, 100vw" />}</Lamp>
+      <Lamp className={css.view}>{portrait ? <Portrait src={portrait} alt="Mon image de profil : une grotte rose et violette, en papier vitrail." eager /> : <Themed name="parfum" alt="Un flacon de parfum dont l’étiquette est restée vierge." sizes="(min-width: 900px) 50vw, 100vw" />}<HiddenCat id="autrice" pose="assis" glass style={{ right: "9%", bottom: "2%", width: "11%", height: "auto" }} /></Lamp>
     </div>
   );
 }

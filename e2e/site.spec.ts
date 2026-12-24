@@ -42,7 +42,7 @@ test("the ending stays hidden until the story is read", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Aller au récit" })).toHaveCount(0);
 });
 
-test("a reader leaves a word, gets an answer slot and it shows at once", async ({ page }, info) => {
+test("a reader leaves a word, gets an answer slot, it shows at once and becomes a star", async ({ page }, info) => {
   const body = `Un mot de test ${info.project.name} ${Date.now()}`;
   await page.goto("/livre-d-or");
   await page.getByLabel("Pseudo").fill("Lectrice");
@@ -52,6 +52,13 @@ test("a reader leaves a word, gets an answer slot and it shows at once", async (
   await expect(page.getByText("Votre message est publié.")).toBeVisible();
   await page.reload();
   await expect(page.getByText(body)).toHaveCount(1);
+  // It has also lit a star above the roofs, which leads back to it
+  await page.goto("/les-toits");
+  const star = page.getByRole("list", { name: "Constellation des lecteurs" }).getByRole("link", { name: new RegExp(body) });
+  await star.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/livre-d-or#mot-\d+/);
+  await expect(page.getByText(body)).toBeVisible();
 });
 
 test("a passage can be commented without a mouse", async ({ page }, info) => {
@@ -129,4 +136,47 @@ test("the guest book closes the story, and a perfume tunes the music", async ({ 
   await expect(page.getByText("La musique suit votre parfum")).toBeVisible();
   await page.getByRole("button", { name: "Retirer ce parfum" }).click();
   await expect(page.getByText("La musique suit votre parfum")).toHaveCount(0);
+});
+
+test("nine hidden cats, one per page, bring a choir to the roofs", async ({ page }) => {
+  await prefer(page, {});
+  const pages = ["/", "/recit", "/personnages", "/cabinet", "/orgue-a-parfums", "/quartier", "/echos", "/livre-d-or", "/autrice"];
+  for (const [i, path] of pages.entries()) {
+    await page.goto(path);
+    await page.getByRole("button", { name: "Un chat caché" }).click();
+    await expect(page.getByRole("status").filter({ hasText: i === 0 ? "Un chat !" : i === 8 ? "Le neuvième chat" : `${i + 1} chats sur 9` })).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Ils vous attendent sur les toits" }).click();
+  const choir = page.getByRole("list", { name: "Les neuf chats" }).getByRole("button");
+  await expect(choir).toHaveCount(9);
+  await choir.first().click();
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+});
+
+test("the cat hour follows the reader's clock, and the sky follows the moon", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-07T02:30:00") });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "L’heure du chat" })).toBeVisible();
+  await page.goto("/personnages");
+  await expect(page.getByRole("link", { name: /Nuit sans lune/ })).toBeVisible();
+  await page.clock.setFixedTime(new Date("2027-01-22T15:00:00"));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "L’heure du chat" })).toHaveCount(0);
+  await page.goto("/personnages");
+  await expect(page.getByRole("img", { name: /La lune de ce soir : pleine lune/ })).toBeVisible();
+});
+
+test("a perfume becomes a picture to keep", async ({ page }) => {
+  await prefer(page, {});
+  await page.goto("/orgue-a-parfums");
+  for (const n of ["Pluie", "Peau tiède"]) await page.getByRole("button", { name: `Verser une goutte : ${n}` }).click();
+  await page.getByRole("button", { name: "En faire un vitrail" }).click();
+  const dialog = page.getByRole("dialog", { name: "Votre vitrail" });
+  await dialog.getByLabel("Votre phrase").fill("Rien que pour moi");
+  await expect(dialog.getByRole("img", { name: /Rien que pour moi/ })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Enregistrer l’image" }).click();
+  expect((await download).suggestedFilename()).toBe("mon-vitrail-tallula.png");
 });

@@ -12,6 +12,7 @@ export function Sky({ voice }: { voice: Voice }) {
   return (
     <div className={css.sky} aria-hidden="true">
       {VOICES.map((v) => <i key={v} data-tint={v} data-on={v === voice || undefined} />)}
+      <span className={css.lamps} data-on={voice === "coureur" || undefined}><b /><b /></span>
       {!calm && !contrast && <Weather voice={voice} />}
     </div>
   );

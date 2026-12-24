@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
-import { MoonShape } from "@/components/moon";
+import { Gaze } from "@/components/gaze";
 import { Rich } from "@/components/rich";
 import { Themed } from "@/components/themed";
 import { Resume } from "@/features/reader/resume";
 import { Notes } from "@/features/notes/notes";
+import { Ending } from "@/features/reader/ending";
 import { Reader } from "@/features/reader/reader";
 import css from "@/features/reader/reader.module.css";
 import { bookLd, pageMeta } from "@/lib/seo";
@@ -31,7 +32,7 @@ export default function Page() {
         commentsOpen={commentsOpen}
         intro={
           <header className={css.cover}>
-            <figure aria-hidden="true"><Themed name="chat" alt="" sizes="(max-width: 700px) 74vw, 24rem" eager /></figure>
+            <figure aria-hidden="true"><Themed name="chat-couverture" alt="" sizes="(max-width: 700px) 74vw, 24rem" eager /><Gaze view={[1000, 1000]} at={[500, 507.2]} apart={63.45} scale={1.0444} flip /></figure>
             <h1>Tallula</h1>
             <Rich text={t.intro} />
             <Resume />
@@ -39,7 +40,7 @@ export default function Page() {
         }
         end={
           <section className={css.end}>
-            <MoonShape phase={0.5} size={72} />
+            <Ending />
             <h2>{t.finTitre}</h2>
             <Rich text={t.fin} />
             <div>
